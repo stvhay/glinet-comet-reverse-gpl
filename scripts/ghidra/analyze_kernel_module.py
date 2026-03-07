@@ -3,7 +3,6 @@
 # @category Analysis
 
 import json
-import re
 
 
 def find_module_init_exit():
