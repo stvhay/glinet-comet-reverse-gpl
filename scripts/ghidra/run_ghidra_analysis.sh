@@ -51,7 +51,6 @@ analyze_binary() {
         -processor ARM:LE:32:v7 \
         -postScript "${SCRIPT_DIR}/${script_name}" \
         -deleteProject \
-        -noanalysis \
         -scriptlog "${RESULTS_DIR}/${output_name}_script.log" \
         2>&1)" || {
         echo "[WARN] Ghidra analysis failed for ${binary_name}, continuing..."
