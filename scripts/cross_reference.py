@@ -351,8 +351,8 @@ def main() -> None:
     ghidra_dir = Path(args.ghidra_dir)
     upstream_dir = Path(args.upstream_dir)
 
-    kernel_upstream = upstream_dir / "linux"
-    uboot_upstream = upstream_dir / "u-boot"
+    kernel_upstream: Path | None = upstream_dir / "linux"
+    uboot_upstream: Path | None = upstream_dir / "u-boot"
 
     if not ghidra_dir.exists():
         error(f"Ghidra results not found: {ghidra_dir}")
@@ -371,13 +371,13 @@ def main() -> None:
     else:
         warn(f"Kernel upstream not found: {kernel_upstream}")
         warn("Run scripts/fetch_upstream.sh first")
-        kernel_upstream = None  # type: ignore[assignment]
+        kernel_upstream = None
 
     if uboot_upstream.exists():
         info(f"U-Boot upstream: {uboot_upstream}")
     else:
         warn(f"U-Boot upstream not found: {uboot_upstream}")
-        uboot_upstream = None  # type: ignore[assignment]
+        uboot_upstream = None
 
     parse_and_classify(ghidra_dir, kernel_upstream, uboot_upstream, analysis)
 
