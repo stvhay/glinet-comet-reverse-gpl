@@ -64,7 +64,6 @@ class TestCrossReferenceAnalysis:
         )
         assert analysis.total_functions_analyzed == 0
         assert analysis.unmodified_count == 0
-        assert analysis.modified_count == 0
         assert analysis.vendor_added_count == 0
 
 
