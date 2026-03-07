@@ -4,7 +4,7 @@
 Usage: ./scripts/cross_reference.py [--ghidra-dir DIR] [--upstream-dir DIR] [--format FORMAT]
 
 Compares function names from Ghidra decompiled output against upstream source
-trees to classify functions as: upstream_match, modified, or vendor_added.
+trees to classify functions as: upstream_match or vendor_added.
 
 Outputs: results/cross_reference.toml
 """
@@ -30,7 +30,7 @@ class ModifiedFunction:
     name: str
     binary: str
     upstream_file: str | None
-    classification: str  # "upstream_match", "modified", "vendor_added"
+    classification: str  # "upstream_match" or "vendor_added"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -65,7 +65,6 @@ class CrossReferenceAnalysis(AnalysisBase):
     upstream_uboot_version: str = ""
     total_functions_analyzed: int = 0
     unmodified_count: int = 0
-    modified_count: int = 0
     vendor_added_count: int = 0
     modified_functions: list[ModifiedFunction] = field(default_factory=list)
     vendor_modules: list[VendorModule] = field(default_factory=list)
@@ -317,7 +316,6 @@ SIMPLE_FIELDS = [
     "upstream_uboot_version",
     "total_functions_analyzed",
     "unmodified_count",
-    "modified_count",
     "vendor_added_count",
 ]
 
