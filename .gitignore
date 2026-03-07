@@ -63,6 +63,9 @@ docs/plans/
 # Session memory (local-only, not for version control)
 MEMORY.md
 
+# Issue tracking (ephemeral session state)
+.issue
+
 # Ghidra analysis artifacts (generated, not committed)
 results/ghidra/
 artifacts/headers/
