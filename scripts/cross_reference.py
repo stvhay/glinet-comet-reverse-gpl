@@ -11,6 +11,7 @@ Outputs: results/cross_reference.toml
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -99,7 +100,8 @@ def find_function_in_upstream(func_name: str, upstream_dir: Path) -> str | None:
 
     # Search for function definition patterns in C files
     # Matches: "type func_name(" at start of line or after whitespace
-    pattern = rf"\b{func_name}\s*\("
+    # Escape regex metacharacters in function names (e.g. operator+, func[0])
+    pattern = rf"\b{re.escape(func_name)}\s*\("
 
     try:
         result = subprocess.run(
