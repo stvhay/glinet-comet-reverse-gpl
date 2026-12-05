@@ -125,11 +125,24 @@ def test_analyze_rkfw_parses_headers_partitions_and_md5(tmp_path: Path) -> None:
 
 
 def test_analyze_rkfw_signed_and_corrupt_md5(tmp_path: Path) -> None:
-    """Should report signed flag and MD5 mismatch accurately."""
+    """Should report signed flag, MD5 mismatch, and post-MD5 vendor trailer accurately."""
     img = _build_synthetic_rkfw(tmp_path / "bad.img", signed_flag=True, corrupt_md5=True)
-    res = mod.analyze_rkfw(img, secure_boot_toml=None)
+    res = mod.analyze_rkfw(img, secure_boot_toml=None, uboot_toml=None)
     assert res.rkfw_signed_flag is True
     assert res.md5_verified is False
+
+    # Simulate GL.iNet's republished image with 64-byte post-MD5 trailer
+    repub = _build_synthetic_rkfw(tmp_path / "repub.img")
+    repub.write_bytes(repub.read_bytes() + b"\xaa" * 64)
+    uboot_toml = tmp_path / "uboot.toml"
+    uboot_toml.write_text(
+        'supported_commands = ["md5 : not support sign image."]\n', encoding="utf-8"
+    )
+    res_repub = mod.analyze_rkfw(repub, secure_boot_toml=None, uboot_toml=uboot_toml)
+    assert res_repub.md5_verified is True
+    assert res_repub.post_md5_trailer_bytes == 64
+    assert res_repub.uboot_rejects_signed_md5_ota is True
+    assert "uboot_rejects_signed_md5_ota = true" in mod.build_toml(res_repub)
 
 
 def test_analyze_rkfw_errors(tmp_path: Path) -> None:

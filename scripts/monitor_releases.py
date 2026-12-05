@@ -239,6 +239,11 @@ def download_release(
     timeout: int = HTTP_TIMEOUT_SECONDS,
 ) -> Path:
     """Download *release* to *dest_dir* and optionally verify its SHA-256 digest."""
+    if Path(release.filename).name != release.filename or release.filename in ("", ".", ".."):
+        raise ValueError(f"Unsafe release filename: {release.filename!r}")
+    if not release.download_url.startswith("https://"):
+        raise ValueError(f"Refusing non-HTTPS download URL: {release.download_url!r}")
+
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest_path = dest_dir / release.filename
 
@@ -339,7 +344,7 @@ def trigger_tier1_pipeline(
 
     if run_ghidra:
         ghidra_proc = subprocess.run(
-            ["./scripts/ghidra/run_ghidra_analysis.sh"],
+            ["uv", "run", "python3", "scripts/analyze_ghidra.py", str(firmware_path)],
             cwd=cwd,
             check=False,
         )

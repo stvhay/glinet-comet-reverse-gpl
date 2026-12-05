@@ -64,6 +64,12 @@ for template in "${TEMPLATES[@]}"; do
     base=$(basename "$template" .md.j2)
     output="$OUTPUT_DIR/${base}.md"
 
+    # Skip optional Ghidra template when headless Ghidra results have not been generated yet
+    if [[ "$base" == "Ghidra-Analysis" && ! -f "$PROJECT_ROOT/results/ghidra.toml" ]]; then
+        info "Skipping $base.md.j2 (optional results/ghidra.toml not present)"
+        continue
+    fi
+
     # Show progress
     info "Rendering: $base.md.j2 -> $base.md"
 

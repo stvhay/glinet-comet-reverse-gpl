@@ -234,12 +234,14 @@ def walk_pyc_codes(code: PycCode) -> Iterator[PycCode]:
 
 
 def decode_py312_instructions(code_bytes: bytes) -> list[tuple[int, int, int]]:
-    """Decode raw CPython 3.12 bytecode into (offset, opcode, arg) tuples."""
+    """Decode raw CPython 3.12 bytecode into (offset, opcode, arg) tuples, skipping CACHE words."""
     instructions: list[tuple[int, int, int]] = []
     ext = 0
     for offset in range(0, len(code_bytes) - 1, 2):
         op = code_bytes[offset]
         arg = (ext << 8) | code_bytes[offset + 1]
+        if op == 0 and ext == 0:  # CPython 3.12 inline CACHE slot
+            continue
         if op == OP_EXTENDED_ARG:
             ext = arg
             continue

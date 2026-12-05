@@ -37,16 +37,17 @@ EOF
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --sdk-dir)
-            SDK_DIR="$2"
-            shift 2
-            ;;
-        --out-dir)
-            OUT_DIR="$2"
-            shift 2
-            ;;
-        --stage)
-            STAGE="$2"
+        --sdk-dir|--out-dir|--stage)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: $1 requires a value" >&2
+                usage >&2
+                exit 1
+            fi
+            case "$1" in
+                --sdk-dir) SDK_DIR="$2" ;;
+                --out-dir) OUT_DIR="$2" ;;
+                --stage) STAGE="$2" ;;
+            esac
             shift 2
             ;;
         --check)
@@ -132,8 +133,14 @@ run_cmd() {
 
 if [[ "$STAGE" == "all" || "$STAGE" == "kernel" ]]; then
     echo ""
-    echo "--- Stage: kernel (4.19.111 ARMv7) ---"
+    echo "--- Stage: kernel (4.19.111 ARMv7 + diy/kernel parity overlay) ---"
+    run_cmd cp "$PROJECT_ROOT/diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi" "$SDK_DIR/kernel-4.19/arch/arm/boot/dts/"
+    run_cmd cp "$PROJECT_ROOT/diy/kernel/drivers/media/i2c/lt6911c.c" "$SDK_DIR/kernel-4.19/drivers/media/i2c/"
+    run_cmd cp "$PROJECT_ROOT/diy/kernel/drivers/misc/gl_hw_info.c" "$SDK_DIR/kernel-4.19/drivers/misc/"
     run_cmd make -C "$SDK_DIR/kernel-4.19" ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- rv1126_gl_rm1_defconfig
+    run_cmd "$SDK_DIR/kernel-4.19/scripts/kconfig/merge_config.sh" -m -O "$SDK_DIR/kernel-4.19" \
+        "$SDK_DIR/kernel-4.19/.config" "$FRAG_DIR/rv1126_gl_rm1_reconstructed_defconfig"
+    run_cmd make -C "$SDK_DIR/kernel-4.19" ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- olddefconfig
     run_cmd make -C "$SDK_DIR/kernel-4.19" ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- -j"$(nproc 2>/dev/null || echo 4)" zImage rv1126-gl-rm1.dtb
 fi
 

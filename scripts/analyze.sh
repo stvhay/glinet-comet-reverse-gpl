@@ -46,7 +46,7 @@ Arguments:
 
 Examples:
   $0                              # Analyze default firmware (1.7.2)
-  $0 -m rootfs,licenses           # Only run rootfs analysis
+  $0 -m binwalk,rootfs            # Only run binwalk and rootfs analysis
   $0 https://example.com/fw.img   # Analyze specific firmware
   $0 ./local-firmware.img         # Analyze local file
 

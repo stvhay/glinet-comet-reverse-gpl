@@ -25,7 +25,7 @@ echo ""
 while true; do
     TIMESTAMP=$(date '+%H:%M:%S')
 
-    if "$UPDATE_SCRIPT"; then
+    if uv run python3 "$UPDATE_SCRIPT" --compliance; then
         echo "[$TIMESTAMP] ✓ Updated"
     else
         echo "[$TIMESTAMP] ✗ Update failed (will retry)"

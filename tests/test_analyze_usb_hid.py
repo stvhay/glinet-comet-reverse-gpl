@@ -141,7 +141,15 @@ def test_analyze_usb_hid_extracts_all_fields(tmp_path: Path) -> None:
     assert res.manufacturer == "Glinet"
     assert res.product == "Glinet Composite Device"
     assert res.serial == "CAFEBABE"
-    assert res.gadget_functions == ["ffs.adb", "rndis", "uac1", "uac2", "uvc"]
+    assert res.gadget_functions == [
+        "ffs.adb",
+        "hid",
+        "mass_storage",
+        "rndis",
+        "uac1",
+        "uac2",
+        "uvc",
+    ]
     assert res.hid_plugins == ["otg", "serial"]
     assert res.keymaps == ["de", "en-us", "fr"]
     assert len(res.descriptors) == 3

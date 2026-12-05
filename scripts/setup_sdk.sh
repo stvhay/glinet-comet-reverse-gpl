@@ -38,6 +38,11 @@ EOF
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --cache-dir)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --cache-dir requires a directory argument" >&2
+                usage >&2
+                exit 1
+            fi
             SDK_CACHE_DIR="$2"
             shift 2
             ;;
@@ -64,13 +69,18 @@ done
 clone_or_check() {
     local name="$1"
     local url="$2"
+    local expected_commit="$3"
     local dest="$SDK_CACHE_DIR/$name"
 
     if [[ "$STATUS_ONLY" -eq 1 ]]; then
         if [[ -d "$dest/.git" ]]; then
             local rev
-            rev="$(git -C "$dest" rev-parse --short HEAD 2>/dev/null || echo unknown)"
-            echo "[PRESENT] $name ($dest) @ $rev"
+            rev="$(git -C "$dest" rev-parse HEAD 2>/dev/null || echo unknown)"
+            if [[ -n "$expected_commit" && "$rev" == "$expected_commit" ]]; then
+                echo "[PRESENT] $name ($dest) @ ${rev:0:12} (matches pinned)"
+            else
+                echo "[PRESENT] $name ($dest) @ ${rev:0:12} (pinned: ${expected_commit:0:12})"
+            fi
         else
             echo "[MISSING] $name ($dest)"
         fi
@@ -98,9 +108,9 @@ echo "  SDK cache    : $SDK_CACHE_DIR"
 echo "  DIY overlay  : $PROJECT_ROOT/diy/kernel"
 echo ""
 
-clone_or_check "glkvm-opensdk-rv1126" "$OPENSDK_URL"
-clone_or_check "kernel-4.19" "$KERNEL_URL"
-clone_or_check "buildroot-2018" "$BUILDROOT_URL"
+clone_or_check "glkvm-opensdk-rv1126" "$OPENSDK_URL" "048e45c4e9f00514993f19fb38cbf56fe2f6e674"
+clone_or_check "kernel-4.19" "$KERNEL_URL" "205a688f5b806c8e1795ca94a9717e557ba2b474"
+clone_or_check "buildroot-2018" "$BUILDROOT_URL" "931056d024903a74c6adb669d88d56cf0165123b"
 
 if [[ "$STATUS_ONLY" -eq 0 && "$DRY_RUN" -eq 0 ]]; then
     echo ""

@@ -108,6 +108,16 @@ def test_build_secure_run_args_defaults_and_mounts() -> None:
         )
     with pytest.raises(mod.ContainerConfigError, match="paths required"):
         mod.build_secure_run_args(cfg, mod.ContainerRunSpec(image="alpine", rw_mounts=[":/dest"]))
+    with pytest.raises(mod.ContainerConfigError, match="Invalid ro mount"):
+        mod.build_secure_run_args(cfg, mod.ContainerRunSpec(image="alpine", ro_mounts=["/a:/b:rw"]))
+    with pytest.raises(mod.ContainerConfigError, match="sensitive host mount"):
+        mod.build_secure_run_args(
+            cfg, mod.ContainerRunSpec(image="alpine", ro_mounts=["/var/run/docker.sock:/sock"])
+        )
+    with pytest.raises(mod.ContainerConfigError, match="Refusing root container user"):
+        mod.build_secure_run_args(cfg, mod.ContainerRunSpec(image="alpine", user="0:0"))
+    with pytest.raises(mod.ContainerConfigError, match="Refusing --cap-add=ALL"):
+        mod.build_secure_run_args(cfg, mod.ContainerRunSpec(image="alpine", cap_add=["ALL"]))
 
 
 def test_cli_check_dry_run_and_exec(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

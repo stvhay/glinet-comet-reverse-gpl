@@ -37,24 +37,19 @@ EOF
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --driver)
-            DRIVER="$2"
-            shift 2
-            ;;
-        --samplerate)
-            SAMPLERATE="$2"
-            shift 2
-            ;;
-        --time)
-            TIME_MS="$2"
-            shift 2
-            ;;
-        --channels)
-            CHANNELS="$2"
-            shift 2
-            ;;
-        --output)
-            OUT_PREFIX="$2"
+        --driver|--samplerate|--time|--channels|--output)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: $1 requires a value" >&2
+                usage >&2
+                exit 1
+            fi
+            case "$1" in
+                --driver) DRIVER="$2" ;;
+                --samplerate) SAMPLERATE="$2" ;;
+                --time) TIME_MS="$2" ;;
+                --channels) CHANNELS="$2" ;;
+                --output) OUT_PREFIX="$2" ;;
+            esac
             shift 2
             ;;
         --dry-run)

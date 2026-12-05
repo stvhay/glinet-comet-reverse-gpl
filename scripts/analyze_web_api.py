@@ -40,7 +40,7 @@ from lib.pyc_reader import (
 
 DEFAULT_RESULTS_PATH = Path("results/web_api.toml")
 DEFAULT_WORK_ROOT = Path("/tmp/fw_analysis")
-_NGINX_LOCATION_RE = re.compile(r"^\s*location\s+(?:=\s*)?(\S+)\s*\{", re.MULTILINE)
+_NGINX_LOCATION_RE = re.compile(r"^\s*location\s+(?:(?:=|\^~|~\*?)\s+)?(\S+)\s*\{", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -160,6 +160,8 @@ def _extract_decorators_from_code(
         elif op == OP_LOAD_NAME:
             stack.append(("NAME", code.names[arg]))
         elif op == OP_LOAD_GLOBAL:
+            if arg & 1:
+                stack.append(None)
             stack.append(("GLOBAL", code.names[arg >> 1]))
         elif op == OP_KW_NAMES:
             raw_kw = code.consts[arg]

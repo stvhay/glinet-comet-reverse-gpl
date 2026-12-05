@@ -134,17 +134,33 @@ def load_container_config(config_path: Path = DEFAULT_CONFIG_PATH) -> ContainerC
     )
 
 
+_FORBIDDEN_HOST_MOUNTS = frozenset({"/", "/etc", "/var/run/docker.sock", "/run/docker.sock"})
+
+
 def _validate_mount(spec: str, mode: str) -> str:
-    if ":" not in spec:
+    parts = spec.split(":")
+    if len(parts) != 2:  # noqa: PLR2004
         raise ContainerConfigError(
             f"Invalid {mode} mount {spec!r}: expected HOST_PATH:CONTAINER_PATH"
         )
-    host, cont = spec.split(":", 1)
+    host, cont = parts
     if not host or not cont:
         raise ContainerConfigError(
             f"Invalid {mode} mount {spec!r}: host and container paths required"
         )
+    if host.rstrip("/") in _FORBIDDEN_HOST_MOUNTS or host == "/":
+        raise ContainerConfigError(f"Refusing sensitive host mount path: {host!r}")
     return f"{host}:{cont}:{mode}"
+
+
+def _validate_user(user: str) -> str:
+    cleaned = user.strip()
+    uid_part = cleaned.split(":", 1)[0].lower()
+    if not cleaned or uid_part in ("0", "root"):
+        raise ContainerConfigError(
+            f"Refusing root container user {user!r}; specify a non-root UID."
+        )
+    return cleaned
 
 
 def build_secure_run_args(config: ContainerConfig, spec: ContainerRunSpec) -> list[str]:
@@ -152,12 +168,13 @@ def build_secure_run_args(config: ContainerConfig, spec: ContainerRunSpec) -> li
     if not spec.image.strip():
         raise ContainerConfigError("Container image name must not be empty.")
 
+    user = _validate_user(spec.user)
     args: list[str] = [
         config.runtime,
         "run",
         "--rm",
         "--user",
-        spec.user,
+        user,
         "--cap-drop=ALL",
         "--security-opt=no-new-privileges",
         f"--network={spec.network}",
@@ -168,7 +185,10 @@ def build_secure_run_args(config: ContainerConfig, spec: ContainerRunSpec) -> li
         args.extend(["--tmpfs", spec.tmpfs])
 
     for cap in spec.cap_add:
-        args.append(f"--cap-add={cap.strip().upper()}")
+        norm = cap.strip().upper()
+        if norm == "ALL":
+            raise ContainerConfigError("Refusing --cap-add=ALL; grant only minimal capabilities.")
+        args.append(f"--cap-add={norm}")
     for mount in spec.ro_mounts:
         args.extend(["-v", _validate_mount(mount, "ro")])
     for mount in spec.rw_mounts:
