@@ -41,7 +41,7 @@ def find_files(
     exclude_set = set(exclude_patterns) if exclude_patterns else set()
 
     for pattern in patterns:
-        for path in rootfs.rglob(pattern):
+        for path in sorted(rootfs.rglob(pattern)):
             # Check type filter
             if file_type == "file" and not path.is_file():
                 continue
