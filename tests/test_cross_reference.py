@@ -11,6 +11,8 @@ from cross_reference import (
     CrossReferenceAnalysis,
     ModifiedFunction,
     VendorModule,
+    _detect_upstream_version,
+    build_upstream_index,
     classify_function,
     find_function_in_upstream,
     parse_and_classify,
@@ -92,6 +94,42 @@ class TestFindFunctionInUpstream:
         (tmp_path / "readme.txt").write_text("test_init is mentioned here\n")
         result = find_function_in_upstream("test_init", tmp_path)
         assert result is None
+
+    def test_ignores_calls_and_forward_declarations(self, tmp_path: Path) -> None:
+        (tmp_path / "caller.c").write_text(
+            "extern int declared_only(int x);\n"
+            "static void wrapper(void)\n{\n"
+            "    if (called_only(1)) {\n"
+            "        declared_only(2);\n"
+            "    }\n"
+            "}\n"
+        )
+        idx = build_upstream_index(tmp_path)
+        assert "wrapper" in idx.functions
+        assert "declared_only" not in idx.functions
+        assert "called_only" not in idx.functions
+        assert "if" not in idx.functions
+
+    def test_indexes_multiline_definition_and_uboot_cmd(self, tmp_path: Path) -> None:
+        (tmp_path / "cmd_custom.c").write_text(
+            "static int\nmulti_line_fn(int a,\n              int b)\n{\n    return a + b;\n}\n"
+            'U_BOOT_CMD(bootm, 2, 1, do_bootm, "boot", "");\n'
+        )
+        idx = build_upstream_index(tmp_path)
+        assert idx.functions.get("multi_line_fn") == "cmd_custom.c"
+        assert idx.functions.get("do_bootm") == "cmd_custom.c"
+        assert "cmd_custom" in idx.source_stems
+
+
+class TestDetectUpstreamVersion:
+    """Test upstream version detection."""
+
+    def test_unavailable_when_none(self) -> None:
+        assert _detect_upstream_version(None) == "unavailable"
+
+    def test_from_makefile(self, tmp_path: Path) -> None:
+        (tmp_path / "Makefile").write_text("VERSION = 4\nPATCHLEVEL = 19\nSUBLEVEL = 111\n")
+        assert _detect_upstream_version(tmp_path) == "4.19.111"
 
 
 class TestClassifyFunction:
@@ -177,4 +215,54 @@ class TestParseAndClassify:
 
         assert analysis.total_functions_analyzed == 3
         # test_init and test_func found upstream, vendor_helper not
-        assert analysis.vendor_added_count >= 1
+        assert analysis.unmodified_count == 2
+        assert analysis.vendor_added_count == 1
+        # Module has upstream matches, so it is not classified as vendor-only
+        assert analysis.vendor_modules == []
+
+    def test_missing_kernel_upstream_skips_classification(self, tmp_path: Path) -> None:
+        ghidra_dir = tmp_path / "ghidra"
+        ghidra_dir.mkdir()
+        (ghidra_dir / "ko_bcmdhd.json").write_text(
+            json.dumps(
+                {
+                    "binary": "bcmdhd.ko",
+                    "module_init": {"name": "dhd_module_init", "address": "0x1000"},
+                    "module_exit": None,
+                    "exported_symbols": [],
+                }
+            )
+        )
+
+        analysis = CrossReferenceAnalysis()
+        parse_and_classify(ghidra_dir, None, None, analysis)
+
+        assert analysis.total_functions_analyzed == 0
+        assert analysis.vendor_added_count == 0
+        assert analysis.vendor_modules == []
+
+    def test_vendor_only_module_recorded(self, tmp_path: Path) -> None:
+        ghidra_dir = tmp_path / "ghidra"
+        ghidra_dir.mkdir()
+        (ghidra_dir / "ko_gl_custom.json").write_text(
+            json.dumps(
+                {
+                    "binary": "gl_custom.ko",
+                    "module_init": {"name": "gl_custom_init", "address": "0x1000"},
+                    "module_exit": None,
+                    "exported_symbols": [{"name": "gl_sym", "is_gpl": True}],
+                }
+            )
+        )
+        upstream = tmp_path / "linux"
+        upstream.mkdir()
+        (upstream / "other.c").write_text("int unrelated(void) { return 0; }\n")
+
+        analysis = CrossReferenceAnalysis()
+        parse_and_classify(ghidra_dir, upstream, None, analysis)
+
+        assert analysis.total_functions_analyzed == 1
+        assert analysis.vendor_added_count == 1
+        assert len(analysis.vendor_modules) == 1
+        assert analysis.vendor_modules[0].name == "gl_custom.ko"
+        assert analysis.vendor_modules[0].gpl_symbols_used == ["gl_sym"]
