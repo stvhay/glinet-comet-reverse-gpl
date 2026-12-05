@@ -1,0 +1,32 @@
+# Non-root Ubuntu 20.04 container matching GL.iNet RV1126 SDK build environment
+# Build: docker build -f containers/Dockerfile.sdk-build -t glinet-rv1126-sdk:latest .
+FROM ubuntu:20.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bc \
+    bison \
+    build-essential \
+    ca-certificates \
+    cpio \
+    device-tree-compiler \
+    flex \
+    git \
+    libncurses-dev \
+    libssl-dev \
+    lz4 \
+    python3 \
+    rsync \
+    unzip \
+    wget \
+ && rm -rf /var/lib/apt/lists/*
+
+# Create unprivileged build user (UID/GID 1000)
+RUN groupadd -g 1000 builder \
+ && useradd -m -u 1000 -g 1000 -s /bin/bash builder \
+ && mkdir -p /home/builder/sdk /home/builder/output \
+ && chown -R builder:builder /home/builder
+
+USER builder
+WORKDIR /home/builder
