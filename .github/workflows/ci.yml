@@ -40,7 +40,7 @@ jobs:
       - uses: cachix/install-nix-action@v27
 
       - name: Run shellcheck on bash scripts
-        run: nix develop --command bash -c 'shellcheck scripts/*.sh'
+        run: nix develop --command bash -c 'shellcheck scripts/*.sh scripts/lib/*.sh scripts/ghidra/*.sh'
 
       - name: Run ruff linting on Python code
         run: nix develop --command bash -c 'ruff check scripts/ tests/'
@@ -48,8 +48,11 @@ jobs:
       - name: Run ruff formatting check
         run: nix develop --command bash -c 'ruff format --check scripts/ tests/'
 
-      - name: Run pytest with coverage
-        run: nix develop --command uv run pytest tests/ -v --cov=scripts --cov-report=term --cov-report=html --cov-report=xml
+      - name: Run mypy type checking
+        run: nix develop --command bash -c 'mypy scripts/'
+
+      - name: Run pytest with coverage and threshold check
+        run: nix develop --command uv run pytest tests/ -v --cov=scripts --cov-report=term --cov-report=html --cov-report=xml --cov-fail-under=60
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -59,9 +62,6 @@ jobs:
           path: |
             htmlcov/
             coverage.xml
-
-      - name: Check coverage threshold
-        run: nix develop --command bash -c 'uv run pytest --cov=scripts --cov-report=term --cov-fail-under=60 tests/'
 
       - name: Redact and upload command logs
         if: always()
@@ -170,13 +170,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           FAILED_JOBS: ${{ steps.failed_job.outputs.failed_jobs }}
           EXISTING_ISSUE: ${{ steps.check_existing.outputs.existing_issue }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           # Prepare issue details
           TIMESTAMP=$(date -u '+%Y-%m-%d %H:%M:%S UTC')
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          COMMIT_SHA="${{ github.sha }}"
+          RUN_URL="${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}"
           COMMIT_SHORT="${COMMIT_SHA:0:7}"
-          BRANCH="${{ github.ref_name }}"
 
           # Create issue title
           TITLE="CI Failure: ${FAILED_JOBS} job(s) failed on ${BRANCH}"

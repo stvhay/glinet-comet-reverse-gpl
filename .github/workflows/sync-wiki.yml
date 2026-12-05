@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Prepare wiki content
         run: |
@@ -28,9 +28,12 @@ jobs:
           cp wiki/_Sidebar.md wiki-build/ 2>/dev/null || true
           cp wiki/_Footer.md wiki-build/ 2>/dev/null || true
 
-          # Copy wiki pages (Home, Usage-Guide, etc.)
-          cp wiki/Home.md wiki-build/
-          cp wiki/Usage-Guide.md wiki-build/
+          # Copy all wiki pages (Home, Usage-Guide, rendered templates, etc.)
+          for f in wiki/*.md; do
+            name=$(basename "$f")
+            [[ "$name" == "_Sidebar.md" || "$name" == "_Footer.md" ]] && continue
+            cp "$f" wiki-build/
+          done
 
           # Copy GPL compliance analysis as main content
           cp docs/GPL-COMPLIANCE-ANALYSIS.md wiki-build/
