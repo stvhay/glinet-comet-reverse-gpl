@@ -70,7 +70,7 @@ graph TD
 
 **Action:** Create GitHub issue using "Analysis Task" template
 
-**Template:** `.github/ISSUE_TEMPLATE/analysis-task.yml`
+**Template:** `.github/ISSUE_TEMPLATE/analysis.yml`
 
 **Required Fields:**
 - Analysis objective (what GPL component to identify)
@@ -226,7 +226,7 @@ Closes #<issue-number>
 
 **Action:** GitHub Actions automatically runs on push
 
-**CI Pipeline:** `.github/workflows/main.yml`
+**CI Pipeline:** `.github/workflows/ci.yml`
 
 **Checks:**
 - pytest on multiple Python versions
@@ -282,8 +282,8 @@ Closes #<issue-number>
 
 ### 1.10 Related Documents
 
-- [Black Box Methodology](../../CLAUDE.md#reverse-engineering-methodology)
-- [Issue Template: Analysis Task](../../.github/ISSUE_TEMPLATE/analysis-task.yml)
+- [Black Box Methodology](../../AGENTS.md#project--methodology)
+- [Issue Template: Analysis Task](../../.github/ISSUE_TEMPLATE/analysis.yml)
 - [Quality Objectives](QUALITY-OBJECTIVES.md) - Objective 3 (Test Coverage)
 
 ---
@@ -647,7 +647,7 @@ Running pytest (includes format/lint/quality checks)...
 
 **Trigger:** Push to main or pull request creation
 
-**Pipeline:** `.github/workflows/main.yml`
+**Pipeline:** `.github/workflows/ci.yml`
 
 **Jobs:**
 1. **Test Job:**
@@ -733,9 +733,9 @@ Running pytest (includes format/lint/quality checks)...
 
 ### 3.10 Related Documents
 
-- [Code Quality Standards](../../CLAUDE.md#code-quality)
+- [Code Quality Standards](../../AGENTS.md#code-style--testing)
 - [Quality Objectives](QUALITY-OBJECTIVES.md) - Objectives 3 & 4
-- [Pre-Push Hook](../../.git/hooks/pre-push)
+- [Quality Check Script](../../scripts/quality-check.sh)
 
 ---
 

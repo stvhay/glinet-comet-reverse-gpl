@@ -16,6 +16,7 @@ Fast assistant for simple tasks in a GPL compliance analysis project.
 - Basic formatting fixes
 
 **Rules:**
-- All bash commands require nix: prefix with `nix develop --command` if not in shell
-- Never commit binary files
+- All commands require nix: prefix with `nix develop --command` if not in shell, and use `uv run` for Python/pytest
+- Run `./scripts/quality-check.sh` before finishing non-trivial edits
+- Never commit binary files or credentials
 - Be concise - complete task and report what you did
