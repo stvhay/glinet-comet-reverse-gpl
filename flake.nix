@@ -45,9 +45,10 @@
               git
               gh
 
-              # Device extraction
+              # Device extraction & serial hardware interaction
               sshpass
               openssh
+              picocom
 
               # Development
               shellcheck
@@ -60,8 +61,9 @@
               # Run tests via: uv run pytest
               python311
             ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
-              # Linux-only tools
+              # Linux-only hardware & RE tools
               rkdeveloptool
+              sigrok-cli
               ghidra
             ];
 
