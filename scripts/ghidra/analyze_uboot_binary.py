@@ -1,5 +1,6 @@
 # Ghidra Jython script: U-Boot binary analysis
 # Locates command table, board init, env defaults
+# Runs via: analyzeHeadless ... -postScript analyze_uboot_binary.py [output.json]
 # @category Analysis
 
 import json
@@ -69,6 +70,20 @@ def find_env_defaults():
     return env_vars
 
 
+def write_output(result):
+    """Write JSON result to script arg path or stdout markers."""
+    args = getScriptArgs()
+    payload = json.dumps(result, indent=2)
+    if args and len(args) > 0 and args[0]:
+        with open(args[0], "w") as f:
+            f.write(payload)
+            f.write("\n")
+    else:
+        print("===GHIDRA_JSON_BEGIN===")
+        print(payload)
+        print("===GHIDRA_JSON_END===")
+
+
 def main():
     result = {
         "binary": currentProgram.getName(),
@@ -78,9 +93,7 @@ def main():
         "env_defaults": find_env_defaults(),
         "function_count": currentProgram.getFunctionManager().getFunctionCount(),
     }
-    print("===GHIDRA_JSON_BEGIN===")
-    print(json.dumps(result, indent=2))
-    print("===GHIDRA_JSON_END===")
+    write_output(result)
 
 
 main()

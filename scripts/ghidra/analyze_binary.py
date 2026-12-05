@@ -1,12 +1,11 @@
 # Ghidra Jython script: Generic ELF binary analysis
-# Runs via: analyzeHeadless ... -postScript analyze_binary.py
-# Output: JSON to stdout
+# Runs via: analyzeHeadless ... -postScript analyze_binary.py [output.json]
+# Output: JSON to output file (if arg given) or stdout with markers
 #
-# Available globals: currentProgram, monitor, state
+# Available globals: currentProgram, monitor, state, getScriptArgs
 # @category Analysis
 
 import json
-import sys
 
 
 def get_functions():
@@ -86,6 +85,20 @@ def find_gpl_strings():
     return gpl_strings
 
 
+def write_output(result):
+    """Write JSON result to script arg path or stdout markers."""
+    args = getScriptArgs()
+    payload = json.dumps(result, indent=2)
+    if args and len(args) > 0 and args[0]:
+        with open(args[0], "w") as f:
+            f.write(payload)
+            f.write("\n")
+    else:
+        print("===GHIDRA_JSON_BEGIN===")
+        print(payload)
+        print("===GHIDRA_JSON_END===")
+
+
 def main():
     result = {
         "binary": currentProgram.getName(),
@@ -100,10 +113,7 @@ def main():
         "exports": get_exports(),
         "gpl_strings": find_gpl_strings(),
     }
-    # Print JSON to stdout with marker so orchestrator can extract it
-    print("===GHIDRA_JSON_BEGIN===")
-    print(json.dumps(result, indent=2))
-    print("===GHIDRA_JSON_END===")
+    write_output(result)
 
 
 main()
