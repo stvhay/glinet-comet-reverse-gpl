@@ -41,9 +41,9 @@ def _extract_model_and_compatible(content: str) -> tuple[str | None, str | None]
 
 
 def _compute_customization_level(
-    local_content: str, compatible: str | None
+    local_content: str, model: str | None, compatible: str | None
 ) -> tuple[str, str, str, str]:
-    """Derive reference board and customization level from real DTS diff or compatible string.
+    """Derive reference board and customization level from reference DTS or compatible string.
 
     Returns:
         (reference_board, ref_board_method, customization_level, customization_method)
@@ -51,9 +51,27 @@ def _compute_customization_level(
     ref_path = next((p for p in REFERENCE_DTS_CANDIDATES if p.exists()), None)
     if ref_path is not None:
         ref_content = ref_path.read_text(encoding="utf-8", errors="ignore")
-        ref_model, _ = _extract_model_and_compatible(ref_content)
+        ref_model, ref_compat = _extract_model_and_compatible(ref_content)
         reference_board = ref_model or "Unknown"
         ref_method = f"parsed model from {ref_path}"
+
+        # Unpreprocessed source DTS files use #include directives and cannot be
+        # line-diffed meaningfully against a flattened decompiled DTB (~4500 lines).
+        if "#include" in ref_content:
+            compat_match = bool(compatible and ref_compat and compatible == ref_compat)
+            model_match = bool(model and ref_model and model == ref_model)
+            has_gl_hw = "gl_hw" in local_content or "gl-hw-info" in local_content
+            if compat_match and (model_match or not has_gl_hw):
+                level = "minimal"
+            elif compat_match:
+                level = "moderate"
+            else:
+                level = "extensive"
+            level_method = (
+                f"compared root model/compatible against unexpanded {ref_path} "
+                f"(compatible_match={compat_match}, model_match={model_match}, gl_hw={has_gl_hw})"
+            )
+            return reference_board, ref_method, level, level_method
 
         local_lines = local_content.splitlines()
         ref_lines = ref_content.splitlines()
@@ -82,13 +100,13 @@ def _compute_customization_level(
         level = "minimal"
         level_method = (
             f"inferred from unmodified EVB compatible string '{compatible}' "
-            "(local reference DTS not present for line diff)"
+            "(local reference DTS not present for comparison)"
         )
     else:
         reference_board = "Unknown"
         ref_method = "no local reference DTS and compatible string did not match known EVB"
         level = "unknown"
-        level_method = "local reference DTS not present for diff"
+        level_method = "local reference DTS not present for comparison"
     return reference_board, ref_method, level, level_method
 
 
@@ -108,7 +126,7 @@ def analyze() -> dict[str, Any]:
     content = LOCAL_DTS.read_text()
     model, compatible = _extract_model_and_compatible(content)
     ref_board, ref_board_method, cust_level, cust_method = _compute_customization_level(
-        content, compatible
+        content, model, compatible
     )
 
     return {
