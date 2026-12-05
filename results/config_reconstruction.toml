@@ -1,0 +1,234 @@
+# GL.iNet Comet (GL-RM1) Tier 3 Build Configuration Reconstruction
+# Method: uv run python3 scripts/reconstruct_build_config.py --write
+
+kernel_base_defconfig = "arch/arm/configs/rv1126_gl_rm1_defconfig"
+kernel_base_defconfig_source = "config_reconstruction"
+kernel_base_defconfig_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+kernel_version_banner = "Linux version 4.19.111 (vscode@d9297806fa9b) (gcc version 6.3.1 20170404 (Linaro GCC 6.3-2017.05)) #1 SMP PREEMPT Thu Nov 27 07:36:07 UTC 2025"
+kernel_version_banner_source = "config_reconstruction"
+kernel_version_banner_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+kernel_toolchain_version = "6.3.1 20170404 (Linaro GCC 6.3-2017.05)"
+kernel_toolchain_version_source = "config_reconstruction"
+kernel_toolchain_version_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+kernel_ikconfig_embedded = false
+kernel_ikconfig_embedded_source = "config_reconstruction"
+kernel_ikconfig_embedded_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+kernel_repo_url = "https://github.com/gl-inet/kernel-4.19"
+kernel_repo_url_source = "config_reconstruction"
+kernel_repo_url_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+kernel_commit = "205a688f5b806c8e1795ca94a9717e557ba2b474"
+kernel_commit_source = "config_reconstruction"
+kernel_commit_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+buildroot_base_defconfig = "configs/rockchip_rv1126_rv1109_gl_rm1_defconfig"
+buildroot_base_defconfig_source = "config_reconstruction"
+buildroot_base_defconfig_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+buildroot_version = "2018.02-rc3-gd56bbacb"
+buildroot_version_source = "config_reconstruction"
+buildroot_version_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+buildroot_glibc_version = "2.28"
+buildroot_glibc_version_source = "config_reconstruction"
+buildroot_glibc_version_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+buildroot_busybox_exact_match = true
+buildroot_busybox_exact_match_source = "config_reconstruction"
+buildroot_busybox_exact_match_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+buildroot_repo_url = "https://github.com/gl-inet/buildroot-2018"
+buildroot_repo_url_source = "config_reconstruction"
+buildroot_repo_url_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+buildroot_commit = "931056d024903a74c6adb669d88d56cf0165123b"
+buildroot_commit_source = "config_reconstruction"
+buildroot_commit_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+opensdk_repo_url = "https://github.com/gl-inet/glkvm-opensdk-rv1126"
+opensdk_repo_url_source = "config_reconstruction"
+opensdk_repo_url_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+opensdk_commit = "048e45c4e9f00514993f19fb38cbf56fe2f6e674"
+opensdk_commit_source = "config_reconstruction"
+opensdk_commit_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+uboot_version = "U-Boot 2017.09-gfd8bfa2acd-dirty #vscode"
+uboot_version_source = "config_reconstruction"
+uboot_version_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+uboot_git_commit = "fd8bfa2acd"
+uboot_git_commit_source = "config_reconstruction"
+uboot_git_commit_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+uboot_baudrate = 1500000
+uboot_baudrate_source = "config_reconstruction"
+uboot_baudrate_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+uboot_board = "evb_rv1126"
+uboot_board_source = "config_reconstruction"
+uboot_board_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+uboot_httpd_recovery = true
+uboot_httpd_recovery_source = "config_reconstruction"
+uboot_httpd_recovery_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+reconstructed_option_count = 22
+reconstructed_option_count_source = "config_reconstruction"
+reconstructed_option_count_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+build_gap_count = 6
+build_gap_count_source = "config_reconstruction"
+build_gap_count_method = "uv run python3 scripts/reconstruct_build_config.py --write"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_SMP"
+value = "y"
+evidence_source = "rootfs.toml#kernel_vermagic"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_PREEMPT"
+value = "y"
+evidence_source = "rootfs.toml#kernel_vermagic"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_MODULE_UNLOAD"
+value = "y"
+evidence_source = "rootfs.toml#kernel_vermagic"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_IKCONFIG"
+value = "n"
+evidence_source = "kernel_upstream.toml#ikconfig_embedded"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_BCMDHD"
+value = "m"
+evidence_source = "rootfs.toml#kernel_modules"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_GL_HW_INFO"
+value = "y"
+evidence_source = "kernel_drivers.toml#gl_hw_info_function_count"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_VIDEO_LT6911C"
+value = "y"
+evidence_source = "kernel_drivers.toml#lt6911c_custom_function_count"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_VIDEO_LT6911UXC"
+value = "y"
+evidence_source = "kernel_drivers.toml#lt6911uxc_function_count"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_USB_CONFIGFS"
+value = "y"
+evidence_source = "usb_hid.toml#configfs_mount"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_USB_CONFIGFS_F_HID"
+value = "y"
+evidence_source = "usb_hid.toml#hid_type"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_USB_CONFIGFS_MASS_STORAGE"
+value = "y"
+evidence_source = "usb_hid.toml#msd_type"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_USB_CONFIGFS_F_FS"
+value = "y"
+evidence_source = "usb_hid.toml#functionfs_dir"
+
+[[options]]
+component = "kernel"
+symbol = "CONFIG_USB_ACM"
+value = "y"
+evidence_source = "atx_control.toml#serial_device"
+
+[[options]]
+component = "buildroot"
+symbol = "BR2_PACKAGE_BUSYBOX"
+value = "y"
+evidence_source = "rootfs.toml#busybox_found"
+
+[[options]]
+component = "buildroot"
+symbol = "BR2_PACKAGE_FFMPEG"
+value = "y"
+evidence_source = "buildroot_upstream.toml#ffmpeg_rkmpp_enabled"
+
+[[options]]
+component = "buildroot"
+symbol = "BR2_PACKAGE_ROCKCHIP_MPP"
+value = "y"
+evidence_source = "buildroot_upstream.toml#ffmpeg_rkmpp_enabled"
+
+[[options]]
+component = "buildroot"
+symbol = "BR2_PACKAGE_ROCKCHIP_RGA"
+value = "y"
+evidence_source = "buildroot_upstream.toml#ffmpeg_librga_enabled"
+
+[[options]]
+component = "buildroot"
+symbol = "BR2_PACKAGE_USTREAMER"
+value = "y"
+evidence_source = "buildroot_upstream.toml#ustreamer_shipped_version"
+
+[[options]]
+component = "uboot"
+symbol = "CONFIG_FIT"
+value = "y"
+evidence_source = "uboot.toml#boot_commands"
+
+[[options]]
+component = "uboot"
+symbol = "CONFIG_BOOTDELAY"
+value = "1"
+evidence_source = "uboot.toml#boot_commands"
+
+[[options]]
+component = "uboot"
+symbol = "CONFIG_CMD_HTTPD"
+value = "y"
+evidence_source = "uboot.toml#httpd_server"
+
+[[options]]
+component = "uboot"
+symbol = "CONFIG_BAUDRATE"
+value = "1500000"
+evidence_source = "uboot.toml#environment_variables"
+
+[[gaps]]
+component = "kernel"
+item = "lt6911c"
+status = "missing_from_glinet_kernel_repo"
+diy_workaround = "diy/kernel/drivers/media/i2c/lt6911c.c"
+
+[[gaps]]
+component = "kernel"
+item = "gl_hw_info"
+status = "missing_from_glinet_kernel_repo"
+diy_workaround = "diy/kernel/drivers/misc/gl_hw_info.c"
+
+[[gaps]]
+component = "kernel"
+item = "rv1126-gl-rm1.dts_parity_diffs"
+status = "upstream_dts_drifts_from_shipped_dtb"
+diy_workaround = "diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi"
+
+[[gaps]]
+component = "buildroot"
+item = "ustreamer_rv1126_backend"
+status = "missing_from_glinet_buildroot_repo"
+diy_workaround = "docs/analysis/ustreamer-rv1126-spec.md"
+
+[[gaps]]
+component = "buildroot"
+item = "ffmpeg_rkmpp_package_enable"
+status = "disabled_in_published_rm1_defconfig"
+diy_workaround = "Enable BR2_PACKAGE_FFMPEG + RKMPP/RGA in reconstructed defconfig"
+
+[[gaps]]
+component = "uboot"
+item = "pepe2k_uboot_mod_httpd_recovery"
+status = "glinet_custom_httpd_recovery_in_shipped_uboot"
+diy_workaround = "Use Rockchip RV1126 U-Boot 2017.09 + optional httpd recovery patch"
