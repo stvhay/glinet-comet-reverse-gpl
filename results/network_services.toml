@@ -1,5 +1,5 @@
 # Network services and attack surface analysis
-# Generated: 2026-03-02T00:48:00.023686+00:00
+# Generated: 2026-12-05T07:10:34.381268+00:00
 
 # Source: filesystem
 # Method: Path(firmware).name

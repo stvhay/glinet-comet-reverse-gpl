@@ -40,3 +40,8 @@ last_updated = "2026-03-02T00:49:58.875134+00:00"
 firmware_hash = "6044860b839b7ba7"
 script_hash = "3fbb30e102b4de6c"
 last_updated = "2026-03-02T00:49:58.875134+00:00"
+
+[device_tree_diff]
+firmware_hash = "no-firmware-yet"
+script_hash = "6e13b73f0c4a5365"
+last_updated = "2026-12-05T02:12:11.975780"

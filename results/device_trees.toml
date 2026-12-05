@@ -1,5 +1,5 @@
 # Device tree analysis
-# Generated: 2026-03-02T00:48:06.489141+00:00
+# Generated: 2026-12-05T07:10:27.519643+00:00
 
 # Source: firmware
 # Method: Path(firmware).name
@@ -24,7 +24,7 @@ dtb_count = 10
 [[device_trees]]
 filename = "system.dtb"
 size = 13660
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "1323B4"
 type = "Device Tree"
 model = "Rockchip RV1126 Evaluation Board"
 compatible = "rockchip,rv1126-evb"
@@ -32,22 +32,23 @@ compatible = "rockchip,rv1126-evb"
 [[device_trees]]
 filename = "system.dtb"
 size = 110972
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "1C597B4"
 type = "Device Tree"
 model = "Rockchip RV1126 EVB DDR3 V13 Board"
 compatible = "rockchip,rv1126-evb-ddr3-v13"
+serial_config = "serial0 = \"/serial@ff560000\";\nserial1 = \"/serial@ff410000\";\nserial2 = \"/serial@ff570000\";\nserial3 = \"/serial@ff580000\";\nserial4 = \"/serial@ff590000\";\nserial5 = \"/serial@ff5a0000\";\nspi0 = \"/spi@ff450000\";\nspi1 = \"/spi@ff5b0000\";\ndphy0 = \"/csi-dphy@ff4b0000\";\ndphy1 = \"/csi-dphy@ff4b8000\";\n};\n\ncpus {\n#address-cells = <0x01>;\n#size-cells = <0x00>;\n"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 1893
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "28F1B4"
 type = "FIT Image (Flattened Image Tree)"
 fit_description = "description = \"FIT Image with ATF/OP-TEE/U-Boot/MCU\";\ndescription = \"U-Boot\";\ntype = \"standalone\";\narch = \"arm\";\nos = \"U-Boot\";\ncompression = \"gzip\";\nalgo = \"sha256\";\nalgo = \"sha256\";\ndescription = \"OP-TEE\";\ntype = \"firmware\";\narch = \"arm\";\nos = \"op-tee\";\ncompression = \"gzip\";\nalgo = \"sha256\";\nalgo = \"sha256\";\ndescription = \"U-Boot dtb\";\ntype = \"flat_dt\";\narch = \"arm\";\ncompression = \"none\";\nalgo = \"sha256\";\ndescription = \"rv1126-evb\";\nalgo = \"sha256,rsa2048\";\nkey-name-hint = \"dev\";\nsign-images = \"fdt\", \"loadables\", \"firmware\";"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 13660
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "3323B4"
 type = "Device Tree"
 model = "Rockchip RV1126 Evaluation Board"
 compatible = "rockchip,rv1126-evb"
@@ -55,46 +56,49 @@ compatible = "rockchip,rv1126-evb"
 [[device_trees]]
 filename = "system.dtb"
 size = 1411
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "49B1B4"
 type = "U-Boot Device Tree"
 fit_description = "description = \"U-Boot FIT source file for arm\";\ntype = \"flat_dt\";\narch = \"arm\";\ncompression = \"none\";\nalgo = \"sha256\";\ntype = \"kernel\";\narch = \"arm\";\nos = \"linux\";\ncompression = \"none\";\nalgo = \"sha256\";\ntype = \"multi\";\narch = \"arm\";\ncompression = \"none\";\nalgo = \"sha256\";\nalgo = \"sha256,rsa2048\";\nkey-name-hint = \"dev\";\nsign-images = \"fdt\", \"kernel\", \"multi\";"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 110972
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "49B9B4"
 type = "Device Tree"
 model = "Rockchip RV1126 EVB DDR3 V13 Board"
 compatible = "rockchip,rv1126-evb-ddr3-v13"
+serial_config = "serial0 = \"/serial@ff560000\";\nserial1 = \"/serial@ff410000\";\nserial2 = \"/serial@ff570000\";\nserial3 = \"/serial@ff580000\";\nserial4 = \"/serial@ff590000\";\nserial5 = \"/serial@ff5a0000\";\nspi0 = \"/spi@ff450000\";\nspi1 = \"/spi@ff5b0000\";\ndphy0 = \"/csi-dphy@ff4b0000\";\ndphy1 = \"/csi-dphy@ff4b8000\";\n};\n\ncpus {\n#address-cells = <0x01>;\n#size-cells = <0x00>;\n"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 1893
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "8F1B4"
 type = "FIT Image (Flattened Image Tree)"
 fit_description = "description = \"FIT Image with ATF/OP-TEE/U-Boot/MCU\";\ndescription = \"U-Boot\";\ntype = \"standalone\";\narch = \"arm\";\nos = \"U-Boot\";\ncompression = \"gzip\";\nalgo = \"sha256\";\nalgo = \"sha256\";\ndescription = \"OP-TEE\";\ntype = \"firmware\";\narch = \"arm\";\nos = \"op-tee\";\ncompression = \"gzip\";\nalgo = \"sha256\";\nalgo = \"sha256\";\ndescription = \"U-Boot dtb\";\ntype = \"flat_dt\";\narch = \"arm\";\ncompression = \"none\";\nalgo = \"sha256\";\ndescription = \"rv1126-evb\";\nalgo = \"sha256,rsa2048\";\nkey-name-hint = \"dev\";\nsign-images = \"fdt\", \"loadables\", \"firmware\";"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 110972
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "C385B4"
 type = "Device Tree"
 model = "Rockchip RV1126 EVB DDR3 V13 Board"
 compatible = "rockchip,rv1126-evb-ddr3-v13"
+serial_config = "serial0 = \"/serial@ff560000\";\nserial1 = \"/serial@ff410000\";\nserial2 = \"/serial@ff570000\";\nserial3 = \"/serial@ff580000\";\nserial4 = \"/serial@ff590000\";\nserial5 = \"/serial@ff5a0000\";\nspi0 = \"/spi@ff450000\";\nspi1 = \"/spi@ff5b0000\";\ndphy0 = \"/csi-dphy@ff4b0000\";\ndphy1 = \"/csi-dphy@ff4b8000\";\n};\n\ncpus {\n#address-cells = <0x01>;\n#size-cells = <0x00>;\n"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 1767
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "CC91B4"
 type = "U-Boot Device Tree"
 fit_description = "description = \"U-Boot FIT source file for arm\";\ntype = \"flat_dt\";\narch = \"arm\";\ncompression = \"none\";\nalgo = \"sha256\";\ntype = \"kernel\";\narch = \"arm\";\nos = \"linux\";\ncompression = \"none\";\nalgo = \"sha256\";\ntype = \"ramdisk\";\narch = \"arm\";\nos = \"linux\";\ncompression = \"none\";\nalgo = \"sha256\";\ntype = \"multi\";\narch = \"arm\";\ncompression = \"none\";\nalgo = \"sha256\";\nalgo = \"sha256,rsa2048\";\nkey-name-hint = \"dev\";\nsign-images = \"fdt\", \"kernel\", \"ramdisk\", \"multi\";"
 
 [[device_trees]]
 filename = "system.dtb"
 size = 110972
-offset = "glkvm-RM1-1.7.2-1128-1764344791.img.extracted"
+offset = "CC99B4"
 type = "Device Tree"
 model = "Rockchip RV1126 EVB DDR3 V13 Board"
 compatible = "rockchip,rv1126-evb-ddr3-v13"
+serial_config = "serial0 = \"/serial@ff560000\";\nserial1 = \"/serial@ff410000\";\nserial2 = \"/serial@ff570000\";\nserial3 = \"/serial@ff580000\";\nserial4 = \"/serial@ff590000\";\nserial5 = \"/serial@ff5a0000\";\nspi0 = \"/spi@ff450000\";\nspi1 = \"/spi@ff5b0000\";\ndphy0 = \"/csi-dphy@ff4b0000\";\ndphy1 = \"/csi-dphy@ff4b8000\";\n};\n\ncpus {\n#address-cells = <0x01>;\n#size-cells = <0x00>;\n"
 
 
