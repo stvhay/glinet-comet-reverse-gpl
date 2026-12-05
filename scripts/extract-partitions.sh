@@ -43,15 +43,16 @@ echo "WARNING: This script performs READ-ONLY operations on the device."
 echo ""
 
 # Function to run command on device (read-only commands only)
+# Pass password via SSHPASS env var so it is not exposed in process arguments (ps aux)
 remote_cmd() {
-    sshpass -p "$DEVICE_PASSWORD" ssh "${SSH_OPTS[@]}" "root@$DEVICE_IP" "$@"
+    SSHPASS="$DEVICE_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" "root@$DEVICE_IP" "$@"
 }
 
 # Function to copy file from device
 remote_copy() {
     local src="$1"
     local dst="$2"
-    sshpass -p "$DEVICE_PASSWORD" scp "${SSH_OPTS[@]}" "root@$DEVICE_IP:$src" "$dst"
+    SSHPASS="$DEVICE_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" "root@$DEVICE_IP:$src" "$dst"
 }
 
 echo "=== Testing connection ==="
@@ -94,11 +95,8 @@ identify_partition_content() {
         68737173*)
             echo "squashfs"  # "hsqs" in ASCII
             ;;
-        ubi#*)
-            echo "ubifs"
-            ;;
-        53ef*)
-            echo "ext4"  # ext2/3/4 superblock at offset 0x438
+        75626923*)
+            echo "ubifs"  # "ubi#" in ASCII (0x75 0x62 0x69 0x23)
             ;;
         1f8b*)
             echo "gzip"

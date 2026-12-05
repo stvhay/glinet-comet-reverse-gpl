@@ -25,6 +25,13 @@ require_command dtc
 KERNEL_DIR="$OUTPUT_DIR/kernel"
 mkdir -p "$KERNEL_DIR"
 
+# Isolated temporary working directory cleaned up automatically on exit
+TMP_DIR="$(mktemp -d)"
+cleanup() {
+    rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+
 # Get firmware
 FIRMWARE=$(get_firmware "${1:-}")
 info "Extracting kernels from: $FIRMWARE"
@@ -62,8 +69,8 @@ find_fit_wrapper() {
         # FIT wrappers are small (< 4KB)
         if [[ "$size" -lt 4096 ]]; then
             # Verify it's a FIT by checking for "images" node
-            local tmp_dtb="/tmp/fit-check-$$.dtb"
-            local tmp_dts="/tmp/fit-check-$$.dts"
+            local tmp_dtb="$TMP_DIR/fit-check.dtb"
+            local tmp_dts="$TMP_DIR/fit-check.dts"
 
             dd if="$FIRMWARE" of="$tmp_dtb" bs=1 skip="$offset" count="$size" 2>/dev/null
             if dtc -I dtb -O dts -o "$tmp_dts" "$tmp_dtb" 2>/dev/null; then
@@ -89,8 +96,8 @@ extract_kernel_from_fit() {
     local description="$3"
 
     local output_file="$KERNEL_DIR/${name}.bin"
-    local fit_wrapper="/tmp/${name}-fit-wrapper.dtb"
-    local fit_dts="/tmp/${name}-fit-wrapper.dts"
+    local fit_wrapper="$TMP_DIR/${name}-fit-wrapper.dtb"
+    local fit_dts="$TMP_DIR/${name}-fit-wrapper.dts"
 
     info "Processing $name"
     info "  FIT wrapper at offset: $fit_offset"
@@ -176,7 +183,7 @@ extract_kernel_from_fit() {
 section "Boot Kernel"
 
 # Find boot kernel FIT wrapper (first FIT after 4MB, where kernel partition starts)
-BOOT_FIT_OFFSET=$(find_fit_wrapper 4000000 "Boot kernel FIT")
+BOOT_FIT_OFFSET=$(find_fit_wrapper 4000000 "Boot kernel FIT" || true)
 
 if [[ -n "$BOOT_FIT_OFFSET" ]]; then
     extract_kernel_from_fit "boot-kernel" "$BOOT_FIT_OFFSET" \
@@ -188,7 +195,7 @@ fi
 section "Recovery Kernel"
 
 # Find recovery kernel FIT wrapper (FIT after 12MB, where recovery partition typically starts)
-RECOVERY_FIT_OFFSET=$(find_fit_wrapper 12000000 "Recovery kernel FIT")
+RECOVERY_FIT_OFFSET=$(find_fit_wrapper 12000000 "Recovery kernel FIT" || true)
 
 if [[ -n "$RECOVERY_FIT_OFFSET" ]]; then
     extract_kernel_from_fit "recovery-kernel" "$RECOVERY_FIT_OFFSET" \
