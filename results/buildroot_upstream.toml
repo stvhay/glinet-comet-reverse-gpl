@@ -1,5 +1,5 @@
 # Shipped RM1 rootfs vs gl-inet/buildroot-2018 parity audit
-# Generated: 2026-12-05T08:12:36.334280+00:00
+# Generated: 2026-12-05T08:17:26.396381+00:00
 
 # Source: git
 # Method: git -C glinet-buildroot-2018 rev-parse HEAD
@@ -124,7 +124,7 @@ embedded_buildroot_build_dirs = ["alsa-plugins-1.1.5", "android-tools-4.2.2+git2
 # Source: package_audit
 # Method: total shipped copyleft packages audited against gl-inet/buildroot-2018
 # Reproducibility: software
-copyleft_packages_audited = 30
+copyleft_packages_audited = 42
 
 # Source: package_audit
 # Method: shipped copyleft packages absent from gl-inet/buildroot-2018/package/
@@ -139,12 +139,12 @@ copyleft_version_mismatch_count = 4
 # Source: package_audit
 # Method: shipped copyleft packages in buildroot-2018 but disabled/unset in RM1 defconfig
 # Reproducibility: software
-copyleft_not_enabled_in_defconfig_count = 18
+copyleft_not_enabled_in_defconfig_count = 21
 
 # Source: package_audit
 # Method: shipped copyleft packages enabled and matching version in gl-inet/buildroot-2018
 # Reproducibility: software
-copyleft_enabled_match_count = 7
+copyleft_enabled_match_count = 16
 
 # Source: package_audit
 # Method: shipped rootfs ELF/binary audit vs gl-inet/buildroot-2018 RM1 defconfig and r...
@@ -449,5 +449,125 @@ shipped_version = "present"
 in_upstream_buildroot = true
 upstream_version = "1.35"
 enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "alsa-utils"
+license = "GPL-2.0"
+shipped_path = "/usr/bin/aplay"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.1.5"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "alsa-lib"
+license = "LGPL-2.1+ / GPL-2.0+"
+shipped_path = "/usr/lib/libasound.so.2.0.0"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.1.5"
+enabled_in_rm1_defconfig = "dep_selected"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "libmad"
+license = "GPL-2.0+"
+shipped_path = "/usr/lib/libmad.so.0.2.1"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "0.15.1b"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "libv4l"
+license = "GPL-2.0+ / LGPL-2.1+"
+shipped_path = "/usr/bin/v4l2-ctl"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.16.5"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "stress-ng"
+license = "GPL-2.0+"
+shipped_path = "/usr/bin/stress-ng"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "0.06.15"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "iputils"
+license = "GPL-2.0+"
+shipped_path = "/bin/ping"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "s20161105"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "dbus"
+license = "GPL-2.0+ or AFL-2.1"
+shipped_path = "/usr/bin/dbus-daemon"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.12.2"
+enabled_in_rm1_defconfig = "dep_selected"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "libglib2"
+license = "LGPL-2.1+"
+shipped_path = "/usr/lib/libglib-2.0.so.0.6400.4"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "2.64.4"
+enabled_in_rm1_defconfig = "dep_selected"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "nettle"
+license = "LGPL-3.0+ / GPL-2.0+"
+shipped_path = "/usr/lib/libnettle.so.6.4"
+shipped_version = "3.4"
+in_upstream_buildroot = true
+upstream_version = "3.4"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "gnutls"
+license = "LGPL-2.1+ / GPL-3.0+"
+shipped_path = "/usr/lib/libgnutls.so.30.14.9"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "3.5.17"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "live555"
+license = "LGPL-2.1+"
+shipped_path = "/usr/lib/libliveMedia.so.61.0.0"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "2017.10.28"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "util-linux"
+license = "GPL-2.0+ / LGPL-2.1+"
+shipped_path = "/sbin/fdisk"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "2.31.1"
+enabled_in_rm1_defconfig = "dep_selected"
 status = "enabled_version_match"
 

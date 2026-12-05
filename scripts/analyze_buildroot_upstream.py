@@ -76,6 +76,7 @@ class PackageAuditSpec:
     version_pattern: str = ""
     version_relpath: str = ""
     default_enabled: bool = False
+    selected_by: tuple[str, ...] = ()
 
 
 # Major copyleft (GPL/LGPL) packages present in the shipped RM1 rootfs
@@ -341,6 +342,107 @@ _COPYLEFT_AUDIT_SPECS: tuple[PackageAuditSpec, ...] = (
         shipped_relpath="usr/sbin/connmand",
         license="GPL-2.0",
         version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="alsa-utils",
+        buildroot_pkg="alsa-utils",
+        br2_symbol="BR2_PACKAGE_ALSA_UTILS",
+        shipped_relpath="usr/bin/aplay",
+        license="GPL-2.0",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="alsa-lib",
+        buildroot_pkg="alsa-lib",
+        br2_symbol="BR2_PACKAGE_ALSA_LIB",
+        shipped_relpath="usr/lib/libasound.so.2.0.0",
+        license="LGPL-2.1+ / GPL-2.0+",
+        version_kind="none",
+        selected_by=("BR2_PACKAGE_ALSA_UTILS", "BR2_PACKAGE_ALSA_PLUGINS"),
+    ),
+    PackageAuditSpec(
+        package="libmad",
+        buildroot_pkg="libmad",
+        br2_symbol="BR2_PACKAGE_LIBMAD",
+        shipped_relpath="usr/lib/libmad.so.0.2.1",
+        license="GPL-2.0+",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="libv4l",
+        buildroot_pkg="libv4l",
+        br2_symbol="BR2_PACKAGE_LIBV4L",
+        shipped_relpath="usr/bin/v4l2-ctl",
+        license="GPL-2.0+ / LGPL-2.1+",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="stress-ng",
+        buildroot_pkg="stress-ng",
+        br2_symbol="BR2_PACKAGE_STRESS_NG",
+        shipped_relpath="usr/bin/stress-ng",
+        license="GPL-2.0+",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="iputils",
+        buildroot_pkg="iputils",
+        br2_symbol="BR2_PACKAGE_IPUTILS",
+        shipped_relpath="bin/ping",
+        license="GPL-2.0+",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="dbus",
+        buildroot_pkg="dbus",
+        br2_symbol="BR2_PACKAGE_DBUS",
+        shipped_relpath="usr/bin/dbus-daemon",
+        license="GPL-2.0+ or AFL-2.1",
+        version_kind="none",
+        selected_by=("BR2_PACKAGE_DBUS_GLIB", "BR2_PACKAGE_CONNMAN", "BR2_PACKAGE_BLUEZ5_UTILS"),
+    ),
+    PackageAuditSpec(
+        package="libglib2",
+        buildroot_pkg="libglib2",
+        br2_symbol="BR2_PACKAGE_LIBGLIB2",
+        shipped_relpath="usr/lib/libglib-2.0.so.0.6400.4",
+        license="LGPL-2.1+",
+        version_kind="none",
+        selected_by=("BR2_PACKAGE_DBUS_GLIB", "BR2_PACKAGE_CONNMAN", "BR2_PACKAGE_BLUEZ5_UTILS"),
+    ),
+    PackageAuditSpec(
+        package="nettle",
+        buildroot_pkg="nettle",
+        br2_symbol="BR2_PACKAGE_NETTLE",
+        shipped_relpath="usr/lib/libnettle.so.6.4",
+        license="LGPL-3.0+ / GPL-2.0+",
+        version_kind="build_dir",
+        version_pattern="nettle-",
+    ),
+    PackageAuditSpec(
+        package="gnutls",
+        buildroot_pkg="gnutls",
+        br2_symbol="BR2_PACKAGE_GNUTLS",
+        shipped_relpath="usr/lib/libgnutls.so.30.14.9",
+        license="LGPL-2.1+ / GPL-3.0+",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="live555",
+        buildroot_pkg="live555",
+        br2_symbol="BR2_PACKAGE_LIVE555",
+        shipped_relpath="usr/lib/libliveMedia.so.61.0.0",
+        license="LGPL-2.1+",
+        version_kind="none",
+    ),
+    PackageAuditSpec(
+        package="util-linux",
+        buildroot_pkg="util-linux",
+        br2_symbol="BR2_PACKAGE_UTIL_LINUX",
+        shipped_relpath="sbin/fdisk",
+        license="GPL-2.0+ / LGPL-2.1+",
+        version_kind="none",
+        selected_by=("BR2_PACKAGE_E2FSPROGS", "BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV"),
     ),
 )
 
@@ -689,6 +791,8 @@ def audit_copyleft_packages(
             )
         elif spec.default_enabled:
             enabled_state = "default_y"
+        elif any(expanded_cfg.get(dep) is not None for dep in spec.selected_by):
+            enabled_state = "dep_selected"
         else:
             enabled_state = "no"
 
