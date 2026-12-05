@@ -1,0 +1,318 @@
+# GL.iNet Comet (GL-RM1) GPL/LGPL Compliance Ledger
+# Latest ledger date: 2026-12-05
+# Method: uv run python3 scripts/compliance_ledger.py --sync-releases --write
+
+device = "GL.iNet Comet (GL-RM1)"
+device_source = "compliance_ledger"
+device_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+first_notification_date = "2025-12-10"
+first_notification_date_source = "compliance_ledger"
+first_notification_date_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+latest_ledger_date = "2026-12-05"
+latest_ledger_date_source = "compliance_ledger"
+latest_ledger_date_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+days_since_first_notification = 360
+days_since_first_notification_source = "compliance_ledger"
+days_since_first_notification_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+tracked_release_count = 11
+tracked_release_count_source = "compliance_ledger"
+tracked_release_count_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+latest_release_version = "1.10.3"
+latest_release_version_source = "compliance_ledger"
+latest_release_version_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+event_count = 8
+event_count_source = "compliance_ledger"
+event_count_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+total_violation_count = 8
+total_violation_count_source = "compliance_ledger"
+total_violation_count_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+open_violation_count = 2
+open_violation_count_source = "compliance_ledger"
+open_violation_count_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+partial_violation_count = 3
+partial_violation_count_source = "compliance_ledger"
+partial_violation_count_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+resolved_violation_count = 3
+resolved_violation_count_source = "compliance_ledger"
+resolved_violation_count_method = "uv run python3 scripts/compliance_ledger.py --sync-releases --write"
+
+[[events]]
+date = "2025-12-10"
+category = "analysis"
+title = "Initial black-box GPL compliance analysis of RM1 firmware v1.7.2"
+firmware_version = "1.7.2"
+reference_url = "https://github.com/stvhay/glinet-comet-reverse-gpl"
+evidence = "results/binwalk.toml, results/rootfs.toml, results/uboot.toml"
+
+[[events]]
+date = "2025-12-10"
+category = "notification"
+title = "Community GPL source code request posted on GL.iNet forum"
+firmware_version = "1.7.2"
+reference_url = "https://forum.gl-inet.com/t/comet-gl-rm1-and-open-source/55955"
+evidence = "docs/GPL-COMPLIANCE-ANALYSIS.md"
+
+[[events]]
+date = "2026-01-15"
+category = "vendor_release"
+title = "GL.iNet published initial squashed kernel-4.19 and buildroot-2018 repos"
+firmware_version = "1.7.2"
+reference_url = "https://github.com/gl-inet/kernel-4.19/issues/1"
+evidence = "results/bsp_repos.toml"
+
+[[events]]
+date = "2026-01-23"
+category = "vendor_release"
+title = "GL.iNet updated kernel-4.19 (RM1 DTS/defconfig) and buildroot-2018 (RM1 defconfig/overlays)"
+firmware_version = "1.7.2"
+reference_url = "https://github.com/gl-inet/kernel-4.19"
+evidence = "results/bsp_repos.toml"
+
+[[events]]
+date = "2026-03-20"
+category = "firmware_release"
+title = "GL.iNet re-published legacy RM1 images with 64-byte trailer and shipped v1.8.0-v1.8.2"
+firmware_version = "1.8.2"
+reference_url = "https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+evidence = "results/firmware_releases.toml"
+
+[[events]]
+date = "2026-06-11"
+category = "vendor_release"
+title = "GL.iNet published glkvm-opensdk-rv1126 build wrapper and cross-toolchains"
+firmware_version = "1.9.2"
+reference_url = "https://github.com/gl-inet/glkvm-opensdk-rv1126"
+evidence = "results/bsp_repos.toml"
+
+[[events]]
+date = "2026-11-24"
+category = "firmware_release"
+title = "GL.iNet released RM1 firmware v1.10.3"
+firmware_version = "1.10.3"
+reference_url = "https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+evidence = "results/firmware_releases.toml"
+
+[[events]]
+date = "2026-12-05"
+category = "reconstruction"
+title = "Completed kernel/Buildroot/uStreamer parity audits and clean-room DIY drivers"
+firmware_version = "1.7.2"
+reference_url = "https://github.com/stvhay/glinet-comet-reverse-gpl/pull/135"
+evidence = "results/kernel_upstream.toml, results/buildroot_upstream.toml, results/kernel_drivers.toml, results/ustreamer_rv1126.toml"
+
+[[violations]]
+id = "GPL-001"
+component = "uStreamer 6.37 (custom RV1126 encoders)"
+license = "GPL-3.0"
+status = "open"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.10.3"
+first_notified_date = "2025-12-10"
+resolved_date = ""
+summary = "Modified GPL-3.0 uStreamer with custom RV1126 H.264/H.265/MJPEG backend absent from all public GL.iNet repos."
+evidence_ref = "results/buildroot_upstream.toml#ustreamer_present_in_upstream_buildroot"
+
+[[violations]]
+id = "GPL-002"
+component = "U-Boot 2017.09"
+license = "GPL-2.0+"
+status = "open"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.10.3"
+first_notified_date = "2025-12-10"
+resolved_date = ""
+summary = "Modified U-Boot 2017.09 bootloader source completely unpublished and omitted from glkvm-opensdk-rv1126."
+evidence_ref = "results/bsp_repos.toml#sdk_uboot_present"
+
+[[violations]]
+id = "GPL-003"
+component = "Linux Kernel 4.19.111 (lt6911c, gl_hw_info, RM1 DTS delta)"
+license = "GPL-2.0"
+status = "partial"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.10.3"
+first_notified_date = "2025-12-10"
+resolved_date = ""
+summary = "Base kernel & RM1 DTS/defconfig published, but 2 compiled-in drivers (lt6911c, gl_hw_info) missing and 15 semantic DTB diffs remain."
+evidence_ref = "results/kernel_upstream.toml#missing_driver_count"
+
+[[violations]]
+id = "GPL-004"
+component = "Buildroot RM1 defconfig & upgraded copyleft recipes"
+license = "GPL-2.0+ / GPL-3.0"
+status = "partial"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.10.3"
+first_notified_date = "2025-12-10"
+resolved_date = ""
+summary = "42 audited copyleft packages: 16 enabled & matched, 21 not enabled in RM1 defconfig, 4 version mismatches (janus, htop, wg, i2c-tools)."
+evidence_ref = "results/buildroot_upstream.toml#copyleft_version_mismatch_count"
+
+[[violations]]
+id = "LGPL-001"
+component = "FFmpeg 4.1.3 & glibc 2.28 re-linking documentation"
+license = "LGPL-3.0 / LGPL-2.1+"
+status = "partial"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.10.3"
+first_notified_date = "2025-12-10"
+resolved_date = ""
+summary = "FFmpeg recipe exists (LGPL-3.0) but disabled in RM1 defconfig; bundled toolchain glibc source offer and re-linking guidance missing."
+evidence_ref = "results/buildroot_upstream.toml#ffmpeg_enabled_in_rm1_defconfig"
+
+[[violations]]
+id = "GPL-005"
+component = "BusyBox 1.27.2"
+license = "GPL-2.0"
+status = "resolved"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.7.2"
+first_notified_date = "2025-12-10"
+resolved_date = "2026-01-23"
+summary = "Exact .config match (0 diffs) verified in gl-inet/buildroot-2018."
+evidence_ref = "results/buildroot_upstream.toml#busybox_config_exact_match"
+
+[[violations]]
+id = "GPL-006"
+component = "GNU Coreutils 8.30, BlueZ 5.50, and bcmdhd WiFi driver"
+license = "GPL-2.0 / GPL-3.0+"
+status = "resolved"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.7.2"
+first_notified_date = "2025-12-10"
+resolved_date = "2026-01-23"
+summary = "Published and enabled in gl-inet/buildroot-2018 and gl-inet/kernel-4.19."
+evidence_ref = "results/buildroot_upstream.toml#copyleft_enabled_match_count"
+
+[[violations]]
+id = "GPL-007"
+component = "KVMD Application (gl-inet/glkvm)"
+license = "GPL-3.0"
+status = "resolved"
+first_detected_version = "1.7.2"
+latest_affected_version = "1.7.2"
+first_notified_date = "2025-12-10"
+resolved_date = "2025-12-10"
+summary = "Publicly available under GPL-3.0 at gl-inet/glkvm."
+evidence_ref = "results/network_services.toml#web_frameworks"
+
+[[release_snapshots]]
+version = "1.10.3"
+release_date = "2026-11-24"
+sha256 = "8c26a2baf83ff3788e902f3ca4099fd714de58d2b1dedaecf1fd1c627849fe6a"
+size = 189282840
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.10.1"
+release_date = "2026-09-17"
+sha256 = "dba2d0f9c45099a6e8e2e3e55f5d626388927d890d6d261212e95a4bb5ad052d"
+size = 189032984
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.9.2"
+release_date = "2026-06-09"
+sha256 = "9fe9ae5865737b3a383a6610bb0fe5cff09ad7f4826a9affba4aee5561187a6c"
+size = 157633048
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.9.0"
+release_date = "2026-04-29"
+sha256 = "761ecb0fbc4b49c78d842f91629e2fb126ade5c3a664e7be44f3bfa587690f10"
+size = 157555224
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.8.2"
+release_date = "2026-03-20"
+sha256 = "96bf7852bb7b78891ade6207073b3b51e9e59c60eb2b7df7619269192043e614"
+size = 156838424
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.8.1"
+release_date = "2026-03-20"
+sha256 = "d5c649d85256e06a49d176c3e06a61449459a7401950dcfcd4f5115d83e68915"
+size = 155466264
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.8.0"
+release_date = "2026-03-20"
+sha256 = "17ac8bfbe002e4d7b208abba051a4de866a692b98ee4f37766098f519b9b2753"
+size = 229104152
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.7.2"
+release_date = "2026-03-20"
+sha256 = "d232a20d7d22fd19f8d9bfa00a9cdda199bc622d016839a51745f84bf0975db6"
+size = 273547800
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = true
+notes = "Full Tier 1 + kernel/Buildroot/driver/uStreamer audit complete"
+
+[[release_snapshots]]
+version = "1.5.0"
+release_date = "2026-03-20"
+sha256 = "690e525f7dc3c6da2e3ce2b958a3ed081dbe054103512fd8da087b0062d6bfd2"
+size = 268601880
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.4.2"
+release_date = "2026-03-20"
+sha256 = "b2e4dc8892bf58540cfccc933eec5950cdcdbeb8e6a1fd0e4759d83cc8454a0d"
+size = 254927384
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
+
+[[release_snapshots]]
+version = "1.3.1"
+release_date = "2026-03-20"
+sha256 = "02b1184884e82b9515c186eaa96a0544c86a8ffa2ea1e0f988e135b37f08f238"
+size = 232290840
+open_violations = 2
+partial_violations = 3
+resolved_violations = 3
+analyzed = false
+notes = "Tracked via GL.iNet firmware API; pending deep Tier 1 diff"
