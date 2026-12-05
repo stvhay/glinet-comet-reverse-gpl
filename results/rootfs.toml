@@ -49,7 +49,7 @@ kernel_modules_count = 1
 # Source: filesystem scan
 # Method: find rootfs -name '*.so*' | wc -l
 # Reproducibility: software
-shared_libraries_count = 843
+shared_libraries_count = 852
 
 # Source: filesystem
 # Method: test -f /bin/busybox

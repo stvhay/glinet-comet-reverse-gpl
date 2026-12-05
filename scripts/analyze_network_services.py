@@ -336,7 +336,7 @@ def find_sensitive_files(rootfs: Path) -> list[str]:
             text=True,
             check=False,
         )
-        for line in result.stdout.splitlines()[:20]:  # Limit to 20 files
+        for line in result.stdout.splitlines():
             try:
                 sensitive.append(str(Path(line).relative_to(rootfs)))
             except ValueError:
@@ -344,7 +344,7 @@ def find_sensitive_files(rootfs: Path) -> list[str]:
     except (OSError, subprocess.SubprocessError):
         warn("Could not search for sensitive files")
 
-    return sensitive
+    return sorted(set(sensitive))[:20]
 
 
 def find_firewall_rules(rootfs: Path) -> list[str]:

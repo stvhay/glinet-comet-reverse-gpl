@@ -45,7 +45,7 @@ ssh_server_count = 1
 # Method: find /etc/init.d -maxdepth 1 -type f
 # Reproducibility: software
 # Init Scripts
-sensitive_files = ["etc/kvmd/ipmipasswd", "etc/kvmd/janus/janus.jcfg", "etc/kvmd/nginx/mime-types.conf", "etc/kvmd/vncpasswd", "etc/screenrc", "etc/udev/hwdb.d/20-OUI.hwdb", "etc/udev/hwdb.d/20-bluetooth-vendor-product.hwdb", "etc/udev/hwdb.d/20-usb-vendor-model.hwdb", "etc/udev/hwdb.d/20-pci-vendor-model.hwdb", "etc/udev/hwdb.d/20-pci-classes.hwdb", "etc/bash_completion.d/perf", "etc/ssl/misc/tsget.pl", "etc/ssl/openssl.cnf.dist", "etc/ssl/openssl.cnf", "etc/init.d/S23config", "etc/init.d/S99cloudflare", "etc/janus/janus.transport.http.jcfg.sample", "etc/janus/janus.transport.websockets.jcfg.sample", "etc/janus/janus.jcfg.sample", "etc/ssh/sshd_config"]
+sensitive_files = ["etc/bash_completion.d/perf", "etc/hostapd.conf", "etc/init.d/S23config", "etc/init.d/S99cloudflare", "etc/janus/janus.jcfg.sample", "etc/janus/janus.transport.http.jcfg.sample", "etc/janus/janus.transport.websockets.jcfg.sample", "etc/kvmd/ipmipasswd", "etc/kvmd/janus/janus.jcfg", "etc/kvmd/nginx/mime-types.conf", "etc/kvmd/vncpasswd", "etc/nginx/nginx.conf", "etc/screenrc", "etc/services", "etc/ssh/sshd_config", "etc/ssl/misc/tsget.pl", "etc/ssl/openssl.cnf", "etc/ssl/openssl.cnf.dist", "etc/udev/hwdb.d/20-OUI.hwdb", "etc/udev/hwdb.d/20-bluetooth-vendor-product.hwdb"]
 
 [[init_scripts]]
 name = ".usb_config"
