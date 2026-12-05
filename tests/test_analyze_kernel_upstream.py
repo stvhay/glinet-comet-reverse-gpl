@@ -2,13 +2,9 @@
 
 import struct
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analyze_kernel_upstream import (
     LZ4_LEGACY_MAGIC,
     decompress_lz4_block,

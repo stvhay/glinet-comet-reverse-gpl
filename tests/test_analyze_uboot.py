@@ -1,17 +1,9 @@
 """Tests for scripts/analyze_uboot.py."""
 
-import sys
-from pathlib import Path
-
-import tomlkit
-
-# Add scripts directory to path so we can import the module
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 import re
 from typing import ClassVar
 
+import tomlkit
 from analyze_uboot import (
     COMPLEX_FIELDS,
     SIMPLE_FIELDS,

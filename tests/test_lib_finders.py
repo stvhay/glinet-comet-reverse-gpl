@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Tests for scripts/lib/finders.py."""
 
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-
-# Add scripts directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from lib.finders import (
     find_and_create,

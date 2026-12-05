@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
 """Tests for scripts/lib/analysis_base.py — reproducibility and hardware metadata."""
 
-import sys
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 import tomlkit
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from lib.analysis_base import AnalysisBase
 from lib.output import output_toml
 

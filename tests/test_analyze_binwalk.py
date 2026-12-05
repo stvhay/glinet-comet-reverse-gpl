@@ -1,16 +1,11 @@
 """Tests for scripts/analyze-binwalk.py."""
 
 import hashlib
-import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 import tomlkit
-
-# Add scripts directory to path so we can import the module
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analyze_binwalk import (
     COMPLEX_FIELDS,
     SIMPLE_FIELDS,

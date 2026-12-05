@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
 """Tests for scripts/analyze_device_tree_diff.py."""
 
-import sys
 from pathlib import Path
 
 import pytest
-
-# Add scripts to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analyze_device_tree_diff import _extract_model_and_compatible, analyze
 
 SAMPLE_DTS = """\
