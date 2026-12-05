@@ -15,6 +15,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import tomlkit
 
@@ -155,7 +156,7 @@ def _register_with_embedded(
 
 
 def _index_dict_subfields(
-    index: dict[str, CitationRef], obj: dict, toml_ref: str, key: str
+    index: dict[str, CitationRef], obj: dict[str, Any], toml_ref: str, key: str
 ) -> None:
     """Index interesting sub-fields from a dict/table."""
     for subfield in INTERESTING_SUBFIELDS:

@@ -13,6 +13,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import tomlkit
 
@@ -100,7 +101,7 @@ def check_citation_integrity(
 ) -> list[VerificationError]:
     """Verify that each citation references an existing TOML file and field."""
     errors = []
-    toml_cache: dict[str, dict] = {}
+    toml_cache: dict[str, dict[str, Any]] = {}
 
     for citation in citations:
         toml_path = project_root / citation.toml_file
