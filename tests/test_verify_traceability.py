@@ -6,6 +6,7 @@ from pathlib import Path
 import tomlkit
 from verify_traceability import (
     check_citation_integrity,
+    check_results_freshness,
     check_uncited_facts,
     find_markdown_docs,
     has_adjacent_citation,
@@ -40,6 +41,12 @@ class TestFindMarkdownDocs:
     def test_skips_quality_subdir(self, tmp_path: Path) -> None:
         (tmp_path / "quality").mkdir()
         (tmp_path / "quality" / "policy.md").write_text("# Policy")
+        docs = find_markdown_docs(tmp_path)
+        assert len(docs) == 0
+
+    def test_skips_reports_subdir(self, tmp_path: Path) -> None:
+        (tmp_path / "reports").mkdir()
+        (tmp_path / "reports" / "gap.md").write_text("# Clause 7.1.1")
         docs = find_markdown_docs(tmp_path)
         assert len(docs) == 0
 
@@ -201,3 +208,66 @@ class TestUncitedFacts:
         warnings = check_uncited_facts(doc)
         assert len(warnings) == 1
         assert "SHA hash" in warnings[0].message
+
+    def test_pixel_resolution_not_flagged_as_hex(self, tmp_path: Path) -> None:
+        doc = tmp_path / "test.md"
+        doc.write_text("| 0 | `3840x2160` | 30 |\n")
+        warnings = check_uncited_facts(doc)
+        assert len(warnings) == 0
+
+    def test_ipv4_address_not_flagged_as_version(self, tmp_path: Path) -> None:
+        doc = tmp_path / "test.md"
+        doc.write_text("Services may listen on 0.0.0.0.\n")
+        warnings = check_uncited_facts(doc)
+        assert len(warnings) == 0
+
+    def test_url_version_slug_not_flagged(self, tmp_path: Path) -> None:
+        doc = tmp_path / "test.md"
+        doc.write_text(
+            "See [dts](https://gitlab.com/org/repo/-/blob/linux_release_v2.2.5g/a.dts)\n"
+        )
+        warnings = check_uncited_facts(doc)
+        assert len(warnings) == 0
+
+
+class TestResultsFreshness:
+    """Test regenerated vs committed TOML results freshness check."""
+
+    def test_identical_data_with_different_comments_passes(self, tmp_path: Path) -> None:
+        committed = tmp_path / "committed"
+        regen = tmp_path / "regen"
+        committed.mkdir()
+        regen.mkdir()
+
+        (committed / "binwalk.toml").write_text('# Generated: 2026-01-01\noffset = "0x2000"\n')
+        (regen / "binwalk.toml").write_text('# Generated: 2026-12-05\noffset = "0x2000"\n')
+
+        errors = check_results_freshness(committed, regen)
+        assert errors == []
+
+    def test_drifted_field_fails(self, tmp_path: Path) -> None:
+        committed = tmp_path / "committed"
+        regen = tmp_path / "regen"
+        committed.mkdir()
+        regen.mkdir()
+
+        (committed / "binwalk.toml").write_text('offset = "0x2000"\n')
+        (regen / "binwalk.toml").write_text('offset = "0x4000"\n')
+
+        errors = check_results_freshness(committed, regen)
+        assert len(errors) == 1
+        assert errors[0].check == "results_freshness"
+        assert "offset" in errors[0].message
+
+    def test_missing_committed_file_fails(self, tmp_path: Path) -> None:
+        committed = tmp_path / "committed"
+        regen = tmp_path / "regen"
+        committed.mkdir()
+        regen.mkdir()
+
+        (regen / "new_analysis.toml").write_text("count = 1\n")
+
+        errors = check_results_freshness(committed, regen)
+        assert len(errors) == 1
+        assert errors[0].check == "results_freshness"
+        assert "missing" in errors[0].message
