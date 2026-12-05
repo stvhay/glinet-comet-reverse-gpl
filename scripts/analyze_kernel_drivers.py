@@ -32,6 +32,7 @@ KALLSYMS_MARKER_STRIDE = 256
 ARM_BL_OPCODE = 0x0B
 ARM_MOVW_OP20 = 0x30
 ARM_MOVT_OP20 = 0x34
+ARM_MOV_IMM_OP = 0x03A00000
 ARM_LDR_PC_POS = 0x059F
 ARM_LDR_PC_NEG = 0x051F
 ASCII_PRINTABLE_MIN = 32
@@ -76,13 +77,18 @@ class KernelDriversAnalysis(AnalysisBase):
     gl_hw_info_function_count: int = 0
     gl_hw_info_total_bytes: int = 0
     gl_hw_info_proc_entries: list[str] = field(default_factory=list)
+    gl_hw_info_country_count: int = 0
     lt6911c_custom_function_count: int = 0
     lt6911c_custom_total_bytes: int = 0
     lt6911c_custom_sysfs_handlers: list[str] = field(default_factory=list)
+    lt6911c_i2c_registers_probe: list[str] = field(default_factory=list)
+    lt6911c_i2c_registers_get_timing: list[str] = field(default_factory=list)
     lt6911uxc_function_count: int = 0
     lt6911uxc_total_bytes: int = 0
     gl_hw_info_functions: list[dict[str, Any]] = field(default_factory=list)
     lt6911c_custom_functions: list[dict[str, Any]] = field(default_factory=list)
+    lt6911c_sysfs_attributes: list[dict[str, Any]] = field(default_factory=list)
+    lt6911c_supported_modes: list[dict[str, Any]] = field(default_factory=list)
     lt6911uxc_functions: list[dict[str, Any]] = field(default_factory=list)
     _source: dict[str, str] = field(default_factory=dict)
     _method: dict[str, str] = field(default_factory=dict)
@@ -307,6 +313,148 @@ def analyze_arm32_function(
     }
 
 
+def extract_i2c_registers(
+    vmlinux: bytes, sym: KernelSymbol, rel_base: int, addr_to_name: dict[int, str]
+) -> list[str]:
+    """Extract 16-bit I2C register addresses passed in r1 to i2c_wr/i2c_rd calls."""
+    f_start = sym.file_offset
+    f_end = min(len(vmlinux), f_start + sym.size)
+    reg_lo: dict[int, int] = {}
+    reg_imm: dict[int, int] = {}
+    regs: list[str] = []
+
+    for foff in range(f_start, f_end - 3, 4):
+        va = rel_base + foff
+        (insn,) = struct.unpack_from("<I", vmlinux, foff)
+        op20 = (insn >> 20) & 0xFF
+        rd = (insn >> 12) & 0xF
+        imm16 = ((insn >> 4) & 0xF000) | (insn & 0xFFF)
+        if op20 == ARM_MOVW_OP20:
+            reg_lo[rd] = imm16
+            reg_imm[rd] = imm16
+        elif op20 == ARM_MOVT_OP20 and rd in reg_lo:
+            reg_imm[rd] = (imm16 << 16) | reg_lo[rd]
+        elif (insn & 0x0FF00000) == ARM_MOV_IMM_OP:
+            rot = ((insn >> 8) & 0xF) * 2
+            val = insn & 0xFF
+            reg_imm[rd] = ((val >> rot) | (val << (32 - rot))) & 0xFFFFFFFF if rot else val
+        elif ((insn >> 24) & 0x0F) == ARM_BL_OPCODE:
+            imm24 = insn & 0x00FFFFFF
+            if imm24 & 0x800000:
+                imm24 -= 0x1000000
+            target = va + 8 + (imm24 << 2)
+            cname = addr_to_name.get(target, "")
+            if cname.startswith(("i2c_wr", "i2c_rd")):
+                if 1 in reg_imm and 0x1000 <= reg_imm[1] <= 0xFFFF:  # noqa: PLR2004
+                    rhex = f"0x{reg_imm[1]:04x}"
+                    if rhex not in regs:
+                        regs.append(rhex)
+                reg_imm.clear()
+    return regs
+
+
+def extract_sysfs_attributes(
+    vmlinux: bytes,
+    driver_syms: list[KernelSymbol],
+    rel_base: int,
+    addr_to_name: dict[int, str],
+) -> list[dict[str, Any]]:
+    """Recover Linux struct device_attribute entries pointing to driver show_*/set_* handlers."""
+    targets = {s.vaddr: s.name for s in driver_syms if s.name.startswith(("show_", "set_"))}
+    attrs: list[dict[str, Any]] = []
+    seen_names: set[str] = set()
+
+    for va in sorted(targets):
+        pat = struct.pack("<I", va)
+        idx = vmlinux.find(pat)
+        while idx != -1:
+            for delta in (8, 12):
+                start = idx - delta
+                if start < 0 or start + 16 > len(vmlinux):
+                    continue
+                name_ptr, mode, show_p, store_p = struct.unpack_from("<IH2xII", vmlinux, start)
+                attr_name = _try_read_cstr(vmlinux, rel_base, name_ptr)
+                if (
+                    attr_name
+                    and re.fullmatch(r"[a-z][a-z0-9_]{1,31}", attr_name)
+                    and 0 < mode <= 0o777  # noqa: PLR2004
+                    and attr_name not in seen_names
+                ):
+                    seen_names.add(attr_name)
+                    attrs.append(
+                        {
+                            "name": attr_name,
+                            "mode": f"0o{mode:03o}",
+                            "show": addr_to_name.get(show_p, "NULL") if show_p else "NULL",
+                            "store": addr_to_name.get(store_p, "NULL") if store_p else "NULL",
+                        }
+                    )
+            idx = vmlinux.find(pat, idx + 4)
+    return attrs
+
+
+def extract_lt6911c_supported_modes(vmlinux: bytes) -> list[dict[str, Any]]:
+    """Extract lt6911c supported_modes[] (28-byte entries starting with 3840x2160@30fps)."""
+    # Locate the 3840x2160 @ 10000/300000 (hts=4400, vts=2250) entry followed by 2560x1440
+    anchor = struct.pack("<6I", 3840, 2160, 10000, 300000, 4400, 2250)
+    idx = vmlinux.find(anchor)
+    if idx == -1:
+        return []
+    modes: list[dict[str, Any]] = []
+    for i in range(20):
+        off = idx + i * 28
+        if off + 28 > len(vmlinux):
+            break
+        w, h, num, den, hts, vts, hdr = struct.unpack_from("<7I", vmlinux, off)
+        if not (320 <= w <= 8192 and 240 <= h <= 4320 and num > 0 and den > 0):  # noqa: PLR2004
+            break
+        modes.append(
+            {
+                "width": w,
+                "height": h,
+                "fps": den // num,
+                "hts": hts,
+                "vts": vts,
+                "hdr_mode": hdr,
+            }
+        )
+    return modes
+
+
+def count_gl_hw_country_entries(
+    vmlinux: bytes, lookup_sym: KernelSymbol | None, rel_base: int
+) -> int:
+    """Count 30-byte country_code entries referenced by lookup_country()."""
+    if lookup_sym is None:
+        return 0
+    f_start = lookup_sym.file_offset
+    f_end = min(len(vmlinux), f_start + lookup_sym.size)
+    reg_lo: dict[int, int] = {}
+    table_va: int | None = None
+    for foff in range(f_start, f_end - 3, 4):
+        (insn,) = struct.unpack_from("<I", vmlinux, foff)
+        op20 = (insn >> 20) & 0xFF
+        rd = (insn >> 12) & 0xF
+        imm16 = ((insn >> 4) & 0xF000) | (insn & 0xFFF)
+        if op20 == ARM_MOVW_OP20:
+            reg_lo[rd] = imm16
+        elif op20 == ARM_MOVT_OP20 and rd in reg_lo:
+            ptr = (imm16 << 16) | reg_lo[rd]
+            if _try_read_cstr(vmlinux, rel_base, ptr) == "0000":
+                table_va = ptr
+                break
+    if table_va is None:
+        return 0
+    base = table_va - rel_base
+    count = 0
+    while base + (count + 1) * 30 <= len(vmlinux):
+        (code,) = struct.unpack_from("<H", vmlinux, base + count * 30)
+        if code == 0:
+            break
+        count += 1
+    return count
+
+
 def slice_driver_symbols(
     symbols: list[KernelSymbol], start_name: str, end_name: str, extra_names: tuple[str, ...] = ()
 ) -> list[KernelSymbol]:
@@ -393,6 +541,14 @@ def analyze_kernel_drivers(kernel_bin: Path) -> KernelDriversAnalysis:
         source="arm32_decode",
         method="MOVW/MOVT string keys referenced in make_factory_data",
     )
+    lookup_sym = next((s for s in gl_syms if s.name == "lookup_country"), None)
+    country_count = count_gl_hw_country_entries(vmlinux, lookup_sym, ks.relative_base)
+    analysis.set_field(
+        "gl_hw_info_country_count",
+        country_count,
+        source="arm32_decode",
+        method="count 30-byte ISO country entries referenced by lookup_country()",
+    )
     analysis.set_field(
         "gl_hw_info_functions",
         gl_funcs,
@@ -425,6 +581,45 @@ def analyze_kernel_drivers(kernel_bin: Path) -> KernelDriversAnalysis:
         sysfs_handlers,
         source="kallsyms",
         method="show_*/set_* sysfs callbacks in GL.iNet custom lt6911c driver",
+    )
+    lt1_probe = next((s for s in lt1_syms if s.name == "lt6911c_probe"), None)
+    lt1_timing = next((s for s in lt1_syms if s.name == "lt6911c_get_timing"), None)
+    probe_regs = (
+        extract_i2c_registers(vmlinux, lt1_probe, ks.relative_base, addr_to_name)
+        if lt1_probe
+        else []
+    )
+    timing_regs = (
+        extract_i2c_registers(vmlinux, lt1_timing, ks.relative_base, addr_to_name)
+        if lt1_timing
+        else []
+    )
+    sysfs_attrs = extract_sysfs_attributes(vmlinux, lt1_syms, ks.relative_base, addr_to_name)
+    supported_modes = extract_lt6911c_supported_modes(vmlinux)
+
+    analysis.set_field(
+        "lt6911c_i2c_registers_probe",
+        probe_regs,
+        source="arm32_decode",
+        method="I2C register arguments (r1) to i2c_wr/i2c_rd in lt6911c_probe",
+    )
+    analysis.set_field(
+        "lt6911c_i2c_registers_get_timing",
+        timing_regs,
+        source="arm32_decode",
+        method="I2C register arguments (r1) to i2c_wr/i2c_rd in lt6911c_get_timing",
+    )
+    analysis.set_field(
+        "lt6911c_sysfs_attributes",
+        sysfs_attrs,
+        source="rodata_scan",
+        method="struct device_attribute entries referencing lt6911c show_*/set_* handlers",
+    )
+    analysis.set_field(
+        "lt6911c_supported_modes",
+        supported_modes,
+        source="rodata_scan",
+        method="lt6911c supported_modes[] table in vmlinux",
     )
     analysis.set_field(
         "lt6911c_custom_functions",
@@ -472,15 +667,20 @@ SIMPLE_FIELDS = [
     "gl_hw_info_function_count",
     "gl_hw_info_total_bytes",
     "gl_hw_info_proc_entries",
+    "gl_hw_info_country_count",
     "lt6911c_custom_function_count",
     "lt6911c_custom_total_bytes",
     "lt6911c_custom_sysfs_handlers",
+    "lt6911c_i2c_registers_probe",
+    "lt6911c_i2c_registers_get_timing",
     "lt6911uxc_function_count",
     "lt6911uxc_total_bytes",
 ]
 
 COMPLEX_FIELDS = [
     "gl_hw_info_functions",
+    "lt6911c_sysfs_attributes",
+    "lt6911c_supported_modes",
     "lt6911c_custom_functions",
     "lt6911uxc_functions",
 ]

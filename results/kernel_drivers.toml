@@ -1,5 +1,5 @@
 # Shipped RM1 vmlinux kallsyms and unpublished driver reverse engineering
-# Generated: 2026-12-05T08:27:34.805065+00:00
+# Generated: 2026-12-05T13:49:57.092947+00:00
 
 # Source: filesystem
 # Method: shipped kernel zImage path
@@ -36,6 +36,11 @@ gl_hw_info_total_bytes = 2456
 # Reproducibility: software
 gl_hw_info_proc_entries = ["country_code", "custom_token", "dev_token", "device_cert", "device_ddns", "device_key", "device_mac", "device_sn", "device_sn_bak", "device_submodel", "device_token", "device_token2", "firmware_type", "test_token"]
 
+# Source: arm32_decode
+# Method: count 30-byte ISO country entries referenced by lookup_country()
+# Reproducibility: software
+gl_hw_info_country_count = 247
+
 # Source: kallsyms
 # Method: count of functions in GL.iNet custom lt6911c object slice
 # Reproducibility: software
@@ -50,6 +55,16 @@ lt6911c_custom_total_bytes = 7536
 # Method: show_*/set_* sysfs callbacks in GL.iNet custom lt6911c driver
 # Reproducibility: software
 lt6911c_custom_sysfs_handlers = ["set_reset_status", "set_conversion_gain_status", "show_firmware_version", "show_audio_sampling_rate", "show_audio_mute", "show_resolution_info", "show_hotplug_status", "show_audio_present"]
+
+# Source: arm32_decode
+# Method: I2C register arguments (r1) to i2c_wr/i2c_rd in lt6911c_probe
+# Reproducibility: software
+lt6911c_i2c_registers_probe = ["0x80ee", "0xa000", "0xa001"]
+
+# Source: arm32_decode
+# Method: I2C register arguments (r1) to i2c_wr/i2c_rd in lt6911c_get_timing
+# Reproducibility: software
+lt6911c_i2c_registers_get_timing = ["0x80ee", "0xd211", "0xa034", "0xb8b1", "0xb8b2", "0xb8b3", "0xd283", "0xd289", "0xd28a", "0xd29e", "0xd29f", "0xd28b", "0xd28c", "0xd296", "0xd297", "0xd294", "0xd295", "0xd286", "0xd29c", "0xd29d", "0xd288", "0xd298", "0xd299", "0xd287", "0xd155", "0xd157", "0xd1f1"]
 
 # Source: kallsyms
 # Method: count of functions in compiled-in lt6911uxc object slice
@@ -173,6 +188,112 @@ file_offset = "0xe1c1e4"
 size = 52
 callees = ["proc_init_gl_hw_info", "__platform_driver_register", "proc_remove_gl_hw_info"]
 strings = []
+
+# Source: rodata_scan
+# Method: struct device_attribute entries referencing lt6911c show_*/set_* handlers
+# Reproducibility: software
+# Lt6911C Sysfs Attributes
+
+[[lt6911c_sysfs_attributes]]
+name = "reset"
+mode = "0o200"
+show = "NULL"
+store = "set_reset_status"
+
+[[lt6911c_sysfs_attributes]]
+name = "cam_s_cg"
+mode = "0o200"
+show = "NULL"
+store = "set_conversion_gain_status"
+
+[[lt6911c_sysfs_attributes]]
+name = "version"
+mode = "0o444"
+show = "show_firmware_version"
+store = "NULL"
+
+[[lt6911c_sysfs_attributes]]
+name = "audio_sampling_rate"
+mode = "0o444"
+show = "show_audio_sampling_rate"
+store = "NULL"
+
+[[lt6911c_sysfs_attributes]]
+name = "audio_mute"
+mode = "0o444"
+show = "show_audio_mute"
+store = "NULL"
+
+[[lt6911c_sysfs_attributes]]
+name = "resolution"
+mode = "0o444"
+show = "show_resolution_info"
+store = "NULL"
+
+[[lt6911c_sysfs_attributes]]
+name = "hotplug_status"
+mode = "0o444"
+show = "show_hotplug_status"
+store = "NULL"
+
+[[lt6911c_sysfs_attributes]]
+name = "audio_present"
+mode = "0o444"
+show = "show_audio_present"
+store = "NULL"
+
+# Source: rodata_scan
+# Method: lt6911c supported_modes[] table in vmlinux
+# Reproducibility: software
+# Lt6911C Supported Modes
+
+[[lt6911c_supported_modes]]
+width = 3840
+height = 2160
+fps = 30
+hts = 4400
+vts = 2250
+hdr_mode = 0
+
+[[lt6911c_supported_modes]]
+width = 2560
+height = 1440
+fps = 60
+hts = 3300
+vts = 1500
+hdr_mode = 0
+
+[[lt6911c_supported_modes]]
+width = 1920
+height = 1080
+fps = 60
+hts = 2200
+vts = 1125
+hdr_mode = 0
+
+[[lt6911c_supported_modes]]
+width = 1280
+height = 720
+fps = 60
+hts = 1650
+vts = 750
+hdr_mode = 0
+
+[[lt6911c_supported_modes]]
+width = 720
+height = 576
+fps = 50
+hts = 864
+vts = 625
+hdr_mode = 0
+
+[[lt6911c_supported_modes]]
+width = 720
+height = 480
+fps = 60
+hts = 858
+vts = 525
+hdr_mode = 0
 
 # Source: arm32_decode
 # Method: kallsyms + ARM32 BL/MOVW/MOVT decode for GL.iNet custom lt6911c
