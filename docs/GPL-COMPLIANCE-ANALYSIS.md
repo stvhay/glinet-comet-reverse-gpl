@@ -11,13 +11,13 @@ The firmware contains Linux kernel 4.19.111, U-Boot 2017.09, BusyBox, and other 
 | Status | Components |
 |--------|------------|
 | **Not Released** | Modified **uStreamer 6.37** (GPL-3.0, custom RV1126 encoders), **U-Boot 2017.09** (`2017.09-gfd8bfa2acd-dirty`), compiled-in kernel drivers **`lt6911c`** and **`gl_hw_info`** |
-| **Partially Released** | Linux kernel 4.19.111 (RM1 DTS/defconfig published, 2 drivers missing & 15 DTS diffs), Buildroot RM1 defconfig (16/42 copyleft packages match & enabled, 21 not enabled incl. `ffmpeg` & `perf`, 4 version mismatches: `janus 1.3.1`, `htop 3.3.0`, `wg 1.0.20210223`, `i2c-tools 4.3`), `glibc 2.28` (binary toolchain bundled in SDK, source/re-linking details undocumented) |
-| **Released & Verified** | KVMD application ([gl-inet/glkvm](https://github.com/gl-inet/glkvm)), **BusyBox 1.27.2** (exact `.config` match), **GNU Coreutils 8.30**, **BlueZ 5.50**, **bcmdhd** WiFi driver, OpenSDK build scripts & toolchains ([gl-inet/glkvm-opensdk-rv1126](https://github.com/gl-inet/glkvm-opensdk-rv1126)) |
+| **Partially Released** | Linux kernel 4.19.111 (RM1 DTS/defconfig published, 2 drivers missing & 15 DTS diffs), Buildroot RM1 defconfig (16/42 copyleft packages match & enabled, 21 not enabled incl. `ffmpeg` & `perf`, 4 version mismatches: `janus 1.3.1`, `htop 3.3.0`, `wg 1.0.20210223`, `i2c-tools 4.3`), `glibc 2.28` (binary toolchain bundled in SDK, source/re-linking details undocumented) | <!-- cite: results/rootfs.toml#kernel_version --> <!-- cite: results/buildroot_upstream.toml#copyleft_packages_audited -->
+| **Released & Verified** | KVMD application ([gl-inet/glkvm](https://github.com/gl-inet/glkvm)), **BusyBox 1.27.2** (exact `.config` match), **GNU Coreutils 8.30**, **BlueZ 5.50**, **bcmdhd** WiFi driver, OpenSDK build scripts & toolchains ([gl-inet/glkvm-opensdk-rv1126](https://github.com/gl-inet/glkvm-opensdk-rv1126)) | <!-- cite: results/rootfs.toml#busybox_version --> <!-- cite: results/buildroot_upstream.toml#copyleft_enabled_match_count -->
 
 **Partially Released** means GL.iNet has published the base tree and RM1 board configuration, but either specific compiled-in code is missing (`lt6911c`, `gl_hw_info`), the published DTS diverges from the shipped binary (15 semantic diffs), or Buildroot recipes/defconfig omit or lag behind shipped copyleft packages (`scripts/analyze_buildroot_upstream.py`). <!-- cite: results/bsp_repos.toml#kernel_is_squashed_import --> <!-- cite: results/bsp_repos.toml#buildroot_is_squashed_import --> <!-- cite: results/kernel_upstream.toml#missing_driver_count --> <!-- cite: results/buildroot_upstream.toml#copyleft_packages_audited -->
 
 **Firmware:** glkvm-RM1-1.7.2-1128-1764344791.img <!-- cite: results/binwalk.toml#firmware_file -->
-**SHA256:** `6044860b839b7ba74de2ec77b2a0764cd0c16ae27ad0f94deb715429c37e8f19`
+**SHA256:** `d232a20d7d22fd19f8d9bfa00a9cdda199bc622d016839a51745f84bf0975db6` <!-- cite: results/binwalk.toml#firmware_sha256 -->
 
 ---
 
@@ -135,7 +135,7 @@ While upstream BusyBox source is available, the specific configuration used to b
 | Property | Value |
 |----------|-------|
 | **License** | GPL-3.0+ |
-| **Evidence** | Binary present at `/usr/bin/coreutils` |
+| **Evidence** | Binary present at `/usr/bin/coreutils` | <!-- cite: results/rootfs.toml#gpl_binaries -->
 
 **Source Code Status:** RELEASED & VERIFIED — GNU Coreutils 8.30 is enabled in `configs/rockchip_rv1126_rv1109_gl_rm1_defconfig` (via `debug.config`) and matches the shipped binary version in [gl-inet/buildroot-2018](https://github.com/gl-inet/buildroot-2018). <!-- cite: results/buildroot_upstream.toml#copyleft_enabled_match_count -->
 
@@ -180,21 +180,21 @@ Note: `gzip`, `tar`, `grep`, `sed`, and `awk` in v1.7.2 are **BusyBox symlinks**
 | Tool | License | Shipped vs. `buildroot-2018` Status |
 |------|---------|-------------------------------------|
 | htop | GPL-2.0+ | **Version mismatch:** shipped `3.3.0` vs. `2.0.2` (not enabled in RM1 defconfig) <!-- cite: results/buildroot_upstream.toml#copyleft_version_mismatch_count --> |
-| wireguard-tools (`wg`) | GPL-2.0 | **Version mismatch:** shipped `1.0.20210223` vs. `0.0.20180218` (not enabled in RM1 defconfig) |
+| wireguard-tools (`wg`) | GPL-2.0 | **Version mismatch:** shipped `1.0.20210223` vs. `0.0.20180218` (not enabled in RM1 defconfig) | <!-- cite: results/buildroot_upstream.toml#copyleft_version_mismatch_count -->
 | i2c-tools | GPL-2.0+ / LGPL-2.1+ | **Version mismatch:** shipped `4.3` vs. `4.2` (enabled in RM1 defconfig) |
 | perf (`linux-tools`) | GPL-2.0 | **Explicitly disabled** in RM1 defconfig (`# BR2_PACKAGE_LINUX_TOOLS_PERF is not set`) despite shipping `/usr/bin/perf` |
 | bash, valgrind, iptables, socat, wget, xz, fio, attr, cifs-utils, exfat-utils, iproute2, screen, gdb | GPL-2.0 / GPL-3.0 | Matching versions in `buildroot-2018`, but **not enabled** in `rockchip_rv1126_rv1109_gl_rm1_defconfig` <!-- cite: results/buildroot_upstream.toml#copyleft_not_enabled_in_defconfig_count --> |
-| vim | Charityware (GPL-compatible) | Present at `/usr/bin/vim` (8.0); not enabled in RM1 defconfig |
+| vim | Charityware (GPL-compatible) | Present at `/usr/bin/vim` (8.0); not enabled in RM1 defconfig | <!-- cite: results/rootfs.toml#gpl_binaries -->
 
 ### 7. FFmpeg Libraries (LGPL/GPL)
 
 | Library | Version | License |
 |---------|---------|---------|
-| libavcodec | 58.35.100 | LGPL-2.1+ (or GPL if built with GPL components) |
-| libavformat | 58.20.100 | LGPL-2.1+ |
-| libavfilter | 7.40.101 | LGPL-2.1+ |
-| libavdevice | 58.5.100 | LGPL-2.1+ |
-| libavutil | 56.22.100 | LGPL-2.1+ |
+| libavcodec | 58.35.100 | LGPL-2.1+ (or GPL if built with GPL components) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| libavformat | 58.20.100 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
+| libavfilter | 7.40.101 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
+| libavdevice | 58.5.100 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
+| libavutil | 56.22.100 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
 
 **Source Code Status:** PARTIALLY RELEASED — Embedded configure flags extracted from `/usr/bin/ffmpeg` (`scripts/analyze_buildroot_upstream.py`) confirm FFmpeg 4.1.3 was built with `--disable-gpl --disable-nonfree --enable-version3 --enable-rkmpp --enable-librga`, making the shipped binaries **LGPL-3.0** (not GPL). <!-- cite: results/buildroot_upstream.toml#ffmpeg_gpl_enabled --> <!-- cite: results/buildroot_upstream.toml#ffmpeg_version3_enabled --> <!-- cite: results/buildroot_upstream.toml#ffmpeg_rkmpp_enabled --> FFmpeg 4.1.3 and 20 Rockchip patches are in [gl-inet/buildroot-2018](https://github.com/gl-inet/buildroot-2018), but `BR2_PACKAGE_FFMPEG` is **not enabled** in `configs/rockchip_rv1126_rv1109_gl_rm1_defconfig`. <!-- cite: results/buildroot_upstream.toml#ffmpeg_enabled_in_rm1_defconfig -->
 
@@ -213,19 +213,19 @@ The following libraries are under LGPL, requiring source code for the library (i
 |---------|---------|---------|
 | glibc | 2.28 | LGPL-2.1+ |
 | libstdc++ | 6.0.25 | GPL-3.0 with Runtime Exception | <!-- cite: results/rootfs.toml#shared_libraries -->
-| GLib | 2.64.4 | LGPL-2.1+ |
-| D-Bus | 3.19.4 | GPL-2.0+ or AFL-2.1 |
+| GLib | 2.64.4 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
+| D-Bus | 3.19.4 | GPL-2.0+ or AFL-2.1 | <!-- cite: results/rootfs.toml#shared_libraries -->
 | BlueZ (libbluetooth) | 3.18.16 | GPL-2.0+ |
 | ALSA lib | 2.0.0 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
 | libdrm | 2.4.0 | MIT (permissive) | <!-- cite: results/rootfs.toml#license_files -->
-| libcurl | 4.7.0 | MIT/X derivate |
+| libcurl | 4.7.0 | MIT/X derivate | <!-- cite: results/rootfs.toml#shared_libraries -->
 | OpenSSL | 1.1 | OpenSSL License / Apache 2.0 |
-| GnuTLS | 30.14.9 | LGPL-2.1+ |
+| GnuTLS | 30.14.9 | LGPL-2.1+ | <!-- cite: results/rootfs.toml#shared_libraries -->
 | nettle | 6.4 | LGPL-3.0+ / GPL-2.0+ |
 | libevent | 2.1 | BSD-3-Clause |
 | Janus Gateway | 1.3.1 (soname 2.0.6) | GPL-3.0 | <!-- cite: results/rootfs.toml#shared_libraries --> <!-- cite: results/buildroot_upstream.toml#copyleft_version_mismatch_count -->
 | live555 | - | LGPL-3.0 |
-| libmad | 0.2.1 | GPL-2.0 |
+| libmad | 0.2.1 | GPL-2.0 | <!-- cite: results/rootfs.toml#shared_libraries -->
 
 **Note:** BlueZ, D-Bus, libmad, and Janus Gateway are GPL-licensed, requiring full source disclosure.
 
@@ -333,7 +333,7 @@ To achieve complete GPL/LGPL compliance for firmware v1.7.2, GL.iNet still needs
 ### Medium Priority (Buildroot Recipes & LGPL)
 
 4. **Buildroot RM1 Defconfig & Upgraded Copyleft Recipes** <!-- cite: results/buildroot_upstream.toml#copyleft_version_mismatch_count --> <!-- cite: results/buildroot_upstream.toml#copyleft_not_enabled_in_defconfig_count -->
-   - Updated package recipes/sources for `janus-gateway 1.3.1` (GPL-3.0), `htop 3.3.0` (GPL-2.0+), `wireguard-tools 1.0.20210223` (GPL-2.0), and `i2c-tools 4.3` (GPL-2.0+ / LGPL-2.1+)
+   - Updated package recipes/sources for `janus-gateway 1.3.1` (GPL-3.0), `htop 3.3.0` (GPL-2.0+), `wireguard-tools 1.0.20210223` (GPL-2.0), and `i2c-tools 4.3` (GPL-2.0+ / LGPL-2.1+) <!-- cite: results/buildroot_upstream.toml#copyleft_version_mismatch_count -->
    - Actual RM1 Buildroot defconfig enabling the 21 shipped copyleft packages (`ffmpeg` LGPL-3.0, `bash`, `perf`, `valgrind`, `iptables`, `socat`, `wget`, `xz`, `fio`, `attr`, `ubus`, `libuci`, `libgpiod`, `cifs-utils`, `exfat-utils`, `iproute2`, `screen`, `gdb`, `nettle`, `gnutls`, `live555`)
 
 5. **External Toolchain (glibc 2.28) & LGPL Re-linking** <!-- cite: results/bsp_repos.toml#sdk_toolchains -->
@@ -341,7 +341,7 @@ To achieve complete GPL/LGPL compliance for firmware v1.7.2, GL.iNet still needs
    - Object files or instructions sufficient to re-link any proprietary binaries dynamically or statically linked against LGPL libraries
 
 ### Not Legally Required Under GPL/LGPL
-- **Permissive/non-copyleft userspace upgrades:** `python3 3.12.5` (PSF), `nginx 1.26.2` (BSD-2-Clause), `openldap 2.5.18`, `rtty` (MIT), `ttyd` (MIT), `tailscale` (BSD-3-Clause), `zerotier-one` (BSL-1.1), `cloudflared` (Apache-2.0)
+- **Permissive/non-copyleft userspace upgrades:** `python3 3.12.5` (PSF), `nginx 1.26.2` (BSD-2-Clause), `openldap 2.5.18`, `rtty` (MIT), `ttyd` (MIT), `tailscale` (BSD-3-Clause), `zerotier-one` (BSL-1.1), `cloudflared` (Apache-2.0) <!-- cite: results/buildroot_upstream.toml#copyleft_packages -->
 - **Proprietary userspace applications** (`kvmd-bin-master`: `led_event_controller`, `lt6911c_upgrade`, `watchdogd`, `check_image_validity`; `gl-cloud`, `gl-p2p-daemon`, `fgb_auto`) that only communicate with the kernel over standard Linux interfaces and are not derivative works of GPL code
 - **Vendor binary firmware blobs** (e.g., Rockchip DDR/miniloader/OP-TEE binaries, WiFi firmware, `librkaiq.so`) not covered by copyleft licenses
 - **Hardware schematics or non-GPL factory tools** (useful for independent reverse engineering, not GPL obligations)
@@ -349,9 +349,9 @@ To achieve complete GPL/LGPL compliance for firmware v1.7.2, GL.iNet still needs
 ### Independent Reconstruction Track ("Don't Wait on Upstream")
 For legally required GPL components that remain unpublished, the project is also evaluating direct black-box reconstruction from shipped firmware binaries so open-source RM1 support is not blocked on upstream timelines:
 1. **`rv1126-gl-rm1.dts` parity patch** — 15 semantic property diffs already isolated in `results/kernel_upstream.toml`.
-2. **`gl_hw_info` platform driver** — Small compiled-in driver in decompressed `vmlinux` reading `/dev/mmcblk0p9` (`factory_data`) + `gl_hw` DTS node.
+2. **`gl_hw_info` platform driver** — Small compiled-in driver in decompressed `vmlinux` reading `/dev/mmcblk0p9` (`factory_data`) + `gl_hw` DTS node. <!-- cite: results/kernel_drivers.toml#gl_hw_info_functions -->
 3. **`lt6911c` / `lt6911uxc` HDMI bridge driver** — Compiled into `vmlinux`; I2C register tables and `lt6911c_parse_of` logic extractable via Ghidra.
-4. **`uStreamer` RV1126 hardware encoder glue** — Diffing shipped `/usr/bin/ustreamer` against open-source `pikvm/ustreamer` v6.37 isolates the `rv1126_{h264,h265,mjpeg}_encoder` wrapper over `libeasymedia.so.1`.
+4. **`uStreamer` RV1126 hardware encoder glue** — Diffing shipped `/usr/bin/ustreamer` against open-source `pikvm/ustreamer` v6.37 isolates the `rv1126_{h264,h265,mjpeg}_encoder` wrapper over `libeasymedia.so.1`. <!-- cite: results/ustreamer_rv1126.toml#binary_path -->
 
 ---
 
@@ -381,7 +381,7 @@ Thank you for publishing `gl-inet/glkvm-opensdk-rv1126` and adding the GL-RM1 co
    - The exact device tree sources (`.dts`/`.dtsi`) corresponding to the DTB shipped in firmware v1.7.2 (resolving differences in `rkcif_mipi_lvds`, `rkcif_dvp`, `watchdog@ff680000`, `iommu@ffb51a00`, `reserved-memory/isp`, and `dwmmc@ffc50000`)
 
 4. **Updated Buildroot recipes and RM1 defconfig** in `gl-inet/buildroot-2018` (`931056d024`):
-   - Package recipes/sources for upgraded copyleft packages shipped in v1.7.2 (`janus-gateway 1.3.1`, `htop 3.3.0`, `wireguard-tools 1.0.20210223`, `i2c-tools 4.3`) and the actual RM1 defconfig enabling the 21 additional shipped copyleft packages (e.g., `ffmpeg`, `bash`, `perf`, `valgrind`, `iptables`)
+   - Package recipes/sources for upgraded copyleft packages shipped in v1.7.2 (`janus-gateway 1.3.1`, `htop 3.3.0`, `wireguard-tools 1.0.20210223`, `i2c-tools 4.3`) and the actual RM1 defconfig enabling the 21 additional shipped copyleft packages (e.g., `ffmpeg`, `bash`, `perf`, `valgrind`, `iptables`) <!-- cite: results/buildroot_upstream.toml#copyleft_version_mismatch_count -->
 
 5. **Corresponding source code / offer for glibc 2.28** distributed via the bundled `gcc-arm-8.3-2019.03` toolchain in `glkvm-opensdk-rv1126`.
 
@@ -433,7 +433,7 @@ This analysis is based on technical examination of:
 
 1. **Firmware image:** `glkvm-RM1-1.7.2-1128-1764344791.img` <!-- cite: results/binwalk.toml#firmware_file -->
    - Source: https://fw.gl-inet.com/kvm/rm1/release/
-   - SHA256: `6044860b839b7ba74de2ec77b2a0764cd0c16ae27ad0f94deb715429c37e8f19`
+   - SHA256: `d232a20d7d22fd19f8d9bfa00a9cdda199bc622d016839a51745f84bf0975db6` <!-- cite: results/binwalk.toml#firmware_sha256 -->
 
 2. **Extraction tools:** binwalk, unsquashfs, dtc
 
@@ -470,4 +470,4 @@ Supporting evidence files:
 | 0.3 | December 2025 | Initial analysis; added LGPL components, FFmpeg, clarified responsible parties |
 | 0.4 | March 2026 | Updated for GL.iNet's January 2026 BSP repo publications; documented remaining compliance gaps |
 | 0.5 | December 2026 | Updated for GL.iNet's `glkvm-opensdk-rv1126` SDK and RM1 DTS/defconfig/overlay updates; added script-verified kernel driver (`lt6911c`, `gl_hw_info`) and 15-property DTB diff audit (`results/kernel_upstream.toml`); narrowed source request to verified remaining GPL gaps |
-| 0.6 | December 2026 | Added 42-package Buildroot-vs-rootfs copyleft parity audit (`results/buildroot_upstream.toml`): verified BusyBox `.config` exact match, identified unpublished modified GPL-3.0 `uStreamer 6.37` (RV1126 encoders), corrected Janus to `1.3.1`, verified FFmpeg is LGPL-3.0 (`--disable-gpl --enable-version3`), and documented DIY reconstruction track |
+| 0.6 | December 2026 | Added 42-package Buildroot-vs-rootfs copyleft parity audit (`results/buildroot_upstream.toml`): verified BusyBox `.config` exact match, identified unpublished modified GPL-3.0 `uStreamer 6.37` (RV1126 encoders), corrected Janus to `1.3.1`, verified FFmpeg is LGPL-3.0 (`--disable-gpl --enable-version3`), and documented DIY reconstruction track | <!-- cite: results/buildroot_upstream.toml#copyleft_packages_audited -->

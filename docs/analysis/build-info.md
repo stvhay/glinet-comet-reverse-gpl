@@ -14,7 +14,7 @@
 | Model | RM1 |
 | Firmware | V1.7.2 release1 | <!-- cite: results/binwalk.toml#firmware_file -->
 
-## /etc/os-release
+## /etc/os-release <!-- cite: results/rootfs.toml#os_version -->
 
 ```
 NAME=Buildroot
@@ -24,7 +24,7 @@ VERSION_ID=2018.02-rc3
 PRETTY_NAME="Buildroot 2018.02-rc3"
 ```
 
-## /etc/version
+## /etc/version <!-- cite: results/binwalk.toml#firmware_file -->
 
 ```
 RK_MODEL=RM1

@@ -151,13 +151,13 @@ UART provides console access for debugging and may allow interrupting boot.
 
 | Parameter | Value | Source |
 |-----------|-------|--------|
-| Baud Rate | 1500000 | ✅ DTS: `rockchip,baudrate = <0x16e360>` |
+| Baud Rate | 1500000 | ✅ DTS: `rockchip,baudrate = <0x16e360>` | <!-- cite: results/boot_process.toml#console_baudrate -->
 | Data Bits | 8 | Standard |
 | Parity | None | Standard |
 | Stop Bits | 1 | Standard |
 | Flow Control | None | Standard |
 | Console Device | ttyFIQ0 | ✅ DTS: `console=ttyFIQ0` |
-| UART Address | 0xff570000 | ✅ DTS: serial2, fiq-debugger |
+| UART Address | 0xff570000 | ✅ DTS: serial2, fiq-debugger | <!-- cite: results/boot_process.toml#console_configs -->
 
 #### Finding UART Pins
 
@@ -278,8 +278,8 @@ Analysis of firmware validation binaries from the rootfs:
 
 | Binary | Purpose | Verification Method |
 |--------|---------|---------------------|
-| `/usr/sbin/check_image_validity` | Pre-upgrade validation | MD5 checksum, model string |
-| `/usr/bin/updateEngine` | Performs upgrade | MD5 checksum, CRC32 |
+| `/usr/sbin/check_image_validity` | Pre-upgrade validation | MD5 checksum, model string | <!-- cite: results/rootfs.toml#rootfs_path -->
+| `/usr/bin/updateEngine` | Performs upgrade | MD5 checksum, CRC32 | <!-- cite: results/rootfs.toml#rootfs_path -->
 
 Key strings found in `check_image_validity`:
 ```

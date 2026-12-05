@@ -41,7 +41,7 @@ License types identified from LICENSE/COPYING file contents:
 | `/usr/lib/python3.12/site-packages/pexpect-4.9.0.dist-info/LICENSE` | ISC | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/scikit_build_core/_vendor/pyproject_metadata/LICENSE` | MIT | Permissive |
 | `/usr/lib/python3.12/site-packages/netifaces-0.11.0.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
-| `/usr/lib/python3.12/site-packages/python_periphery-2.4.1.dist-info/LICENSE` | MIT | Permissive |
+| `/usr/lib/python3.12/site-packages/python_periphery-2.4.1.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/zstandard-0.23.0.dist-info/LICENSE` | BSD | Permissive |
 | `/usr/lib/python3.12/site-packages/jaraco.classes-3.4.0.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/pyusb-1.2.1.dist-info/LICENSE` | BSD | Permissive |
@@ -50,21 +50,21 @@ License types identified from LICENSE/COPYING file contents:
 | `/usr/lib/python3.12/site-packages/aiosignal-1.3.1.dist-info/LICENSE` | Unknown | Unknown | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/rapidfuzz-3.10.0.dist-info/licenses/LICENSE` | MIT | Permissive |
 | `/usr/lib/python3.12/site-packages/crashtest-0.4.1.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
-| `/usr/lib/python3.12/site-packages/pygments-2.17.2.dist-info/licenses/LICENSE` | BSD | Permissive |
-| `/usr/lib/python3.12/site-packages/spidev-3.6.dist-info/LICENSE` | MIT | Permissive |
+| `/usr/lib/python3.12/site-packages/pygments-2.17.2.dist-info/licenses/LICENSE` | BSD | Permissive | <!-- cite: results/rootfs.toml#license_files -->
+| `/usr/lib/python3.12/site-packages/spidev-3.6.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/psutil-5.9.7.dist-info/LICENSE` | BSD-3-Clause | Permissive |
 | `/usr/lib/python3.12/site-packages/msgpack-1.1.0.dist-info/COPYING` | Apache-2.0 | Permissive | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `/usr/lib/python3.12/site-packages/kvmd-4.82.dist-info/LICENSE` | GPL-3.0 | Copyleft |
 | `/usr/lib/python3.12/site-packages/pillow-10.3.0.dist-info/LICENSE` | Unknown | Unknown | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/requests-2.32.3.dist-info/LICENSE` | Unknown | Unknown |
 | `/usr/lib/python3.12/site-packages/asyncinotify-4.2.1.dist-info/LICENSE` | GPL-3.0 | Copyleft | <!-- cite: results/rootfs.toml#license_files -->
-| `/usr/lib/python3.12/site-packages/tomlkit-0.13.2.dist-info/LICENSE` | MIT | Permissive |
+| `/usr/lib/python3.12/site-packages/tomlkit-0.13.2.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/python_dateutil-2.6.0.dist-info/LICENSE` | BSD | Permissive |
 | `/usr/lib/python3.12/site-packages/aiohttp-3.10.5.dist-info/LICENSE.txt` | Apache-2.0 | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/six-1.16.0.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/aiohappyeyeballs-2.4.0.dist-info/LICENSE` | Unknown | Unknown | <!-- cite: results/rootfs.toml#license_files -->
-| `/usr/lib/python3.12/site-packages/pycares-4.4.0.dist-info/LICENSE` | MIT | Permissive |
-| `/usr/lib/python3.12/site-packages/pyserial_asyncio-0.6.dist-info/LICENSE.txt` | BSD-3-Clause | Permissive |
+| `/usr/lib/python3.12/site-packages/pycares-4.4.0.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
+| `/usr/lib/python3.12/site-packages/pyserial_asyncio-0.6.dist-info/LICENSE.txt` | BSD-3-Clause | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 
 ## Shared Library Licenses
 
@@ -72,40 +72,40 @@ Licenses for shared libraries (from known database):
 
 | Library | License | Category | Source Disclosure |
 |---------|---------|----------|-------------------|
-| `libjson-c.so.3.0.1` | MIT | Permissive | No |
-| `libpcrecpp.so.0.0.1` | BSD-3-Clause | Permissive | No |
-| `libevent_pthreads-2.1.so.7.0.1` | BSD-3-Clause | Permissive | No |
-| `libnl-3.so.200.26.0` | LGPL-2.1 | Copyleft | Yes (library only) |
-| `libboost_chrono.so.1.66.0` | BSL-1.0 | Permissive | No |
-| `libgio-2.0.so.0.6400.4` | LGPL-2.1 | Copyleft | Yes (library only) |
-| `libspeexdsp.so.1.5.0` | BSD-3-Clause | Permissive | No |
-| `libnl-nf-3.so.200.26.0` | LGPL-2.1 | Copyleft | Yes (library only) |
-| `libnl-genl-3.so.200.26.0` | LGPL-2.1 | Copyleft | Yes (library only) |
-| `libogg.so.0.8.3` | BSD-3-Clause | Permissive | No |
-| `libgnutls-openssl.so.27.0.2` | LGPL-2.1 | Copyleft | Yes (library only) |
+| `libjson-c.so.3.0.1` | MIT | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libpcrecpp.so.0.0.1` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libevent_pthreads-2.1.so.7.0.1` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libnl-3.so.200.26.0` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libboost_chrono.so.1.66.0` | BSL-1.0 | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libgio-2.0.so.0.6400.4` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libspeexdsp.so.1.5.0` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libnl-nf-3.so.200.26.0` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libnl-genl-3.so.200.26.0` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libogg.so.0.8.3` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libgnutls-openssl.so.27.0.2` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libpython3.so` | PSF-2.0 | Unknown | No |
-| `libevent_openssl-2.1.so.7.0.1` | BSD-3-Clause | Permissive | No |
-| `libjansson.so.4.10.0` | MIT | Permissive | No |
-| `libavdevice.so.58.5.100` | LGPL-2.1 | Copyleft | Yes (library only) |
-| `libboost_unit_test_framework.so.1.66.0` | BSL-1.0 | Permissive | No |
-| `libavcodec.so.58.35.100` | LGPL-2.1 | Copyleft | Yes (library only) |
+| `libevent_openssl-2.1.so.7.0.1` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libjansson.so.4.10.0` | MIT | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libavdevice.so.58.5.100` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libboost_unit_test_framework.so.1.66.0` | BSL-1.0 | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libavcodec.so.58.35.100` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libgobject-2.0.so.0.6400.4` | LGPL-2.1 | Copyleft | Yes (library only) |
 | `libdrm_rockchip.so.1.0.0` | MIT | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libncurses.so.6.0` | MIT | Permissive | No |
 | `libavutil.so.56.22.100` | LGPL-2.1 | Copyleft | Yes (library only) |
 | `librga.so.2.1.0` | Apache-2.0 | Permissive | No | <!-- cite: results/rootfs.toml#license_files -->
-| `libbluetooth.so.3.18.16` | GPL-2.0 | Copyleft | Yes (full) |
-| `libswresample.so.3.3.100` | LGPL-2.1 | Copyleft | Yes (library only) |
-| `libeasymedia.so.1.0.1` | Apache-2.0 | Permissive | No |
+| `libbluetooth.so.3.18.16` | GPL-2.0 | Copyleft | Yes (full) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libswresample.so.3.3.100` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libeasymedia.so.1.0.1` | Apache-2.0 | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libcrypto.so.1.1` | OpenSSL | Permissive | No |
-| `libmad.so.0.2.1` | GPL-2.0 | Copyleft | Yes (full) |
-| `libopus.so.0.8.0` | BSD-3-Clause | Permissive | No |
-| `libpng16.so.16.37.0` | Zlib | Permissive | No |
-| `libboost_system.so.1.66.0` | BSL-1.0 | Permissive | No |
+| `libmad.so.0.2.1` | GPL-2.0 | Copyleft | Yes (full) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libopus.so.0.8.0` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libpng16.so.16.37.0` | Zlib | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libboost_system.so.1.66.0` | BSL-1.0 | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libglib-2.0.so.0.6400.4` | LGPL-2.1 | Copyleft | Yes (library only) |
 | `libstdc++.so.6.0.25-gdb.py` | GPL-3.0-with-GCC-exception | Unknown | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libgcc_s.so.1` | GPL-3.0-with-GCC-exception | Unknown | No |
-| `libpcreposix.so.0.0.5` | BSD-3-Clause | Permissive | No |
+| `libpcreposix.so.0.0.5` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 
 ## Summary
 
@@ -115,19 +115,19 @@ The following components are under copyleft licenses and require source code dis
 
 - File: /usr/lib/python3.12/site-packages/asyncinotify-4.2.1.dist-info/LICENSE (GPL-3.0) <!-- cite: results/rootfs.toml#license_files -->
 - File: /usr/lib/python3.12/site-packages/kvmd-4.82.dist-info/LICENSE (GPL-3.0) <!-- cite: results/rootfs.toml#license_files -->
-- Library: libavcodec.so.58.35.100 (LGPL-2.1)
-- Library: libavdevice.so.58.5.100 (LGPL-2.1)
-- Library: libavutil.so.56.22.100 (LGPL-2.1)
-- Library: libbluetooth.so.3.18.16 (GPL-2.0)
-- Library: libgio-2.0.so.0.6400.4 (LGPL-2.1)
-- Library: libglib-2.0.so.0.6400.4 (LGPL-2.1)
-- Library: libgnutls-openssl.so.27.0.2 (LGPL-2.1)
-- Library: libgobject-2.0.so.0.6400.4 (LGPL-2.1)
-- Library: libmad.so.0.2.1 (GPL-2.0)
-- Library: libnl-3.so.200.26.0 (LGPL-2.1)
-- Library: libnl-genl-3.so.200.26.0 (LGPL-2.1)
-- Library: libnl-nf-3.so.200.26.0 (LGPL-2.1)
-- Library: libswresample.so.3.3.100 (LGPL-2.1)
+- Library: libavcodec.so.58.35.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libavdevice.so.58.5.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libavutil.so.56.22.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libbluetooth.so.3.18.16 (GPL-2.0) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libgio-2.0.so.0.6400.4 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libglib-2.0.so.0.6400.4 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libgnutls-openssl.so.27.0.2 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libgobject-2.0.so.0.6400.4 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libmad.so.0.2.1 (GPL-2.0) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libnl-3.so.200.26.0 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libnl-genl-3.so.200.26.0 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libnl-nf-3.so.200.26.0 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libswresample.so.3.3.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
 
 ### License Category Counts
 
