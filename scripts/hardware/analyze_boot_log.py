@@ -25,7 +25,7 @@ import tomlkit
 DEFAULT_RESULTS_DIR = Path("results")
 DEFAULT_OUTPUT_TOML = Path("results/boot_log_analysis.toml")
 
-_UBOOT_RE = re.compile(r"^(U-Boot\s+20\d\d\.\d\d[^\r\n]*)$", re.MULTILINE)
+_UBOOT_RE = re.compile(r"(U-Boot\s+20\d\d\.\d\d[^\r\n]*)")
 _BOOT_MODE_RE = re.compile(r"boot mode:\s*([^\r\n]+)", re.IGNORECASE)
 _FIT_ADDR_RE = re.compile(r"Loading\s+(Kernel|FDT|Ramdisk|ATF|OP-TEE)[^@\r\n]*@\s*(0x[0-9a-fA-F]+)")
 _LINUX_RE = re.compile(r"(Linux version [^\r\n]+)")
@@ -64,8 +64,10 @@ def _cross_reference_static(results_dir: Path | None, analysis: BootLogAnalysis)
     if uboot_toml.exists() and analysis.uboot_version:
         data = tomlkit.loads(uboot_toml.read_text(encoding="utf-8"))
         static_ver = str(data.get("version", ""))
-        if static_ver and (
-            static_ver in analysis.uboot_version or analysis.uboot_version in static_ver
+        static_commit = str(data.get("uboot_git_commit", ""))
+        if (static_commit and static_commit in analysis.uboot_version) or (
+            static_ver
+            and (static_ver in analysis.uboot_version or analysis.uboot_version in static_ver)
         ):
             analysis.matches_static_uboot_version = True
 

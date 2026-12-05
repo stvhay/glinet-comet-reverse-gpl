@@ -140,7 +140,8 @@ def render_template(template_path: Path, output_path: Path | None = None) -> str
     # Write to file or return
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(rendered)
+        content = rendered if rendered.endswith("\n") else f"{rendered}\n"
+        output_path.write_text(content, encoding="utf-8")
         print(f"Rendered: {template_path} -> {output_path}", file=sys.stderr)
     else:
         return rendered

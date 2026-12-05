@@ -35,20 +35,18 @@ EOF
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --device)
-            DEVICE="$2"
-            shift 2
-            ;;
-        --baud)
-            BAUD="$2"
-            shift 2
-            ;;
-        --timeout)
-            TIMEOUT_SEC="$2"
-            shift 2
-            ;;
-        --output)
-            OUTPUT="$2"
+        --device|--baud|--timeout|--output)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: $1 requires a value" >&2
+                usage >&2
+                exit 1
+            fi
+            case "$1" in
+                --device) DEVICE="$2" ;;
+                --baud) BAUD="$2" ;;
+                --timeout) TIMEOUT_SEC="$2" ;;
+                --output) OUTPUT="$2" ;;
+            esac
             shift 2
             ;;
         --dry-run)
@@ -75,7 +73,7 @@ fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[DRY-RUN] mkdir -p $(dirname "$OUTPUT")"
-    echo "[DRY-RUN] timeout ${TIMEOUT_SEC}s picocom --baud $BAUD --databits 8 --parity n --stopbits 1 --imap lfcrlf --logfile $OUTPUT $DEVICE"
+    echo "[DRY-RUN] timeout ${TIMEOUT_SEC}s picocom --baud $BAUD --databits 8 --parity n --stopbits 1 --noreset --logfile $OUTPUT $DEVICE"
     exit 0
 fi
 

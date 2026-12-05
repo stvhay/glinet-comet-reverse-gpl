@@ -28,6 +28,7 @@ import tomlkit
 DEFAULT_FIRMWARE = Path("downloads/glkvm-RM1-1.7.2-1128-1764344791.img")
 DEFAULT_RESULTS_PATH = Path("results/rkfw.toml")
 DEFAULT_SECURE_BOOT_TOML = Path("results/secure_boot.toml")
+DEFAULT_UBOOT_TOML = Path("results/uboot.toml")
 
 RKFW_MAGIC = b"RKFW"
 RKAF_MAGIC = b"RKAF"
@@ -96,6 +97,7 @@ class RkfwAnalysis:
     trailer_md5: str = ""
     computed_md5: str = ""
     md5_verified: bool = False
+    post_md5_trailer_bytes: int = 0
     fit_signature_algorithm: str = ""
     fit_key_name: str = ""
     uboot_rejects_signed_md5_ota: bool = False
@@ -167,20 +169,28 @@ def _compute_prefix_md5(firmware_path: Path, length: int) -> str:
 def _load_secure_boot_context(
     secure_boot_toml: Path | None,
     analysis: RkfwAnalysis,
+    uboot_toml: Path | None = DEFAULT_UBOOT_TOML,
 ) -> None:
-    """Cross-reference results/secure_boot.toml for FIT signing and OTA context."""
-    if secure_boot_toml is None or not secure_boot_toml.exists():
-        return
-    data = tomlkit.loads(secure_boot_toml.read_text(encoding="utf-8"))
-    boot_sig = data.get("bootloader_signature")
-    if isinstance(boot_sig, dict):
-        analysis.fit_signature_algorithm = str(boot_sig.get("algorithm", ""))
-        analysis.fit_key_name = str(boot_sig.get("key_name", ""))
-    uboot_cmds = data.get("uboot_verification_strings", [])
-    if isinstance(uboot_cmds, list):
-        analysis.uboot_rejects_signed_md5_ota = any(
-            "not support sign image" in str(s) for s in uboot_cmds
-        )
+    """Cross-reference secure_boot.toml and uboot.toml for signing/OTA context."""
+    if secure_boot_toml is not None and secure_boot_toml.exists():
+        data = tomlkit.loads(secure_boot_toml.read_text(encoding="utf-8"))
+        boot_sig = data.get("bootloader_signature")
+        if isinstance(boot_sig, dict):
+            analysis.fit_signature_algorithm = str(boot_sig.get("algorithm", ""))
+            analysis.fit_key_name = str(boot_sig.get("key_name", ""))
+        uboot_strings = data.get("uboot_verification_strings", [])
+        if isinstance(uboot_strings, list) and any(
+            "not support sign image" in str(s) for s in uboot_strings
+        ):
+            analysis.uboot_rejects_signed_md5_ota = True
+
+    if uboot_toml is not None and uboot_toml.exists():
+        uboot_data = tomlkit.loads(uboot_toml.read_text(encoding="utf-8"))
+        supported_cmds = uboot_data.get("supported_commands", [])
+        if isinstance(supported_cmds, list) and any(
+            "not support sign image" in str(s) for s in supported_cmds
+        ):
+            analysis.uboot_rejects_signed_md5_ota = True
 
 
 def _parse_rkaf_section(
@@ -233,9 +243,36 @@ def _parse_rkaf_section(
         _parse_parameter_block(fh.read(param_entry[1]), analysis)
 
 
+def _verify_rkfw_md5(
+    fh: Any,
+    firmware_path: Path,
+    file_size: int,
+    rkaf_end: int,
+    analysis: RkfwAnalysis,
+) -> None:
+    """Locate and verify trailing 32-byte ASCII MD5 (handling post-MD5 vendor trailers)."""
+    candidates: list[int] = []
+    if 0 < rkaf_end <= file_size - MD5_TRAILER_LEN:
+        candidates.append(rkaf_end)
+    eof_md5_off = file_size - MD5_TRAILER_LEN
+    if eof_md5_off > 0 and eof_md5_off not in candidates:
+        candidates.append(eof_md5_off)
+
+    for md5_off in candidates:
+        fh.seek(md5_off)
+        tail = fh.read(MD5_TRAILER_LEN).decode("ascii", errors="replace")
+        if _HEX_RE.match(tail):
+            analysis.trailer_md5 = tail.lower()
+            analysis.computed_md5 = _compute_prefix_md5(firmware_path, md5_off)
+            analysis.md5_verified = analysis.trailer_md5 == analysis.computed_md5
+            analysis.post_md5_trailer_bytes = file_size - (md5_off + MD5_TRAILER_LEN)
+            return
+
+
 def analyze_rkfw(
     firmware_path: Path,
     secure_boot_toml: Path | None = DEFAULT_SECURE_BOOT_TOML,
+    uboot_toml: Path | None = DEFAULT_UBOOT_TOML,
 ) -> RkfwAnalysis:
     """Parse an RKFW/RKAF Rockchip firmware image and verify its MD5 trailer."""
     if not firmware_path.exists():
@@ -278,18 +315,9 @@ def analyze_rkfw(
             analysis.loader_magic = fh.read(4).decode("ascii", errors="replace").strip()
 
         _parse_rkaf_section(fh, img_off, file_size, analysis)
+        _verify_rkfw_md5(fh, firmware_path, file_size, img_off + img_sz, analysis)
 
-        if file_size > MD5_TRAILER_LEN:
-            fh.seek(file_size - MD5_TRAILER_LEN)
-            tail = fh.read(MD5_TRAILER_LEN).decode("ascii", errors="replace")
-            if _HEX_RE.match(tail):
-                analysis.trailer_md5 = tail.lower()
-                analysis.computed_md5 = _compute_prefix_md5(
-                    firmware_path, file_size - MD5_TRAILER_LEN
-                )
-                analysis.md5_verified = analysis.trailer_md5 == analysis.computed_md5
-
-    _load_secure_boot_context(secure_boot_toml, analysis)
+    _load_secure_boot_context(secure_boot_toml, analysis, uboot_toml=uboot_toml)
     return analysis
 
 
@@ -332,8 +360,10 @@ def build_toml(analysis: RkfwAnalysis) -> str:
         ("trailer_md5", analysis.trailer_md5),
         ("computed_md5", analysis.computed_md5),
         ("md5_verified", analysis.md5_verified),
+        ("post_md5_trailer_bytes", analysis.post_md5_trailer_bytes),
         ("fit_signature_algorithm", analysis.fit_signature_algorithm),
         ("fit_key_name", analysis.fit_key_name),
+        ("uboot_rejects_signed_md5_ota", analysis.uboot_rejects_signed_md5_ota),
         ("gpt_partition_count", len(analysis.gpt_partitions)),
     ]
     for key, val in scalars:

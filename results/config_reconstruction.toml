@@ -219,7 +219,7 @@ diy_workaround = "diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi"
 component = "buildroot"
 item = "ustreamer_rv1126_backend"
 status = "missing_from_glinet_buildroot_repo"
-diy_workaround = "docs/analysis/ustreamer-rv1126-spec.md"
+diy_workaround = "docs/diy/ustreamer-rv1126-spec.md"
 
 [[gaps]]
 component = "buildroot"

@@ -231,23 +231,38 @@ def _extract_dwc3_path(kvmd_dir: Path, analysis: UsbHidAnalysis) -> None:
                     return
 
 
-def _extract_gadget_functions(kvmd_dir: Path, rootfs: Path) -> list[str]:
-    """Identify supported USB gadget functions from OTG bytecode and init scripts."""
-    known = ("hid", "mass_storage", "acm", "ecm", "rndis", "uac2", "uvc", "ffs.adb")
+def _extract_gadget_functions(
+    kvmd_dir: Path,
+    rootfs: Path,
+    analysis: UsbHidAnalysis,
+) -> list[str]:
+    """Identify supported USB gadget functions from OTG bytecode, config, and init scripts."""
+    known = ("hid", "mass_storage", "acm", "ecm", "rndis", "uac1", "uac2", "uvc", "ffs.adb")
     found: set[str] = set()
+    if analysis.hid_type == "otg" or (kvmd_dir / "apps" / "otg" / "hid").is_dir():
+        found.add("hid")
+    if analysis.msd_type == "otg":
+        found.add("mass_storage")
+
     otg_main = kvmd_dir / "apps" / "otg" / "__main__.pyc"
     if otg_main.exists():
         mod = read_pyc(otg_main)
-        all_strs = [c for code in walk_pyc_codes(mod) for c in code.consts if isinstance(c, str)]
-        joined = " ".join(all_strs)
+        tokens: set[str] = set()
+        for code in walk_pyc_codes(mod):
+            for c in code.consts:
+                if isinstance(c, str):
+                    tokens.update(re.findall(r"[a-z0-9_.]+", c.lower()))
+            tokens.update(n.lower() for n in code.names)
         for fn in known:
-            if fn in joined:
+            if fn in tokens:
                 found.add(fn)
+
     usbdev = rootfs / "etc" / "init.d" / "S50usbdevice"
     if usbdev.exists():
-        text = usbdev.read_text(encoding="utf-8", errors="ignore")
+        text = usbdev.read_text(encoding="utf-8", errors="ignore").lower()
+        script_tokens = set(re.findall(r"[a-z0-9_.]+", text))
         for fn in ("uac1", "uac2", "uvc", "ffs.adb", "rndis"):
-            if fn in text:
+            if fn in script_tokens:
                 found.add(fn)
     return sorted(found)
 
@@ -285,7 +300,7 @@ def analyze_usb_hid(rootfs: Path) -> UsbHidAnalysis:
         _extract_otg_scheme_defaults(kvmd_dir, analysis)
         _extract_descriptors(kvmd_dir, analysis)
         _extract_dwc3_path(kvmd_dir, analysis)
-        analysis.gadget_functions = _extract_gadget_functions(kvmd_dir, rootfs)
+        analysis.gadget_functions = _extract_gadget_functions(kvmd_dir, rootfs, analysis)
 
         hid_plugins_dir = kvmd_dir / "plugins" / "hid"
         if hid_plugins_dir.exists():

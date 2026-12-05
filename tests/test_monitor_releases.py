@@ -243,9 +243,42 @@ class TestDownloadBinaryDiffAndPipeline:
     @patch("subprocess.run")
     def test_trigger_tier1_pipeline_with_ghidra(self, mock_run: Any, tmp_path: Path) -> None:
         mock_run.return_value = MagicMock(returncode=0)
-        rc = trigger_tier1_pipeline(tmp_path / "fw.img", run_ghidra=True, cwd=tmp_path)
+        fw = tmp_path / "fw.img"
+        rc = trigger_tier1_pipeline(fw, run_ghidra=True, cwd=tmp_path)
         assert rc == 0
         assert mock_run.call_count == 2
+        ghidra_cmd = mock_run.call_args_list[1].args[0]
+        assert "scripts/analyze_ghidra.py" in ghidra_cmd
+        assert str(fw) in ghidra_cmd
+
+    def test_download_release_rejects_unsafe_inputs(self, tmp_path: Path) -> None:
+        bad_name = FirmwareRelease(
+            model="rm1",
+            version="1.0.0",
+            stage="RELEASE",
+            filename="../escape.img",
+            download_url="https://fw.gl-inet.com/x.img",
+            release_time="2026-01-01 00:00:00",
+            compile_time="2026-01-01 00:00:00",
+            sha256="a" * 64,
+            size=100,
+        )
+        with pytest.raises(ValueError, match="Unsafe release filename"):
+            download_release(bad_name, dest_dir=tmp_path)
+
+        bad_url = FirmwareRelease(
+            model="rm1",
+            version="1.0.0",
+            stage="RELEASE",
+            filename="ok.img",
+            download_url="http://fw.gl-inet.com/x.img",
+            release_time="2026-01-01 00:00:00",
+            compile_time="2026-01-01 00:00:00",
+            sha256="a" * 64,
+            size=100,
+        )
+        with pytest.raises(ValueError, match="non-HTTPS"):
+            download_release(bad_url, dest_dir=tmp_path)
 
 
 class TestCli:

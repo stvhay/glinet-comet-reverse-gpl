@@ -295,7 +295,7 @@ def _collect_build_gaps(
                 component="buildroot",
                 item="ustreamer_rv1126_backend",
                 status="missing_from_glinet_buildroot_repo",
-                diy_workaround="docs/analysis/ustreamer-rv1126-spec.md",
+                diy_workaround="docs/diy/ustreamer-rv1126-spec.md",
             )
         )
 
@@ -364,7 +364,9 @@ def reconstruct_build_config(results_dir: Path = DEFAULT_RESULTS_DIR) -> BuildCo
     for env in uboot.get("environment_variables", []):
         s = str(env)
         if s.startswith("baudrate="):
-            recon.uboot_baudrate = int(s.split("=", 1)[1])
+            raw_baud = s.split("=", 1)[1].strip()
+            if raw_baud.isdigit():
+                recon.uboot_baudrate = int(raw_baud)
         elif s.startswith("board="):
             recon.uboot_board = s.split("=", 1)[1]
 
