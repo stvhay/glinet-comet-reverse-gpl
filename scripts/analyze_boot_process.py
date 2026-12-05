@@ -419,9 +419,18 @@ def analyze_boot_process(
     else:
         kernel_dir = None
 
-    # Get DTS files if available
-    bootloader_dts = extract_dir / bootloader_dir / "system.dtb" if bootloader_dir else None
-    kernel_dts = extract_dir / kernel_dir / "system.dtb" if kernel_dir else None
+    # Get DTS files if available (supporting both direct and binwalk-nested paths)
+    def _find_offset_dtb(offset_dir: str | None) -> Path | None:
+        if not offset_dir:
+            return None
+        direct = extract_dir / offset_dir / "system.dtb"
+        if direct.exists():
+            return direct
+        nested = sorted(extract_dir.rglob(f"{offset_dir}/system.dtb"))
+        return nested[0] if nested else None
+
+    bootloader_dts = _find_offset_dtb(bootloader_dir)
+    kernel_dts = _find_offset_dtb(kernel_dir)
 
     # Extract FIT information
     if bootloader_dts:
@@ -523,9 +532,18 @@ def analyze_hardware_properties(
                                 property="Architecture", value=arch, source="ELF header"
                             )
                         )
-                        # Set top-level cpu_architecture field
+                        # Derive CPU architecture from ELF arch and DTS CPU compatible string
                         if arch == "ARM":
-                            cpu_arch = "ARM Cortex-A7 (32-bit)"
+                            cortex_match = re.search(
+                                r'compatible\s*=\s*"arm,(cortex-[a-z0-9]+)"',
+                                content,
+                                re.IGNORECASE,
+                            )
+                            if cortex_match:
+                                core_id = cortex_match.group(1).split("-", 1)[1].upper()
+                                cpu_arch = f"ARM Cortex-{core_id} (32-bit)"
+                            else:
+                                cpu_arch = "ARM (32-bit)"
                         elif arch == "aarch64":
                             cpu_arch = "ARM (64-bit)"
                         else:
@@ -656,7 +674,7 @@ def analyze_component_versions(
             text=True,
             check=False,
         )
-        if match := re.search(r"U-Boot [0-9]+\.[0-9]+\.[0-9]+", result.stdout):
+        if match := re.search(r"U-Boot [0-9]+\.[0-9]+(?:\.[0-9]+)?", result.stdout):
             uboot_version = match.group(0)
         else:
             uboot_version = "unknown"
@@ -819,10 +837,10 @@ def analyze_boot_config(dts_file: Path, analysis: BootProcessAnalysis) -> None:
                 "kernel_cmdline", "device-tree", "extract bootargs property from DTS"
             )
 
-        # Extract UART/console settings
+        # Extract UART/console settings (DTS cells may be hex like <0x16e360> or decimal)
         baudrate = None
         if match := re.search(r"rockchip,baudrate = <([^>]+)>", content):
-            baudrate = int(match.group(1))
+            baudrate = int(match.group(1).strip(), 0)
 
         # Try to extract console from stdout-path or bootargs
         console_match = re.search(r'stdout-path = "([^"]+)"', content)

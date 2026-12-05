@@ -327,7 +327,7 @@ def analyze_busybox(rootfs: Path, analysis: RootfsAnalysis) -> None:
 
 def analyze_gpl_binaries(rootfs: Path, analysis: RootfsAnalysis) -> None:
     """Identify GPL-licensed binaries."""
-    # Known GPL binaries to search for
+    # Known binaries and their standalone licenses (verified only when not a BusyBox symlink)
     gpl_binaries_map = {
         # GNU Coreutils (GPL-3.0+)
         "ls": "GPL-3.0+",
@@ -340,14 +340,14 @@ def analyze_gpl_binaries(rootfs: Path, analysis: RootfsAnalysis) -> None:
         "awk": "GPL-3.0+",
         # Shell interpreters
         "bash": "GPL-3.0+",
-        "sh": "GPL",
+        "sh": "unknown (shell)",
         "ash": "GPL-2.0",
-        "dash": "GPL",
+        "dash": "BSD-3-Clause",
         # Compression tools
         "tar": "GPL-3.0+",
         "gzip": "GPL-3.0+",
-        "bzip2": "GPL",
-        "xz": "GPL",
+        "bzip2": "bzip2-1.0.6",
+        "xz": "0BSD",
     }
 
     for binary_name, license_str in gpl_binaries_map.items():
@@ -363,13 +363,21 @@ def analyze_gpl_binaries(rootfs: Path, analysis: RootfsAnalysis) -> None:
                 continue
 
             binary_path = search_path / binary_name
-            if binary_path.exists() and binary_path.is_file():
+            is_symlink = binary_path.is_symlink()
+            # Check is_symlink() explicitly: absolute symlinks in extracted rootfs
+            # (e.g. /bin/sh -> /bin/busybox) appear dangling relative to the host OS.
+            if is_symlink or (binary_path.exists() and binary_path.is_file()):
                 path_relative = str(binary_path.relative_to(rootfs))
 
-                # Check if it's a symlink to busybox
+                # Only label as BusyBox if the symlink target actually points to busybox
                 detected_license = license_str
-                if binary_path.is_symlink():
-                    detected_license = "BusyBox (GPL-2.0)"
+                if is_symlink:
+                    try:
+                        target_name = binary_path.readlink().name.lower()
+                    except OSError:
+                        target_name = ""
+                    if "busybox" in target_name:
+                        detected_license = "BusyBox (GPL-2.0)"
 
                 analysis.gpl_binaries.append(
                     GplBinary(
