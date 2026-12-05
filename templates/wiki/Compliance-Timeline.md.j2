@@ -1,0 +1,59 @@
+{# GPL/LGPL Compliance Timeline & Firmware Release Monitoring Wiki Page #}
+{# Consumes: results/compliance_ledger.toml, results/firmware_releases.toml #}
+{% set ledger = load_results('compliance_ledger') %}
+{% set fw = load_results('firmware_releases') %}
+
+# GPL Compliance Timeline & Firmware Monitoring
+
+Automated compliance ledger and firmware release history for **{{ ledger.device | src }}**, suitable for tracking vendor remediation over time.
+
+## Compliance Summary
+
+| Metric | Value |
+|--------|-------|
+| **Device** | {{ ledger.device | src }} |
+| **First Notification Date** | {{ ledger.first_notification_date | src }} |
+| **Latest Ledger Date** | {{ ledger.latest_ledger_date | src }} |
+| **Days Since First Notification** | {{ ledger.days_since_first_notification | src }} |
+| **Tracked Firmware Releases** | {{ ledger.tracked_release_count | src }} |
+| **Latest Firmware Release** | `v{{ fw.latest_version | src }}` ({{ fw.latest_release_time | src }}) | <!-- cite: results/firmware_releases.toml#latest_version -->
+| **Open GPL/LGPL Violations** | {{ ledger.open_violation_count | src }} |
+| **Partial Compliance Items** | {{ ledger.partial_violation_count | src }} |
+| **Resolved Items** | {{ ledger.resolved_violation_count | src }} |
+
+## Tracked GPL/LGPL Violations
+
+| ID | Component | License | Status | First Detected | Latest Affected | First Notified | Resolved | Summary |
+|----|-----------|---------|--------|----------------|-----------------|----------------|----------|---------|
+{% for v in ledger.violations %}
+| `{{ v.id }}` | {{ v.component }} | {{ v.license }} | **{{ v.status }}** | `v{{ v.first_detected_version }}` | `v{{ v.latest_affected_version }}` | {{ v.first_notified_date }} | {{ v.resolved_date or '-' }} | {{ v.summary }} | <!-- cite: results/compliance_ledger.toml#violations -->
+{% endfor %}
+
+## Compliance Timeline
+
+| Date | Category | Firmware | Milestone | Evidence |
+|------|----------|----------|-----------|----------|
+{% for ev in ledger.events %}
+| {{ ev.date }} | `{{ ev.category }}` | {% if ev.firmware_version %}`v{{ ev.firmware_version }}`{% else %}-{% endif %} | {{ ev.title }} | {{ ev.evidence or '-' }} | <!-- cite: results/compliance_ledger.toml#events -->
+{% endfor %}
+
+## Tracked Firmware Releases ({{ fw.release_count | src }} Total)
+
+| Version | Stage | Release Date | Size (bytes) | SHA-256 Prefix | Open | Partial | Resolved | Deep Audit |
+|---------|-------|--------------|-------------:|----------------|-----:|--------:|---------:|:----------:|
+{% for snap in ledger.release_snapshots %}
+| `v{{ snap.version }}` | `RELEASE` | {{ snap.release_date }} | {{ "{:,}".format(snap.size) }} | `{{ snap.sha256[:16] }}` | {{ snap.open_violations }} | {{ snap.partial_violations }} | {{ snap.resolved_violations }} | {{ 'Yes' if snap.analyzed else 'Pending' }} | <!-- cite: results/firmware_releases.toml#releases -->
+{% endfor %}
+
+## Reproducing This Report
+
+```bash
+nix develop
+uv run python3 scripts/monitor_releases.py --write
+uv run python3 scripts/compliance_ledger.py --sync-releases --write
+uv run python3 scripts/render_template.py templates/wiki/Compliance-Timeline.md.j2 wiki/Compliance-Timeline.md
+```
+
+---
+
+{{ render_footnotes() }}
