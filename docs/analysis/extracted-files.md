@@ -1,5 +1,9 @@
 # Extracted Files
 
+[← Analysis Reports](SUMMARY.md)
+
+---
+
 First 100 files identified by `file` command:
 
 ```

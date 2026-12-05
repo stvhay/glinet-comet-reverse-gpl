@@ -1,5 +1,7 @@
 # Design: Jinja Template-Based Documentation System
 
+> **Historical Design Spec:** This document captures the initial Jinja template POC proposal. For the current documentation and traceability workflow (`<!-- cite: results/<file>.toml#<field> -->` verified by `scripts/verify_traceability.py --strict`, plus read-only `load_results()` Jinja wiki templates), see [AGENTS.md](../AGENTS.md).
+
 ## Problem Statement
 
 Current documentation workflow violates our black box reverse engineering methodology:

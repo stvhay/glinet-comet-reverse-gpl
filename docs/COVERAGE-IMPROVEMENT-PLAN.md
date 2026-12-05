@@ -1,5 +1,7 @@
 # Coverage Improvement Plan
 
+> **Historical Snapshot:** This plan was captured on `2025-12-12` when coverage was 62% and 4 core scripts lacked tests. All 4 scripts now have comprehensive unit test suites and overall coverage exceeds 78%. Run `./scripts/quality-check.sh` for current coverage.
+
 **Created**: 2025-12-12
 **Current Overall Coverage**: 62%
 **Target Overall Coverage**: 80%

@@ -14,7 +14,7 @@ These reports document what we found by extracting and analyzing the GL.iNet Com
 | Component | Version | License | Details |
 |-----------|---------|---------|---------|
 | Linux Kernel | 4.19.111 | GPL-2.0 | [kernel-version.md](kernel-version.md) | <!-- cite: results/rootfs.toml#kernel_version -->
-| U-Boot | 2017.09 | GPL-2.0+ | [uboot-version.md](uboot-version.md) |
+| U-Boot | 2017.09 | GPL-2.0+ | [uboot-version.md](uboot-version.md) | <!-- cite: results/uboot.toml#version -->
 | BusyBox | 1.27.2 | GPL-2.0 | [gpl-binaries.md](gpl-binaries.md) | <!-- cite: results/rootfs.toml#busybox_version -->
 
 ## License Analysis
@@ -47,10 +47,12 @@ These reports document what we found by extracting and analyzing the GL.iNet Com
 - [SDK Assembly & Build Reconstruction](sdk-assembly.md) — Public SDK repos, reconstructed defconfigs, and remaining source gaps
 - [RKFW & Custom Firmware Feasibility](custom-firmware-feasibility.md) — RKFW/RKAF container format, GPT layout, MD5 verification, and flashing feasibility
 - [Hardware Interfaces & Capture Procedures](hardware-interfaces.md) — UART boot capture (`picocom`), `rkdeveloptool`, and `sigrok-cli` procedures
+- [Clean-Room DIY Reconstruction](../diy/README.md) — Clean-room kernel driver specs (`gl_hw_info`, `lt6911c`), `uStreamer` spec, and DTSI parity overlay
 
 ## Firmware Structure
 
 - [Binwalk Scan](binwalk-scan.md) — Firmware layout and embedded files
+- [Extracted Files](extracted-files.md) — Extracted filesystem and binary inventory
 
 ## Reference Documentation
 

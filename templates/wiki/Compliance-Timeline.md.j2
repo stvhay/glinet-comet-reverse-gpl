@@ -16,7 +16,7 @@ Automated compliance ledger and firmware release history for **{{ ledger.device 
 | **Latest Ledger Date** | {{ ledger.latest_ledger_date | src }} |
 | **Days Since First Notification** | {{ ledger.days_since_first_notification | src }} |
 | **Tracked Firmware Releases** | {{ ledger.tracked_release_count | src }} |
-| **Latest Firmware Release** | `v{{ fw.latest_version | src }}` ({{ fw.latest_release_time | src }}) | <!-- cite: results/firmware_releases.toml#latest_version -->
+| **Latest Firmware Release** | v{{ fw.latest_version | src }} ({{ fw.latest_release_time | src }}) | <!-- cite: results/firmware_releases.toml#latest_version -->
 | **Open GPL/LGPL Violations** | {{ ledger.open_violation_count | src }} |
 | **Partial Compliance Items** | {{ ledger.partial_violation_count | src }} |
 | **Resolved Items** | {{ ledger.resolved_violation_count | src }} |

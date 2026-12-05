@@ -28,15 +28,13 @@ BusyBox provides most shell utilities as a single binary with symlinks.
 
 ## Other GPL Tools
 
-| Tool | License | Found |
-|------|---------|-------|
-| bash | GPL-3.0+ | Yes |
-| gzip | GPL-3.0+ | Yes |
-| tar | GPL-3.0+ | Yes |
-| grep | GPL-3.0+ | Yes |
-| sed | GPL-3.0+ | Yes |
-| awk | GPL-3.0+ | Yes |
-| vim | Vim (GPL-compatible) | Yes |
+| Tool | License | Found | Notes |
+|------|---------|-------|-------|
+| `bash` | GPL-3.0+ | Yes | Standalone shell <!-- cite: results/rootfs.toml#gpl_binaries --> |
+| `gzip`, `tar`, `grep`, `sed`, `awk` | GPL-2.0 | Yes | BusyBox applets <!-- cite: results/rootfs.toml#gpl_binaries --> |
+| `vim` | Vim (GPL-compatible) | Yes | Text editor <!-- cite: results/rootfs.toml#gpl_binaries --> |
+| `ustreamer` (6.37) | GPL-3.0+ | Yes | Modified with RV1126 hardware encoder <!-- cite: results/buildroot_upstream.toml#ustreamer_shipped_version --> |
+| `janus` (1.3.1) | GPL-3.0 | Yes | WebRTC gateway <!-- cite: results/buildroot_upstream.toml#copyleft_packages --> |
 
 ## GPL Compliance
 

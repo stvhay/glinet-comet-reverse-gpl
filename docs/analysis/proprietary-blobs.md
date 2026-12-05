@@ -37,7 +37,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
   - Video decoding (hardware-accelerated)
   - Interface between user-space applications and kernel video drivers
   - Supports all Rockchip VPU/VEPU/RKVENC/RKVDEC hardware blocks
-- **Size**: ~200-500 KB (typical)
+- **Size**: 1,439,136 bytes (~1.37 MiB) <!-- cite: results/proprietary_blobs.toml#mpp_libraries -->
 - **Architecture**: ARM 32-bit
 - **Required For**: CRITICAL - H.264 video encoding for KVM video stream
 - **Open Source Status**: **OPEN SOURCE (Apache 2.0)**
@@ -74,9 +74,9 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
   - Image composition and blending
   - Format conversion for video pipeline
   - Hardware-accelerated 2D operations
-- **Hardware**: RK3588 has 2x RGA3 cores + 1x RGA2 core
+- **Hardware**: RV1126 integrated 2D RGA hardware acceleration block
 - **Required For**: HIGH - Video format conversion, image scaling
-- **Open Source Status**: **OPEN SOURCE (Apache 2.0)**
+- **Open Source Status**: **OPEN SOURCE (Apache 2.0 upstream)** (shipped binary is stripped with no embedded license text) <!-- cite: results/proprietary_blobs.toml#rga_libraries -->
   - Source: [github.com/airockchip/librga](https://github.com/airockchip/librga)
   - License: Apache License 2.0
   - Actively maintained by Rockchip
@@ -86,8 +86,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
   - libyuv (Google's CPU-based conversion, slower than RGA)
 - **Notes**:
   - Critical for efficient video pipeline
-  - Enables low-latency video conversion
-  - RK3588-specific: Multiple RGA cores may cause image shift between scaling algorithms
+  - Enables low-latency video conversion and format scaling on RV1126
 
 ### Image Signal Processing (ISP)
 

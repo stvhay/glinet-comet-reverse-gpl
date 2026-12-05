@@ -4,7 +4,7 @@
 
 ---
 
-The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requires authentication except for the one-time initialization endpoint.
+The Comet exposes HTTPS (443), SSH (22), and WebRTC services. Out of 148 KVMD HTTP endpoints, 143 require authentication and 5 are unauthenticated (see [Web API & Authentication](web-api.md) for the complete endpoint inventory) <!-- cite: results/web_api.toml#http_endpoint_count, results/web_api.toml#unauthenticated_endpoint_count -->.
 
 **Platform:** Rockchip RV1126, Buildroot 2018.02-rc3, PiKVM-based
 **Firmware:** V1.7.2 <!-- cite: results/binwalk.toml#firmware_file -->
@@ -13,7 +13,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 
 | Service | Port | Auth Required | Risk |
 |---------|------|---------------|------|
-| KVMD API | 443/tcp | Yes (except init) | Medium |
+| KVMD API | 443/tcp | Yes (except 5 public routes) <!-- cite: results/web_api.toml#unauthenticated_endpoints --> | Medium |
 | SSH | 22/tcp | Yes | Medium |
 | Janus WebRTC | 8088/tcp | Via KVMD | Medium |
 | VNC | 5900/tcp | Yes (if enabled) | High |
@@ -64,7 +64,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 
 #### 3. Janus Gateway - WebRTC
 - **Service**: Janus WebRTC gateway
-- **Version**: 2.0.6 (GPL-3.0) <!-- cite: results/rootfs.toml#shared_libraries -->
+- **Version**: 1.3.1 (GPL-3.0; plugin libraries carry `.so.2.0.6` SONAME) <!-- cite: results/buildroot_upstream.toml#copyleft_packages, results/rootfs.toml#shared_libraries -->
 - **Configuration**: Custom plugins in `/usr/lib/janus/` <!-- cite: results/network_services.toml#network_services -->
 - **Libraries**:
   - `libjanus_gelfevh.so.2.0.6` - Event handler <!-- cite: results/rootfs.toml#shared_libraries -->
@@ -100,7 +100,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 ### Network Management Services
 
 #### 7. SSH Server
-- **Service**: OpenSSH/Dropbear (typical for Buildroot)
+- **Service**: OpenSSH (`sshd`, `/etc/ssh/sshd_config`) <!-- cite: results/network_services.toml#sensitive_files -->
 - **Default Port**: 22/tcp
 - **User**: root
 - **Authentication**: Password-based (same as web admin password)
@@ -186,7 +186,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 Based on PiKVM architecture, the following endpoints exist:
 
 #### Authentication Required
-- All `/api/*` endpoints except `/api/init/*` require authentication
+- 143 of 148 KVMD HTTP endpoints require authentication; only 5 routes are unauthenticated (`POST /auth/login`, `GET /init/init`, `GET /init/is_inited`, `GET /2fa/is_enabled`, `GET /redfish/v1`), while `POST /init/change_password` requires authentication (see [Web API & Authentication](web-api.md)) <!-- cite: results/web_api.toml#http_endpoint_count, results/web_api.toml#unauthenticated_endpoints -->
 - Authentication methods:
   - X-KVMD-User / X-KVMD-Passwd headers
   - Cookie-based session tokens
@@ -255,7 +255,7 @@ Based on PiKVM architecture, the following endpoints exist:
 - **Mitigation**: Requires SSH access (authenticated)
 
 #### Valgrind Profiling
-- **Tool**: `/usr/bin/callgrind_control` <!-- cite: results/rootfs.toml#gpl_binaries -->
+- **Tool**: `callgrind_control` (observed in firmware binary listing)
 - **Purpose**: Performance profiling and memory debugging
 - **Risk**: Information disclosure about process internals
 
@@ -272,7 +272,7 @@ Based on PiKVM architecture, the following endpoints exist:
 - Factory test tools: `FactoryTest-*`
 
 ### Update/Upgrade Interfaces
-- **Endpoint**: KVMD API firmware upgrade (POST /api/update or similar)
+- **Endpoints**: `POST /api/upgrade/upload`, `POST /api/upgrade/start`, `GET /api/upgrade/download` (see [Web API & Authentication](web-api.md)) <!-- cite: results/web_api.toml#http_endpoints -->
 - **Format**: ZIP file upload
 - **Risk**: Potential zip-slip path traversal vulnerability
 - **Recommendation**: Verify path sanitization in upgrade handler
@@ -304,7 +304,7 @@ The device should be deployed on a management/OOB network, isolated from:
 
 | Service | Port | Protocol | Auth Required | Exposure Risk |
 |---------|------|----------|---------------|---------------|
-| KVMD API | 443/tcp | HTTPS | Yes (except `/api/init/*`) | Medium |
+| KVMD API | 443/tcp | HTTPS | Yes (except 5 public routes) <!-- cite: results/web_api.toml#unauthenticated_endpoints --> | Medium |
 | HTTP Redirect | 80/tcp | HTTP | No | Low |
 | Janus WebRTC | 8088/tcp | HTTP | Via KVMD | Medium |
 | VNC Server | 5900/tcp | VNC | Yes (if enabled) | Medium-High |
