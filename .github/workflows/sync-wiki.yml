@@ -47,20 +47,32 @@ jobs:
             cp "$f" "wiki-build/reference-${name}"
           done
 
+          # Copy clean-room DIY specs
+          for f in docs/diy/*.md; do
+            name=$(basename "$f")
+            cp "$f" "wiki-build/diy-${name}"
+          done
+
           # Fix internal links for wiki format
-          # Convert relative links like (../README.md) to absolute repo links
-          # Convert links like (analysis/kernel-version.md) to wiki links (kernel-version)
+          # Convert relative repo/code links to GitHub blob URLs and doc links to flat wiki slugs
+          REPO_BLOB="https://github.com/stvhay/glinet-comet-reverse-gpl/blob/main"
           cd wiki-build
           for f in *.md; do
-            # Remove .md extension from internal links
-            sed -i 's/\](\([^)]*\)\.md)/](\1)/g' "$f"
-            # Fix analysis/ prefix - strip prefix but keep filename
-            sed -i 's/](analysis\/\([^)]*\))/](\1)/g' "$f"
-            # Fix reference/ prefix - these become reference-filename
-            sed -i 's/](\.\.\/reference\/\([^)]*\))/](reference-\1)/g' "$f"
-            # Fix parent directory references to repo
-            sed -i 's/](\.\.\/README)/](https:\/\/github.com\/stvhay\/glinet-comet-reverse-gpl)/g' "$f"
-            sed -i 's/](\.\.\/\.\.\/README)/](https:\/\/github.com\/stvhay\/glinet-comet-reverse-gpl)/g' "$f"
+            # Rewrite relative code/artifact paths to GitHub blob URLs before stripping .md
+            sed -E -i "s#\]\(\.\./\.\./(scripts|results|diy|containers)/([^)]+)\)#](${REPO_BLOB}/\1/\2)#g" "$f"
+            sed -E -i "s#\]\(\.\./(scripts|results|diy|containers)/([^)]+)\)#](${REPO_BLOB}/\1/\2)#g" "$f"
+            # Remove .md extension from internal non-URL links
+            sed -E -i 's#\]\(([^:)]+)\.md\)#](\1)#g' "$f"
+            # Fix analysis/ and ../analysis/ prefixes -> flat wiki slug
+            sed -E -i 's#\]\((\.\./)?analysis/([^)]+)\)#](\2)#g' "$f"
+            # Fix ../diy/ prefix -> diy-<slug>
+            sed -E -i 's#\]\(\.\./diy/([^)]+)\)#](diy-\1)#g' "$f"
+            # Fix ../reference/ prefix -> reference-<slug>
+            sed -E -i 's#\]\(\.\./reference/([^)]+)\)#](reference-\1)#g' "$f"
+            # Fix ../GPL-COMPLIANCE-ANALYSIS -> GPL-COMPLIANCE-ANALYSIS
+            sed -E -i 's#\]\(\.\./GPL-COMPLIANCE-ANALYSIS\)#](GPL-COMPLIANCE-ANALYSIS)#g' "$f"
+            # Fix parent directory references to repo root README
+            sed -E -i 's#\]\((\.\./)+README\)#](https://github.com/stvhay/glinet-comet-reverse-gpl)#g' "$f"
           done
 
       - name: Sync to wiki
