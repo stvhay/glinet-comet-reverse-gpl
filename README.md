@@ -75,7 +75,12 @@ uv run python3 scripts/analyze_kernel_upstream.py --write      # Kernel & DTB pa
 uv run python3 scripts/analyze_buildroot_upstream.py --write   # 42-package Buildroot copyleft parity audit
 uv run python3 scripts/analyze_kernel_drivers.py --write       # vmlinux kallsyms & unpublished driver decode
 uv run python3 scripts/analyze_ustreamer.py --write            # uStreamer RV1126 ELF/DWARF analyzer
-./scripts/ghidra/run_ghidra_analysis.sh                        # Headless Ghidra decompilation & cross-ref
+uv run python3 scripts/analyze_rkfw.py --write                 # RKFW/RKAF container & GPT/MD5 audit
+uv run python3 scripts/analyze_usb_hid.py --write              # USB OTG HID gadget descriptors
+uv run python3 scripts/analyze_web_api.py --write              # KVMD HTTP/WS API & authentication
+uv run python3 scripts/analyze_atx_control.py --write          # ATX serial MCU & Fingerbot dongle
+uv run python3 scripts/reconstruct_build_config.py --write     # Build config reconstruction & gap audit
+./scripts/ghidra/run_ghidra_analysis.sh <extracted_fw_dir>     # Headless Ghidra decompilation & cross-ref
 ```
 
 See the **[Wiki](https://github.com/stvhay/glinet-comet-reverse-gpl/wiki)** for detailed usage and analysis reports.
@@ -95,9 +100,9 @@ This project follows an **ISO 9001:2015-aligned quality management system** adap
 
 **Key QMS Features:**
 - **100% Reproducibility** - All analysis results derive from committed scripts
-- **≥60% Test Coverage** - 900+ automated tests validate analysis correctness
+- **≥60% Test Coverage** - Automated pytest, ruff, mypy, shellcheck, and strict traceability CI gates
 - **Dual-Trigger Reviews** - Quality reviews triggered by calendar date OR AI work-hours
-- **Evidence-Based Documentation** - Jinja templates auto-cite source scripts for every claim
+- **Evidence-Based Documentation** - Cited `results/*.toml` caches verified by `scripts/verify_traceability.py --strict` (plus Jinja wiki templates)
 
 This rigor is essential for GPL compliance analysis where accuracy directly impacts legal obligations. See **[docs/quality/](docs/quality/)** for complete QMS documentation including quality policy, procedures, and risk management.
 

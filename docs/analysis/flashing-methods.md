@@ -21,7 +21,7 @@ This document describes potential methods for flashing custom firmware to the GL
 | SoC | Rockchip RV1126 |
 | Architecture | ARM Cortex-A7 (32-bit) |
 | Storage | eMMC |
-| USB | Likely USB 2.0 OTG |
+| USB | DesignWare USB3 (`dwc3`) OTG controller (`ffd00000.dwc3`) <!-- cite: results/usb_hid.toml#dwc3_link_state_path --> |
 
 ## Flashing Methods
 
@@ -219,53 +219,41 @@ These can be found in:
 
 ## Firmware Image Formats
 
-### Rockchip Update Image (.img)
+### Rockchip Update Image (`.img`)
 
-The GL.iNet firmware uses Rockchip's update image format:
+The GL.iNet firmware uses Rockchip's `RKFW` outer container wrapping `MiniLoaderAll.bin` and an embedded `RKAF` archive with 11 entries and a 10-partition GPT table (`uboot`, `misc`, `boot`, `recovery`, `backup`, `rootfs`, `oem`, `userdata`, preserved `factory`, and `media:grow`) <!-- cite: results/rkfw.toml#rkaf_entry_count, results/rkfw.toml#gpt_partition_count -->. See [RKFW & Custom Firmware Feasibility](custom-firmware-feasibility.md) for the complete byte-offset table.
 
 ```mermaid
 graph TD
-    Header["RKAF Header<br/>(Rockchip Android FW)"]
-    P1["Partition 1: uboot<br/>(FIT)"]
-    P2["Partition 2: trust<br/>(OP-TEE)"]
-    P3["Partition 3: boot<br/>(Kernel FIT)"]
-    P4["Partition 4: rootfs<br/>(SquashFS)"]
-    P5["Partition 5: oem<br/>(EXT4)"]
-    P6["Partition 6: userdata<br/>(EXT4)"]
+    Header["RKFW + RKAF Header<br/>(Model: RM1, RV1126)"]
+    P1["uboot (4 MiB FIT: U-Boot + OP-TEE)"]
+    P2["misc (4 MiB)"]
+    P3["boot (32 MiB Kernel FIT)"]
+    P4["recovery (32 MiB Recovery FIT)"]
+    P5["rootfs (256 MiB SquashFS)"]
+    P6["oem (192 MiB) + userdata (1024 MiB)"]
+    P7["Preserved: factory (1 MiB) + media:grow"]
 
-    Header --> P1
-    P1 --> P2
-    P2 --> P3
-    P3 --> P4
-    P4 --> P5
-    P5 --> P6
-
-    style Header fill:#e1f5ff
-    style P1 fill:#fff4e1
-    style P2 fill:#fff4e1
-    style P3 fill:#e8f5e9
-    style P4 fill:#e8f5e9
-    style P5 fill:#f3e5f5
-    style P6 fill:#f3e5f5
+    Header --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7
 ```
 
-### Parameter File
+### Parameter File (`Image/parameter.txt`)
 
-Rockchip images include a parameter file defining partition layout:
+Extracted directly from the embedded `PARM` block inside `glkvm-RM1-1.7.2-1128-1764344791.img` <!-- cite: results/rkfw.toml#parameter_cmdline -->:
 
-```
-# Example parameter format (needs extraction/verification)
-FIRMWARE_VER:1.0
-MACHINE_MODEL:GL-RM1
-MACHINE_ID:007
-MANUFACTURER:GL.iNet
-MAGIC:0x5041524B
-ATAG:0x00200800
-MACHINE:rv1126
-CHECK_MASK:0x80
-PWR_HLD:0,0,A,0,1
-TYPE:GPT
-CMDLINE:mtdparts=rk29xxnand:0x2000@0x2000(uboot),...
+```text
+FIRMWARE_VER: 8.1
+MACHINE_MODEL: RM1
+MACHINE_ID: 007
+MANUFACTURER: RV1126
+MAGIC: 0x5041524B
+ATAG: 0x00200800
+MACHINE: 0xffffffff
+CHECK_MASK: 0x80
+PWR_HLD: 0,0,A,0,1
+TYPE: GPT
+CMDLINE: mtdparts=rk29xxnand:0x00002000@0x00004000(uboot),0x00002000@0x00006000(misc),0x00010000@0x00008000(boot),0x00010000@0x00018000(recovery),0x00010000@0x00028000(backup),0x00080000@0x00038000(rootfs),0x00060000@0x000B8000(oem),0x00200000@0x00118000(userdata),0x00000800@0x00318000(factory),-@0x00318800(media:grow)
+uuid:rootfs=614e0000-0000-4b53-8000-1d28000054a9
 ```
 
 ## Security Considerations

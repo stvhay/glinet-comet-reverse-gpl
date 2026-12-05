@@ -1,9 +1,10 @@
 {# Device Tree Analysis Template #}
-{% set dt = analyze('device_tree_diff') %}
+{% set dt = load_results('device_tree_diff') %}
+{% set ku = load_results('kernel_upstream') %}
 
 # Device Tree Analysis
 
-Analysis of GL.iNet Comet (RM1) device tree compared to reference Rockchip EVB design.
+Analysis of GL.iNet Comet (RM1) device tree compared to both the reference Rockchip EVB design and GL.iNet's published `gl-inet/kernel-4.19` DTS (`{{ ku.upstream_dts_path }}`) <!-- cite: results/kernel_upstream.toml#upstream_dts_path -->.
 
 ## Device Identification
 
@@ -13,22 +14,26 @@ The kernel device tree identifies the hardware as:
 - **Compatible**: {{ dt.compatible | src }}
 - **Reference Board**: {{ dt.reference_board | src }}
 
-## Customization Level
+## Upstream GL.iNet DTS Parity Audit
 
-{{ dt.customization_level | capitalize }} customization from reference design.
+Comparing the shipped v1.7.2 DTB against `{{ ku.upstream_dts_path }}` in `gl-inet/kernel-4.19` (`{{ ku.upstream_kernel_commit }}`) <!-- cite: results/kernel_upstream.toml#upstream_dts_path, results/kernel_upstream.toml#upstream_kernel_commit -->:
 
-## Analysis
+| Metric | Value |
+|--------|-------|
+| **Upstream DTS compiles cleanly** | {{ ku.upstream_dts_compiles }} <!-- cite: results/kernel_upstream.toml#upstream_dts_compiles --> |
+| **Shipped DTB node count** | {{ ku.shipped_dtb_node_count }} <!-- cite: results/kernel_upstream.toml#shipped_dtb_node_count --> |
+| **Upstream DTS node count** | {{ ku.upstream_dtb_node_count }} <!-- cite: results/kernel_upstream.toml#upstream_dtb_node_count --> |
+| **Semantic property differences** | {{ ku.semantic_property_diff_count }} <!-- cite: results/kernel_upstream.toml#semantic_property_diff_count --> |
+| **Missing compiled-in kernel drivers** | {{ ku.missing_driver_count }} (`lt6911c`, `gl_hw_info`) <!-- cite: results/kernel_upstream.toml#missing_driver_count --> |
 
-The GL.iNet firmware's device tree shows:
-- Model name changed to "{{ dt.model }}" (product-specific identifier)
-- Compatible string maintained as "{{ dt.compatible }}" (hardware compatibility identifier)
-- This indicates GL.iNet is using the {{ dt.reference_board }} hardware design with minimal modifications
+A clean-room DTSI parity overlay closing the 15 semantic property differences is maintained in [diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi](https://github.com/stvhay/glinet-comet-reverse-gpl/blob/main/diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi) <!-- cite: results/kernel_upstream.toml#semantic_property_diff_count -->.
 
-## GPL Compliance Implications
+## Reference Board Baseline
 
-{{ dt.gpl_implications }}
+- **Baseline customization vs. EVB**: {{ dt.customization_level | capitalize }} customization from {{ dt.reference_board }}
+- **GPL Compliance Implications**: {{ dt.gpl_implications }}
 
-## Reference Sources
+### Reference Sources
 
 The reference Rockchip device tree sources are available at:
 
@@ -41,10 +46,9 @@ These files are licensed under GPL-2.0+ or MIT, as documented in their SPDX head
 ## Methodology
 
 This analysis was performed by:
-1. Extracting device tree blob (DTB) from firmware
-2. Decompiling DTB to device tree source (DTS) using `dtc`
-3. Comparing with reference Rockchip EVB DTS from Firefly kernel repository
-4. Identifying customizations via diff analysis
+1. Extracting device tree blobs (DTB) from firmware and decompiling with `dtc`
+2. Diffing against reference Rockchip EVB DTS (`scripts/analyze_device_tree_diff.py`)
+3. Compiling and semantically diffing against `gl-inet/kernel-4.19` (`scripts/analyze_kernel_upstream.py`)
 
 ---
 

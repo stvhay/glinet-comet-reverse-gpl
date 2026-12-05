@@ -1,7 +1,7 @@
 {# Ghidra Binary Analysis Wiki Page #}
 {# Consumes: results/ghidra.toml, results/cross_reference.toml #}
-{% set g = analyze('ghidra') %}
-{% set xref = analyze('cross_reference') %}
+{% set g = load_results('ghidra') %}
+{% set xref = load_results('cross_reference') %}
 
 # Ghidra Binary Analysis
 

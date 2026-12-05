@@ -93,10 +93,14 @@ This updates the gist every 30 seconds while Claude is working.
 
 ## Manual Updates
 
-Update anytime without the loop:
+Render or publish the compliance dashboard gist (default recommended mode):
 
 ```bash
-./scripts/update-status-gist.py
+# Preview compliance dashboard without publishing
+uv run python3 scripts/update-status-gist.py --compliance --dry-run
+
+# Publish compliance dashboard to a specific GitHub Gist
+uv run python3 scripts/update-status-gist.py --compliance --gist-id YOUR_GIST_ID
 ```
 
 ## Viewing the Status

@@ -1,5 +1,9 @@
 # Shared Libraries
 
+[← Analysis Reports](SUMMARY.md)
+
+---
+
 Shared libraries found in the root filesystem (first 200):
 
 ```

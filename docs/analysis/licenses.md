@@ -1,5 +1,9 @@
 # Automated License Detection
 
+[← Analysis Reports](SUMMARY.md)
+
+---
+
 Automated analysis of licenses in GL.iNet Comet firmware.
 
 Generated: 2025-12-11T06:21:51Z
@@ -23,11 +27,7 @@ License information extracted from executable binaries:
 
 ## Python Package Licenses
 
-Licenses from Python package metadata (`*.dist-info/METADATA`):
-
-| Package | Version | License |
-|---------|---------|---------|
-| *No Python packages found* | - | - |
+Python package license texts are indexed in the **License File Analysis** table below (`*.dist-info/LICENSE*`).
 
 ## License File Analysis
 
@@ -47,7 +47,7 @@ License types identified from LICENSE/COPYING file contents:
 | `/usr/lib/python3.12/site-packages/pyusb-1.2.1.dist-info/LICENSE` | BSD | Permissive |
 | `/usr/lib/python3.12/site-packages/multidict-6.1.0.dist-info/LICENSE` | Apache-2.0 | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/ptyprocess-0.7.0.dist-info/LICENSE` | ISC | Permissive |
-| `/usr/lib/python3.12/site-packages/aiosignal-1.3.1.dist-info/LICENSE` | Unknown | Unknown | <!-- cite: results/rootfs.toml#license_files -->
+| `/usr/lib/python3.12/site-packages/aiosignal-1.3.1.dist-info/LICENSE` | Apache-2.0 | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/rapidfuzz-3.10.0.dist-info/licenses/LICENSE` | MIT | Permissive |
 | `/usr/lib/python3.12/site-packages/crashtest-0.4.1.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/pygments-2.17.2.dist-info/licenses/LICENSE` | BSD | Permissive | <!-- cite: results/rootfs.toml#license_files -->
@@ -57,7 +57,7 @@ License types identified from LICENSE/COPYING file contents:
 | `/usr/lib/python3.12/site-packages/kvmd-4.82.dist-info/LICENSE` | GPL-3.0 | Copyleft |
 | `/usr/lib/python3.12/site-packages/pillow-10.3.0.dist-info/LICENSE` | Unknown | Unknown | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/requests-2.32.3.dist-info/LICENSE` | Unknown | Unknown |
-| `/usr/lib/python3.12/site-packages/asyncinotify-4.2.1.dist-info/LICENSE` | GPL-3.0 | Copyleft | <!-- cite: results/rootfs.toml#license_files -->
+| `/usr/lib/python3.12/site-packages/asyncinotify-4.2.1.dist-info/LICENSE` | MPL-2.0 | Weak Copyleft | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/tomlkit-0.13.2.dist-info/LICENSE` | MIT | Permissive | <!-- cite: results/rootfs.toml#license_files -->
 | `/usr/lib/python3.12/site-packages/python_dateutil-2.6.0.dist-info/LICENSE` | BSD | Permissive |
 | `/usr/lib/python3.12/site-packages/aiohttp-3.10.5.dist-info/LICENSE.txt` | Apache-2.0 | Permissive | <!-- cite: results/rootfs.toml#license_files -->
@@ -86,16 +86,16 @@ Licenses for shared libraries (from known database):
 | `libpython3.so` | PSF-2.0 | Unknown | No |
 | `libevent_openssl-2.1.so.7.0.1` | BSD-3-Clause | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libjansson.so.4.10.0` | MIT | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
-| `libavdevice.so.58.5.100` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libavdevice.so.58.5.100` | LGPL-3.0 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
 | `libboost_unit_test_framework.so.1.66.0` | BSL-1.0 | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
-| `libavcodec.so.58.35.100` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
-| `libgobject-2.0.so.0.6400.4` | LGPL-2.1 | Copyleft | Yes (library only) |
+| `libavcodec.so.58.35.100` | LGPL-3.0 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
+| `libgobject-2.0.so.0.6400.4` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libdrm_rockchip.so.1.0.0` | MIT | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libncurses.so.6.0` | MIT | Permissive | No |
-| `libavutil.so.56.22.100` | LGPL-2.1 | Copyleft | Yes (library only) |
+| `libavutil.so.56.22.100` | LGPL-3.0 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
 | `librga.so.2.1.0` | Apache-2.0 | Permissive | No | <!-- cite: results/rootfs.toml#license_files -->
 | `libbluetooth.so.3.18.16` | GPL-2.0 | Copyleft | Yes (full) | <!-- cite: results/rootfs.toml#shared_libraries -->
-| `libswresample.so.3.3.100` | LGPL-2.1 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries -->
+| `libswresample.so.3.3.100` | LGPL-3.0 | Copyleft | Yes (library only) | <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
 | `libeasymedia.so.1.0.1` | Apache-2.0 | Permissive | No | <!-- cite: results/rootfs.toml#shared_libraries -->
 | `libcrypto.so.1.1` | OpenSSL | Permissive | No |
 | `libmad.so.0.2.1` | GPL-2.0 | Copyleft | Yes (full) | <!-- cite: results/rootfs.toml#shared_libraries -->
@@ -113,11 +113,11 @@ Licenses for shared libraries (from known database):
 
 The following components are under copyleft licenses and require source code disclosure:
 
-- File: /usr/lib/python3.12/site-packages/asyncinotify-4.2.1.dist-info/LICENSE (GPL-3.0) <!-- cite: results/rootfs.toml#license_files -->
+- File: /usr/lib/python3.12/site-packages/asyncinotify-4.2.1.dist-info/LICENSE (MPL-2.0) <!-- cite: results/rootfs.toml#license_files -->
 - File: /usr/lib/python3.12/site-packages/kvmd-4.82.dist-info/LICENSE (GPL-3.0) <!-- cite: results/rootfs.toml#license_files -->
-- Library: libavcodec.so.58.35.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
-- Library: libavdevice.so.58.5.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
-- Library: libavutil.so.56.22.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libavcodec.so.58.35.100 (LGPL-3.0) <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
+- Library: libavdevice.so.58.5.100 (LGPL-3.0) <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
+- Library: libavutil.so.56.22.100 (LGPL-3.0) <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
 - Library: libbluetooth.so.3.18.16 (GPL-2.0) <!-- cite: results/rootfs.toml#shared_libraries -->
 - Library: libgio-2.0.so.0.6400.4 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
 - Library: libglib-2.0.so.0.6400.4 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
@@ -127,7 +127,7 @@ The following components are under copyleft licenses and require source code dis
 - Library: libnl-3.so.200.26.0 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
 - Library: libnl-genl-3.so.200.26.0 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
 - Library: libnl-nf-3.so.200.26.0 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
-- Library: libswresample.so.3.3.100 (LGPL-2.1) <!-- cite: results/rootfs.toml#shared_libraries -->
+- Library: libswresample.so.3.3.100 (LGPL-3.0) <!-- cite: results/rootfs.toml#shared_libraries, results/buildroot_upstream.toml#ffmpeg_version3_enabled -->
 
 ### License Category Counts
 
