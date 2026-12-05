@@ -1,0 +1,98 @@
+# GL.iNet Comet (GL-RM1) ATX Power Control & Fingerbot Static Analysis
+# Method: uv run python3 scripts/analyze_atx_control.py --write
+
+kvmd_atx_plugin_type = "glatx"
+kvmd_atx_plugin_type_source = "atx_control"
+kvmd_atx_plugin_type_method = "uv run python3 scripts/analyze_atx_control.py --write"
+serial_device = "/dev/ttyACM0"
+serial_device_source = "atx_control"
+serial_device_method = "uv run python3 scripts/analyze_atx_control.py --write"
+helper_script = "/usr/sbin/atxpower"
+helper_script_source = "atx_control"
+helper_script_method = "uv run python3 scripts/analyze_atx_control.py --write"
+helper_script_size = 6153
+helper_script_size_source = "atx_control"
+helper_script_size_method = "uv run python3 scripts/analyze_atx_control.py --write"
+uart_timeout = "1s"
+uart_timeout_source = "atx_control"
+uart_timeout_method = "uv run python3 scripts/analyze_atx_control.py --write"
+stty_flags = "-echo"
+stty_flags_source = "atx_control"
+stty_flags_method = "uv run python3 scripts/analyze_atx_control.py --write"
+force_power_hold_ms = 6500
+force_power_hold_ms_source = "atx_control"
+force_power_hold_ms_method = "uv run python3 scripts/analyze_atx_control.py --write"
+hdd_led_supported = false
+hdd_led_supported_source = "atx_control"
+hdd_led_supported_method = "uv run python3 scripts/analyze_atx_control.py --write"
+cli_command_count = 10
+cli_command_count_source = "atx_control"
+cli_command_count_method = "uv run python3 scripts/analyze_atx_control.py --write"
+cli_commands = ["power_on", "power_off", "power_off_hard", "power_reset", "click_power_short", "click_power_long", "click_reset", "power_state", "get_sn", "boot"]
+cli_commands_source = "atx_control"
+cli_commands_method = "uv run python3 scripts/analyze_atx_control.py --write"
+wire_command_count = 6
+wire_command_count_source = "atx_control"
+wire_command_count_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_usb_vid = "0x2fe3"
+fingerbot_usb_vid_source = "atx_control"
+fingerbot_usb_vid_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_usb_pid = "0x000b"
+fingerbot_usb_pid_source = "atx_control"
+fingerbot_usb_pid_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_product_name = "FGB01-Dongle"
+fingerbot_product_name_source = "atx_control"
+fingerbot_product_name_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_udev_rule = "/etc/udev/rules.d/99-usb-auto-run.rules"
+fingerbot_udev_rule_source = "atx_control"
+fingerbot_udev_rule_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_init_script = "/etc/init.d/S99_fgb_init"
+fingerbot_init_script_source = "atx_control"
+fingerbot_init_script_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_cli_binary = "/usr/sbin/fingerbot"
+fingerbot_cli_binary_source = "atx_control"
+fingerbot_cli_binary_method = "uv run python3 scripts/analyze_atx_control.py --write"
+fingerbot_api_paths = ["/fingerbot/battery", "/fingerbot/click", "/fingerbot/exist", "/fingerbot/local_version", "/fingerbot/pull", "/fingerbot/push", "/fingerbot/upgrade", "/fingerbot/upload"]
+fingerbot_api_paths_source = "atx_control"
+fingerbot_api_paths_method = "uv run python3 scripts/analyze_atx_control.py --write"
+
+[power_state_codes]
+0 = "off"
+1 = "on"
+2 = "sleep"
+
+[[wire_commands]]
+cli_action = "power_state"
+tx_command = "GET_POWER_STATE"
+expected_ack = "RCV: GET_POWER_STATE"
+notes = "Returns numeric state code (0=off, 1=on, 2=sleep)"
+
+[[wire_commands]]
+cli_action = "click_power_short"
+tx_command = "POWER_SW"
+expected_ack = "RCV: POWER_SW"
+notes = "Simulates short power button press"
+
+[[wire_commands]]
+cli_action = "click_power_long"
+tx_command = "POWER_SW_FORCE 6500"
+expected_ack = "RCV: POWER_SW_FORCE"
+notes = "Simulates long force-off hold (ms argument)"
+
+[[wire_commands]]
+cli_action = "click_reset"
+tx_command = "POWER_RESET"
+expected_ack = "RCV: POWER_RESET"
+notes = "Simulates reset button press"
+
+[[wire_commands]]
+cli_action = "get_sn"
+tx_command = "GET_SN"
+expected_ack = "RCV: GET_SN"
+notes = "Returns alphanumeric ATX board serial number"
+
+[[wire_commands]]
+cli_action = "boot"
+tx_command = "UPDATE"
+expected_ack = "RCV: UPDATE"
+notes = "Switches ATX MCU into firmware bootloader/update mode"
