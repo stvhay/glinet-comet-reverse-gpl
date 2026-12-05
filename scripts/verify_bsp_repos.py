@@ -349,7 +349,8 @@ def build_toml() -> str:
             ],
         )
 
-    return tomlkit.dumps(doc)
+    result: str = tomlkit.dumps(doc)
+    return result
 
 
 def main() -> None:

@@ -54,6 +54,7 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 mypy_path = ["scripts"]
+exclude = ["scripts/ghidra/"]
 
 [[tool.mypy.overrides]]
 module = ["tomlkit", "tomlkit.*"]
