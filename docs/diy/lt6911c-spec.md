@@ -110,4 +110,4 @@ Recovered from the 29-function call graph (`results/kernel_drivers.toml#lt6911c_
 - **Pad ops:** `lt6911c_enum_mbus_code`, `lt6911c_enum_frame_sizes`, `lt6911c_enum_frame_interval`, `lt6911c_get_fmt`, `lt6911c_set_fmt`
 - **Internal ops:** `lt6911c_open`
 
-Because this driver follows Rockchip's standard 4.19 camera sensor subdevice template (`drivers/media/i2c/lt6911uxc.c` / `ov*` sensor drivers already present in `gl-inet/kernel-4.19`), implementing a clean-room `drivers/media/i2c/lt6911c.c` requires only plugging the register table, 6 modes, and 8 sysfs attributes above into Rockchip's standard `v4l2_subdev` skeleton (and verifying live video capture once hardware access is available).
+Because this driver follows Rockchip's standard 4.19 camera sensor subdevice template (`drivers/media/i2c/lt6911uxc.c` / `ov*` sensor drivers already present in `gl-inet/kernel-4.19`), a standalone clean-room GPL-2.0 Linux 4.19 reference implementation has been created at [lt6911c.c](../../diy/kernel/drivers/media/i2c/lt6911c.c) (ready to build into `gl-inet/kernel-4.19` and validate live HDMI capture once hardware access is available).
