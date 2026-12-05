@@ -1,0 +1,24 @@
+# Hardened non-root firmware analysis container
+# Build: docker build -f containers/Dockerfile.analysis -t glinet-firmware-analysis:latest .
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    binwalk \
+    ca-certificates \
+    device-tree-compiler \
+    file \
+    python3 \
+    squashfs-tools \
+    xxd \
+ && rm -rf /var/lib/apt/lists/*
+
+# Create unprivileged analysis user (UID/GID 1000)
+RUN groupadd -g 1000 analysis \
+ && useradd -m -u 1000 -g 1000 -s /bin/bash analysis \
+ && mkdir -p /home/analysis/firmware /home/analysis/output \
+ && chown -R analysis:analysis /home/analysis
+
+USER analysis
+WORKDIR /home/analysis

@@ -780,6 +780,21 @@ graph TD
 
 ---
 
+## Containerized Execution Guidelines
+
+Agents may use optional Docker/Podman containers (`nix develop .#docker` + `scripts/container_run.py`) when isolation or environment replication is required:
+
+| Use Case | Use Container? | Required Controls |
+|----------|----------------|-------------------|
+| Standard Python/Nix script development & pytest | No (use `nix develop`) | Standard Nix sandbox |
+| Multi-distro script verification | Yes | `--read-only`, `--network=none`, `:ro` repo mount |
+| Untrusted firmware extraction / binary probing | Yes | Non-root `--user 1000:1000`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--network=none` |
+| Vendor RV1126 SDK build replication | Yes | `containers/Dockerfile.sdk-build`, non-root `builder`, explicit `--rw-mount` to SDK cache |
+
+Never invoke containers without explicit user configuration in `.claude/docker-config.toml` (gitignored), and follow [docs/docker-security.md](../docker-security.md).
+
+---
+
 ## Annual Review Process
 
 ### Review Checklist

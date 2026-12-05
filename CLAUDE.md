@@ -68,6 +68,14 @@ uv run ruff check --fix scripts/ tests/    # Fix lint
 uv run ruff format scripts/ tests/         # Format
 ```
 
+### Containerized Workloads (Optional)
+
+Docker/Podman access is **opt-in and disabled by default**. When isolated environments or vendor SDK replication are needed:
+- Enter `nix develop .#docker` (adds `docker-client` without requiring a local daemon)
+- Configure `.claude/docker-config.toml` from `containers/docker-config.toml.example` (gitignored; never commit daemon URLs or credentials)
+- Run containers through `scripts/container_run.py` (enforces non-root `--user 1000:1000`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--read-only`, `--tmpfs`, and `--network=none`)
+- Follow [`docs/docker-security.md`](docs/docker-security.md) for capability and volume-mount rules
+
 ### Git Standards
 
 **Atomic commits** with conventional types: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`
