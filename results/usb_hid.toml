@@ -1,0 +1,96 @@
+# GL.iNet Comet (GL-RM1) USB HID Gadget Static Analysis
+# Method: uv run python3 scripts/analyze_usb_hid.py --write
+
+configfs_mount = "/sys/kernel/config"
+configfs_mount_source = "usb_hid"
+configfs_mount_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+otg_init_script = "/etc/init.d/S50kvmd-otg"
+otg_init_script_source = "usb_hid"
+otg_init_script_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+otg_daemon = "/usr/bin/kvmd-otg"
+otg_daemon_source = "usb_hid"
+otg_daemon_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+functionfs_dir = "/dev/usb-ffs"
+functionfs_dir_source = "usb_hid"
+functionfs_dir_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+legacy_usbdevice_script = "/etc/init.d/S50usbdevice"
+legacy_usbdevice_script_source = "usb_hid"
+legacy_usbdevice_script_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+hid_type = "otg"
+hid_type_source = "usb_hid"
+hid_type_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+msd_type = "otg"
+msd_type_source = "usb_hid"
+msd_type_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+primary_keyboard_device = "/dev/hidg0"
+primary_keyboard_device_source = "usb_hid"
+primary_keyboard_device_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+primary_mouse_device = "/dev/hidg1"
+primary_mouse_device_source = "usb_hid"
+primary_mouse_device_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+mouse_alt_device = "/dev/hidg2"
+mouse_alt_device_source = "usb_hid"
+mouse_alt_device_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+dwc3_link_state_path = "/sys/kernel/debug/ffd00000.dwc3/link_state"
+dwc3_link_state_path_source = "usb_hid"
+dwc3_link_state_path_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+vendor_id_hex = "0x38eb"
+vendor_id_hex_source = "usb_hid"
+vendor_id_hex_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+product_id_source = "/proc/gl-hw-info/usb_pid"
+product_id_source_source = "usb_hid"
+product_id_source_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+manufacturer = "Glinet"
+manufacturer_source = "usb_hid"
+manufacturer_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+product = "Glinet Composite Device"
+product_source = "usb_hid"
+product_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+serial = "CAFEBABE"
+serial_source = "usb_hid"
+serial_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+gadget_functions = ["ffs.adb", "rndis", "uac1", "uac2", "uvc"]
+gadget_functions_source = "usb_hid"
+gadget_functions_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+hid_plugins = ["bt", "ch9329", "otg", "serial", "spi"]
+hid_plugins_source = "usb_hid"
+hid_plugins_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+keymap_count = 35
+keymap_count_source = "usb_hid"
+keymap_count_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+keymaps = ["ar", "bepo", "cz", "da", "de", "de-ch", "en-gb", "en-us", "en-us-altgr-intl", "es", "et", "fi", "fo", "fr", "fr-be", "fr-ca", "fr-ch", "hr", "hu", "is", "it", "ja", "lt", "lv", "mk", "nl", "no", "pl", "pt", "pt-br", "ru", "sl", "sv", "th", "tr"]
+keymaps_source = "usb_hid"
+keymaps_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+descriptor_count = 3
+descriptor_count_source = "usb_hid"
+descriptor_count_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+horizontal_wheel_descriptor_hex = "050c0a38021581257f750895018106"
+horizontal_wheel_descriptor_hex_source = "usb_hid"
+horizontal_wheel_descriptor_hex_method = "uv run python3 scripts/analyze_usb_hid.py --write"
+
+[[descriptors]]
+name = "keyboard_boot"
+protocol = 1
+subclass = 1
+report_length = 8
+descriptor_length = 65
+descriptor_bytes_hex = "05010906a101050719e029e71500250175019508810295017508810195057501050819012905910295017503910195067508150026ff00050719002aff008100c0"
+source_pyc = "kvmd/apps/otg/hid/keyboard.pyc"
+
+[[descriptors]]
+name = "mouse_absolute"
+protocol = 0
+subclass = 0
+report_length = 7
+descriptor_length = 58
+descriptor_bytes_hex = "05010902a1010901a1000509190129081500250195087501810205010930093116000026ff7f75109502810209381581257f750895018106c0c0"
+source_pyc = "kvmd/apps/otg/hid/mouse.pyc"
+
+[[descriptors]]
+name = "mouse_relative"
+protocol = 2
+subclass = 1
+report_length = 5
+descriptor_length = 46
+descriptor_bytes_hex = "05010902a1010901a1000509190129081500250195087501810205010930093109381581257f750895038106c0c0"
+source_pyc = "kvmd/apps/otg/hid/mouse.pyc"
