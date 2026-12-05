@@ -1,0 +1,166 @@
+# GL.iNet Comet (GL-RM1) Firmware Release Tracking
+# Latest release timestamp: 2026-11-24 08:40:15
+# Method: GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1
+
+model = "RM1"
+model_source = "monitor_releases"
+model_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+api_url = "https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+api_url_source = "monitor_releases"
+api_url_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+release_count = 11
+release_count_source = "monitor_releases"
+release_count_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+latest_version = "1.10.3"
+latest_version_source = "monitor_releases"
+latest_version_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+latest_release_time = "2026-11-24 08:40:15"
+latest_release_time_source = "monitor_releases"
+latest_release_time_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+latest_filename = "glkvm-RM1-1.10.3-1122-1795339241.img"
+latest_filename_source = "monitor_releases"
+latest_filename_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+latest_download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.10.3-1122-1795339241.img"
+latest_download_url_source = "monitor_releases"
+latest_download_url_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+latest_sha256 = "8c26a2baf83ff3788e902f3ca4099fd714de58d2b1dedaecf1fd1c627849fe6a"
+latest_sha256_source = "monitor_releases"
+latest_sha256_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+latest_size = 189282840
+latest_size_source = "monitor_releases"
+latest_size_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+tracked_versions = ["1.10.3", "1.10.1", "1.9.2", "1.9.0", "1.8.2", "1.8.1", "1.8.0", "1.7.2", "1.5.0", "1.4.2", "1.3.1"]
+tracked_versions_source = "monitor_releases"
+tracked_versions_method = "GET https://firmware-api.gl-inet.com/cloud-api/kvm?model=rm1"
+
+[[releases]]
+model = "RM1"
+version = "1.10.3"
+stage = "RELEASE"
+release_time = "2026-11-24 08:40:15"
+compile_time = "2026-11-22 17:20:41"
+filename = "glkvm-RM1-1.10.3-1122-1795339241.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.10.3-1122-1795339241.img"
+sha256 = "8c26a2baf83ff3788e902f3ca4099fd714de58d2b1dedaecf1fd1c627849fe6a"
+size = 189282840
+release_notes = "Fixed vulnerability vdb-submit-1112986 and hardened rtty security."
+
+[[releases]]
+model = "RM1"
+version = "1.10.1"
+stage = "RELEASE"
+release_time = "2026-09-17 17:19:06"
+compile_time = "2026-09-16 16:47:43"
+filename = "glkvm-RM1-1.10.1-0916-1789548463.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.10.1-0916-1789548463.img"
+sha256 = "dba2d0f9c45099a6e8e2e3e55f5d626388927d890d6d261212e95a4bb5ad052d"
+size = 189032984
+release_notes = "New Features Added WebRTC (Native) mode, powered by the Google WebRTC Library for improved streaming performance. ; Added Data Dashboard to monitor latency, jitter, and other real-time metrics. ; Added USB Device Manager for centralized management of USB emulation devices. ; Added a Settings Center with expanded customization options, including fullscreen toolbar preferences. ; Improvements Improved device startup speed. ; Strengthened password policy (minimum 10 characters with at least two character types)to enhance security ; Added HID support in WebRTC mode for lower keyboard and mouse latency over P2P connections. ; Added a Caps Lock status indicator for the controlled device. ; Bug Fixes Fixed microphone crackling reported by some users. ; Fixed an intermittent bug causing microphone unresponsiveness. ; Improved system security."
+
+[[releases]]
+model = "RM1"
+version = "1.9.2"
+stage = "RELEASE"
+release_time = "2026-06-09 09:56:20"
+compile_time = "2026-06-04 15:45:43"
+filename = "glkvm-RM1-1.9.2-0604-1780559143.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.9.2-0604-1780559143.img"
+sha256 = "9fe9ae5865737b3a383a6610bb0fe5cff09ad7f4826a9affba4aee5561187a6c"
+size = 157633048
+release_notes = "New Features Delay mode configuration: Users can customize the device's delay mode. ; Language support: Added Japanese language support. ; Function expansion: Added support for the third-party feature Netbird. ; Screen feature: Allow custom on-screen display settings. ; Enterprise network support: Added compatibility with enterprise encrypted Wi-Fi. ; Privacy protection: Added privacy screen loop-out feature. ; Mouse operation optimization: Added an option to swap left and right mouse buttons. ; Beta Program: Users can now join the beta program to test upcoming firmware features. ; OCR function: Added automatic text recognition, limited to certain languages. ; Bug Fixes ZeroTier connection: Fixed the issue where the device could not be accessed in certain cases when ZeroTier was enabled. ; Fixed a bug where upgrading directly from a version lower than 1.8 to 1.9 would require re-binding after each restart. ; Optimizations Connection stability: Improved the issue where disconnections might occur during long-session access via the GLKVM app or glkvm.com. ; Timezone settings: Allow timezone configuration by city. ; Login security: Adjusted login token validity from permanent to 12 hours after remote session ends. ; Virtual device toggle: Device restart is no longer required when enabling or disabling virtual media and related functions; MSD is now disabled by default and requires manual activation. ; Log security: Added sensitive data masking for system logs. ; Screen corruption fix: Fixed an issue where screen corruption might occur when using the maximum bitrate with WebRTC FEC (Pion)."
+
+[[releases]]
+model = "RM1"
+version = "1.9.0"
+stage = "RELEASE"
+release_time = "2026-04-29 10:08:48"
+compile_time = "2026-04-27 18:04:22"
+filename = "glkvm-RM1-1.9.0-0427-1777284262.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.9.0-0427-1777284262.img"
+sha256 = "761ecb0fbc4b49c78d842f91629e2fb126ade5c3a664e7be44f3bfa587690f10"
+size = 157555224
+release_notes = "New Features Delay mode configuration: Users can customize the device’s delay mode. ; Language support: Added Japanese language support. ; Function expansion: Added support for the third-party feature Netbird. ; Screen feature: Allow custom on-screen display settings. ; Enterprise network support: Added compatibility with enterprise encrypted Wi-Fi. ; Privacy protection: Added privacy screen loop-out feature. ; Mouse operation optimization: Added an option to swap left and right mouse buttons. ; Beta Program: Users can now join the beta program to test upcoming firmware features. ; OCR function: Added automatic text recognition, limited to certain languages. ; Bug Fixes ZeroTier connection: Fixed the issue where the device could not be accessed in certain cases when ZeroTier was enabled.; Optimizations Connection stability: Improved the issue where disconnections might occur during long-session access via the GLKVM app or glkvm.com. ; Timezone settings: Allow timezone configuration by city. ; Login security: Adjusted login token validity from permanent to 12 hours after remote session ends. ; Virtual device toggle: Device restart is no longer required when enabling or disabling virtual media and related functions; MSD is now disabled by default and requires manual activation. ; Log security: Added sensitive data masking for system logs. ; Screen corruption fix: Fixed an issue where screen corruption might occur when using the maximum bitrate with WebRTC FEC (Pion)."
+
+[[releases]]
+model = "RM1"
+version = "1.8.2"
+stage = "RELEASE"
+release_time = "2026-03-20 09:43:43"
+compile_time = "2026-03-19 15:02:54"
+filename = "glkvm-RM1-1.8.2-0319-1773903774.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.8.2-0319-1773903774.img"
+sha256 = "96bf7852bb7b78891ade6207073b3b51e9e59c60eb2b7df7619269192043e614"
+size = 156838424
+release_notes = "Optimizations and Fixes Fixed network issues: Optimized the NIC autonegotiation mechanism to resolve the issue where the system could not automatically switch to 100 Mbps speed in specific environments, improving network stability. ; Enhanced access security: Serial port login now requires password authentication (defaults to the firmware password) to prevent unauthorized access and protect device security. ; Firmware signature verification: Added firmware signature to ensure firmware integrity and authenticity."
+
+[[releases]]
+model = "RM1"
+version = "1.8.1"
+stage = "RELEASE"
+release_time = "2026-03-20 09:36:03"
+compile_time = "2026-03-06 15:18:15"
+filename = "glkvm-RM1-1.8.1-0306-1772781495.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.8.1-0306-1772781495.img"
+sha256 = "d5c649d85256e06a49d176c3e06a61449459a7401950dcfcd4f5115d83e68915"
+size = 155466264
+release_notes = "New Features EDID Compatibility: Added two EDID configurations (1600x900 and 1080P@120Hz) to improve compatibility with display devices.; Bug Fixes Resolution Compatibility: For devices that do not support the 1680x1050 resolution, the system will automatically fall back to 1680x1048. ; Audio Quality: Fixed issues with poor microphone sound quality and intermittent speaker audio. ; Display Artifact: Resolved occasional minor screen artifacts on RM1PE/RM10/RM10RC when switching resolutions. ; Time Synchronization: Fixed a bug where RM1/RM1PE failed to trigger NTP time synchronization after Ethernet hot-plug. ; Startup Speed: Fixed slow service startup in offline environments, reducing boot time. ; Improvements Reset Optimization: Cloud binding information will be removed after firmware reset. ; Adapter Compatibility: Improved compatibility for VGA‑to‑HDMI adapters. ; Image Quality: Optimized image processing logic in Smart mode to enhance user experience under poor network conditions."
+
+[[releases]]
+model = "RM1"
+version = "1.8.0"
+stage = "RELEASE"
+release_time = "2026-03-20 09:37:01"
+compile_time = "2026-01-23 10:50:53"
+filename = "glkvm-RM1-1.8.0-0123-1769136653.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.8.0-0123-1769136653.img"
+sha256 = "17ac8bfbe002e4d7b208abba051a4de866a692b98ee4f37766098f519b9b2753"
+size = 229104152
+release_notes = "New Features Network Connectivity : Added support for Zerotier. Security & Management : Added support for modifying TLS certificates. Protocol & Video Quality : Added WebRTC FEC (Forward Error Correction) mode to enhance performance in poor network conditions. ; Added an option for lossless 20Mbps bitrate. ; View & Control : Added a view settings feature with three display modes, which users can adjust as needed. ; Added the key-holding function for keys on the virtual keyboard. ; Added keyboard compatibility for different operating systems, with support for swapping the Cmd and Ctrl keys. ; Added the “Key Release Immediately” setting (Bad Link Mode), recommended for use in weak network conditions. ; Configuration : Added a search function in the console for quickly finding configuration options. Optimizations Transmission Performance : Optimized network stability and improved the smoothness of the video stream.; User Interaction : Optimized multiple UI display issues.; System & Network : Upgraded Tailscale to version 1.92.5. ; Added support for configuring MSD Vendor and Microphone names in the device spoofing feature. ; Bug Fixes Fixed the issue where WoL reported false errors on devices such as GL-RM10 when Wi-Fi is disabled. Fixed the issue where theme and language settings failed to synchronize across different access clients. Fixed an issue where MSD Vendor-related configurations did not take effect. Fixed an issue where the right Shift key on some keyboards would not respond when pressed. Fixed an issue where the device IP was not immediately updated on the cloud management page after an IP change. SSH connections are now prohibited before the system initialization is complete."
+
+[[releases]]
+model = "RM1"
+version = "1.7.2"
+stage = "RELEASE"
+release_time = "2026-03-20 09:37:37"
+compile_time = "2025-11-28 23:46:31"
+filename = "glkvm-RM1-1.7.2-1128-1764344791.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.7.2-1128-1764344791.img"
+sha256 = "d232a20d7d22fd19f8d9bfa00a9cdda199bc622d016839a51745f84bf0975db6"
+size = 273547800
+release_notes = "This release focuses on new features, bug fixes, and enhancements to improve system stability, security, and user experience. New Features Support for modifying the device hostname directly in the UI.; Support for using external USB drives as expanded storage devices.; Support for unmuting the microphone via a hotkey.; Support for adapting to the cloud-based video wall functionality.; Support for preserving SSH keys during system upgrades.; Added the Smart Mode into Video Mode, enhancing the experience in weak network conditions.; Support for binding to the Cloud service via a dynamic code; Optimizations & Updates Upgraded Tailscale to version 1.88.3.; Enhanced password security policy to prevent brute-force attacks (e.g., IP ban after 10 consecutive failed attempts).; Updated VID/PID to GL.iNet official VID/PID; Optimized microphone noise issue; Bug Fixes Resolved an issue where the MQTT client frequently reconnected, improving connection stability.; Fixed a problem where the eth0 interface could not obtain an IPv6 RA address after enabling Tailscale.; Fixed ntp issue; Fixed other known issues"
+
+[[releases]]
+model = "RM1"
+version = "1.5.0"
+stage = "RELEASE"
+release_time = "2026-03-20 09:37:39"
+compile_time = "2025-09-02 10:38:53"
+filename = "glkvm-RM1-1.5.0-0902-1756780733.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.5.0-0902-1756780733.img"
+sha256 = "690e525f7dc3c6da2e3ce2b958a3ed081dbe054103512fd8da087b0062d6bfd2"
+size = 268601880
+release_notes = "Release Notes V1.5.0 Overview This version introduces several new features and fixes known bugs to improve the interface interaction for the overall user experience. New Features Added support for remote access via a browser.; Added support for private deployment of cloud services.; Bug Fixes Fixed some known bugs."
+
+[[releases]]
+model = "RM1"
+version = "1.4.2"
+stage = "RELEASE"
+release_time = "2026-03-20 09:37:39"
+compile_time = "2025-08-15 16:41:18"
+filename = "glkvm-RM1-1.4.2-0815-1755247278.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.4.2-0815-1755247278.img"
+sha256 = "b2e4dc8892bf58540cfccc933eec5950cdcdbeb8e6a1fd0e4759d83cc8454a0d"
+size = 254927384
+release_notes = "New Features Added Exit Node functionality to the App Center Tailscale ; Supports static configuration ; Supports changing device time zone ; Added Direct H.264 transmission mode ; Device Identity can be changed ; Supports microphone audio transmission ; Optimizations Shows device model in version number ; Modified common shortcut keys ; Optimized UI effects of the pageBug ; Fixes Fixed known issues"
+
+[[releases]]
+model = "RM1"
+version = "1.3.1"
+stage = "RELEASE"
+release_time = "2026-03-20 09:37:19"
+compile_time = "2025-07-03 16:19:00"
+filename = "glkvm-RM1-1.3.1-0703-1751530740.img"
+download_url = "https://fw.gl-inet.com/kvm/rm1/release/glkvm-RM1-1.3.1-0703-1751530740.img"
+sha256 = "02b1184884e82b9515c186eaa96a0544c86a8ffa2ea1e0f988e135b37f08f238"
+size = 232290840
+release_notes = "Optimization: Improve device compatibility; Bug Fixes: Fixed known issues"
