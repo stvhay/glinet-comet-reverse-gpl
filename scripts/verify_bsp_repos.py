@@ -16,11 +16,32 @@ import fnmatch
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
 
 import tomlkit
+
+
+@dataclass(frozen=True)
+class RmCheck:
+    """Named RM1/vendor file search check for a repository."""
+
+    field_suffix: str
+    method_comment: str
+    patterns: list[str]
+    found_files: list[str]
+
+
+@dataclass(frozen=True)
+class ExtraCheck:
+    """Additional repository verification field to emit in TOML."""
+
+    field_suffix: str
+    source_comment: str
+    method_comment: str
+    value: object
 
 # Known Rockchip BSP commit hashes.
 # Source: samueldr's diff analysis (KERNEL_DIFF_GIST below) compared GL.iNet's
@@ -166,8 +187,8 @@ def add_repo_section(
     info: dict[str, str],
     files: list[str],
     commit_count: int,
-    rm1_checks: list[tuple[str, str, list[str], list[str]]],
-    extra_checks: list[tuple[str, str, str, object]] | None = None,
+    rm1_checks: list[RmCheck],
+    extra_checks: list[ExtraCheck] | None = None,
 ) -> None:
     """Add a repository verification section to the TOML document."""
     doc.add(tomlkit.comment(f"--- {label} ---"))
@@ -195,19 +216,19 @@ def add_repo_section(
     doc[f"{prefix}_bsp_reference_commit"] = bsp_commit
     doc[f"{prefix}_is_squashed_import"] = commit_count == 1
 
-    for field_suffix, method_comment, _patterns, found_files in rm1_checks:
+    for rm_check in rm1_checks:
         doc.add(tomlkit.nl())
         doc.add(tomlkit.comment("Source: git ls-tree -r HEAD | fnmatch"))
-        doc.add(tomlkit.comment(f"Method: {method_comment}"))
-        doc[f"{prefix}_{field_suffix}_found"] = len(found_files) > 0
-        doc[f"{prefix}_{field_suffix}_files"] = found_files
+        doc.add(tomlkit.comment(f"Method: {rm_check.method_comment}"))
+        doc[f"{prefix}_{rm_check.field_suffix}_found"] = len(rm_check.found_files) > 0
+        doc[f"{prefix}_{rm_check.field_suffix}_files"] = rm_check.found_files
 
     if extra_checks:
-        for field_suffix, source_comment, method_comment, value in extra_checks:
+        for extra_check in extra_checks:
             doc.add(tomlkit.nl())
-            doc.add(tomlkit.comment(f"Source: {source_comment}"))
-            doc.add(tomlkit.comment(f"Method: {method_comment}"))
-            doc[f"{prefix}_{field_suffix}"] = value
+            doc.add(tomlkit.comment(f"Source: {extra_check.source_comment}"))
+            doc.add(tomlkit.comment(f"Method: {extra_check.method_comment}"))
+            doc[f"{prefix}_{extra_check.field_suffix}"] = extra_check.value
 
     doc.add(tomlkit.nl())
     doc[f"{prefix}_total_files"] = len(files)
@@ -291,43 +312,43 @@ def build_toml() -> str:
             files=k_files,
             commit_count=k_count,
             rm1_checks=[
-                (
-                    "rm1_dts",
-                    "search for RM1 device tree sources",
-                    KERNEL_RM1_DTS_PATTERNS,
-                    k_rm1_dts,
+                RmCheck(
+                    field_suffix="rm1_dts",
+                    method_comment="search for RM1 device tree sources",
+                    patterns=KERNEL_RM1_DTS_PATTERNS,
+                    found_files=k_rm1_dts,
                 ),
-                (
-                    "rm1_defconfig",
-                    "search for RM1 kernel defconfig",
-                    KERNEL_RM1_DEFCONFIG_PATTERNS,
-                    k_rm1_defconfig,
+                RmCheck(
+                    field_suffix="rm1_defconfig",
+                    method_comment="search for RM1 kernel defconfig",
+                    patterns=KERNEL_RM1_DEFCONFIG_PATTERNS,
+                    found_files=k_rm1_defconfig,
                 ),
-                (
-                    "glinet_files",
-                    "search for GL.iNet-specific files",
-                    GLINET_PATTERNS,
-                    k_glinet_files,
+                RmCheck(
+                    field_suffix="glinet_files",
+                    method_comment="search for GL.iNet-specific files",
+                    patterns=GLINET_PATTERNS,
+                    found_files=k_glinet_files,
                 ),
             ],
             extra_checks=[
-                (
-                    "rv1126_defconfigs",
-                    "git ls-tree -r HEAD",
-                    "list existing RV1126 defconfigs",
-                    k_rv1126_defconfigs,
+                ExtraCheck(
+                    field_suffix="rv1126_defconfigs",
+                    source_comment="git ls-tree -r HEAD",
+                    method_comment="list existing RV1126 defconfigs",
+                    value=k_rv1126_defconfigs,
                 ),
-                (
-                    "tree_sha_unchanged",
-                    "compare tree SHA against known value",
-                    f"True if tree SHA matches {KERNEL_KNOWN_TREE_SHA}",
-                    k_tree_unchanged,
+                ExtraCheck(
+                    field_suffix="tree_sha_unchanged",
+                    source_comment="compare tree SHA against known value",
+                    method_comment=f"True if tree SHA matches {KERNEL_KNOWN_TREE_SHA}",
+                    value=k_tree_unchanged,
                 ),
-                (
-                    "diff_gist_url",
-                    "external verification",
-                    "diff between GL.iNet commit and BSP reference (by samueldr)",
-                    KERNEL_DIFF_GIST,
+                ExtraCheck(
+                    field_suffix="diff_gist_url",
+                    source_comment="external verification",
+                    method_comment="diff between GL.iNet commit and BSP reference (by samueldr)",
+                    value=KERNEL_DIFF_GIST,
                 ),
             ],
         )
@@ -359,37 +380,37 @@ def build_toml() -> str:
             files=b_files,
             commit_count=b_count,
             rm1_checks=[
-                (
-                    "rm1_defconfig",
-                    "search for RM1 Buildroot defconfig",
-                    BUILDROOT_RM1_DEFCONFIG_PATTERNS,
-                    b_rm1_defconfig,
+                RmCheck(
+                    field_suffix="rm1_defconfig",
+                    method_comment="search for RM1 Buildroot defconfig",
+                    patterns=BUILDROOT_RM1_DEFCONFIG_PATTERNS,
+                    found_files=b_rm1_defconfig,
                 ),
-                (
-                    "glinet_files",
-                    "search for GL.iNet-specific files",
-                    GLINET_PATTERNS,
-                    b_glinet_files,
+                RmCheck(
+                    field_suffix="glinet_files",
+                    method_comment="search for GL.iNet-specific files",
+                    patterns=GLINET_PATTERNS,
+                    found_files=b_glinet_files,
                 ),
             ],
             extra_checks=[
-                (
-                    "board_overlay_present",
-                    "git ls-tree -r HEAD",
-                    "check for board/rockchip/ overlay directory",
-                    b_has_board_overlay,
+                ExtraCheck(
+                    field_suffix="board_overlay_present",
+                    source_comment="git ls-tree -r HEAD",
+                    method_comment="check for board/rockchip/ overlay directory",
+                    value=b_has_board_overlay,
                 ),
-                (
-                    "rv1126_defconfigs",
-                    "git ls-tree -r HEAD",
-                    "list existing RV1126 defconfigs",
-                    b_rv1126_defconfigs,
+                ExtraCheck(
+                    field_suffix="rv1126_defconfigs",
+                    source_comment="git ls-tree -r HEAD",
+                    method_comment="list existing RV1126 defconfigs",
+                    value=b_rv1126_defconfigs,
                 ),
-                (
-                    "tree_sha_unchanged",
-                    "compare tree SHA against known value",
-                    f"True if tree SHA matches {BUILDROOT_KNOWN_TREE_SHA}",
-                    b_tree_unchanged,
+                ExtraCheck(
+                    field_suffix="tree_sha_unchanged",
+                    source_comment="compare tree SHA against known value",
+                    method_comment=f"True if tree SHA matches {BUILDROOT_KNOWN_TREE_SHA}",
+                    value=b_tree_unchanged,
                 ),
             ],
         )
