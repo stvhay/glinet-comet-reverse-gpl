@@ -43,6 +43,7 @@ class ExtraCheck:
     method_comment: str
     value: object
 
+
 # Known Rockchip BSP commit hashes.
 # Source: samueldr's diff analysis (KERNEL_DIFF_GIST below) compared GL.iNet's
 # squashed commit against the Rockchip SDK release and found near-identical content.
@@ -234,9 +235,24 @@ def add_repo_section(
     doc[f"{prefix}_total_files"] = len(files)
 
 
-def _add_sdk_section(doc: tomlkit.TOMLDocument, tmpdir: str) -> None:
-    """Verify gl-inet/glkvm-opensdk-rv1126 and append its fields to *doc*."""
-    s_info, s_files, s_count = verify_repo(SDK_REPO_URL, tmpdir)
+def _latest_commit_timestamp(dates: list[str]) -> str:
+    """Return the latest ISO-8601 commit date normalized to UTC."""
+    parsed: list[datetime] = []
+    for raw in dates:
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=UTC)
+        parsed.append(dt.astimezone(UTC))
+    return max(parsed).isoformat()
+
+
+def _add_sdk_section(
+    doc: tomlkit.TOMLDocument,
+    s_info: dict[str, str],
+    s_files: list[str],
+    s_count: int,
+) -> None:
+    """Append gl-inet/glkvm-opensdk-rv1126 verification fields to *doc*."""
     s_toolchains = sorted(
         {
             PurePosixPath(f).parts[1]
@@ -274,11 +290,27 @@ def _add_sdk_section(doc: tomlkit.TOMLDocument, tmpdir: str) -> None:
     doc["sdk_total_files"] = len(s_files)
 
 
-def build_toml() -> str:
-    """Run verification and return TOML string."""
+def build_toml(timestamp: str | None = None) -> str:
+    """Run verification and return deterministic TOML string.
+
+    When *timestamp* is omitted, the header records the latest upstream commit
+    timestamp across the verified repositories so repeated runs against
+    unchanged repos produce byte-for-byte identical output.
+    """
+    with tempfile.TemporaryDirectory(prefix="bsp_verify_") as tmpdir:
+        k_info, k_files, k_count = verify_repo(KERNEL_REPO_URL, tmpdir)
+        b_info, b_files, b_count = verify_repo(BUILDROOT_REPO_URL, tmpdir)
+        s_info, s_files, s_count = verify_repo(SDK_REPO_URL, tmpdir)
+
     doc = tomlkit.document()
     doc.add(tomlkit.comment("BSP repository verification results"))
-    doc.add(tomlkit.comment(f"Generated: {datetime.now(UTC).isoformat()}"))
+    if timestamp is not None:
+        doc.add(tomlkit.comment(f"Generated: {timestamp}"))
+    else:
+        latest = _latest_commit_timestamp(
+            [k_info["author_date"], b_info["author_date"], s_info["author_date"]]
+        )
+        doc.add(tomlkit.comment(f"Latest upstream commit: {latest}"))
     doc.add(
         tomlkit.comment(
             "Method: git clone --depth=2 --no-checkout --filter=blob:none, git ls-tree -r HEAD"
@@ -286,139 +318,136 @@ def build_toml() -> str:
     )
     doc.add(tomlkit.nl())
 
-    with tempfile.TemporaryDirectory(prefix="bsp_verify_") as tmpdir:
-        # --- Kernel ---
-        k_info, k_files, k_count = verify_repo(KERNEL_REPO_URL, tmpdir)
-        k_tree_unchanged = k_info["tree_sha"] == KERNEL_KNOWN_TREE_SHA
-        if not k_tree_unchanged:
-            print(
-                f"  WARNING: tree SHA changed! expected {KERNEL_KNOWN_TREE_SHA}, "
-                f"got {k_info['tree_sha']}",
-                file=sys.stderr,
-            )
-        k_rm1_dts = find_matching(k_files, KERNEL_RM1_DTS_PATTERNS)
-        k_rm1_defconfig = find_matching(k_files, KERNEL_RM1_DEFCONFIG_PATTERNS)
-        k_glinet_files = find_matching(k_files, GLINET_PATTERNS)
-        k_rv1126_defconfigs = list_defconfigs(k_files, "arch/arm/configs/rv1126")
-
-        add_repo_section(
-            doc,
-            prefix="kernel",
-            label="Kernel Repository (gl-inet/kernel-4.19)",
-            url=KERNEL_REPO_URL,
-            bsp_commit=KERNEL_BSP_COMMIT,
-            issue_url=KERNEL_ISSUE_URL,
-            info=k_info,
-            files=k_files,
-            commit_count=k_count,
-            rm1_checks=[
-                RmCheck(
-                    field_suffix="rm1_dts",
-                    method_comment="search for RM1 device tree sources",
-                    patterns=KERNEL_RM1_DTS_PATTERNS,
-                    found_files=k_rm1_dts,
-                ),
-                RmCheck(
-                    field_suffix="rm1_defconfig",
-                    method_comment="search for RM1 kernel defconfig",
-                    patterns=KERNEL_RM1_DEFCONFIG_PATTERNS,
-                    found_files=k_rm1_defconfig,
-                ),
-                RmCheck(
-                    field_suffix="glinet_files",
-                    method_comment="search for GL.iNet-specific files",
-                    patterns=GLINET_PATTERNS,
-                    found_files=k_glinet_files,
-                ),
-            ],
-            extra_checks=[
-                ExtraCheck(
-                    field_suffix="rv1126_defconfigs",
-                    source_comment="git ls-tree -r HEAD",
-                    method_comment="list existing RV1126 defconfigs",
-                    value=k_rv1126_defconfigs,
-                ),
-                ExtraCheck(
-                    field_suffix="tree_sha_unchanged",
-                    source_comment="compare tree SHA against known value",
-                    method_comment=f"True if tree SHA matches {KERNEL_KNOWN_TREE_SHA}",
-                    value=k_tree_unchanged,
-                ),
-                ExtraCheck(
-                    field_suffix="diff_gist_url",
-                    source_comment="external verification",
-                    method_comment="diff between GL.iNet commit and BSP reference (by samueldr)",
-                    value=KERNEL_DIFF_GIST,
-                ),
-            ],
+    # --- Kernel ---
+    k_tree_unchanged = k_info["tree_sha"] == KERNEL_KNOWN_TREE_SHA
+    if not k_tree_unchanged:
+        print(
+            f"  WARNING: tree SHA changed! expected {KERNEL_KNOWN_TREE_SHA}, "
+            f"got {k_info['tree_sha']}",
+            file=sys.stderr,
         )
+    k_rm1_dts = find_matching(k_files, KERNEL_RM1_DTS_PATTERNS)
+    k_rm1_defconfig = find_matching(k_files, KERNEL_RM1_DEFCONFIG_PATTERNS)
+    k_glinet_files = find_matching(k_files, GLINET_PATTERNS)
+    k_rv1126_defconfigs = list_defconfigs(k_files, "arch/arm/configs/rv1126")
 
-        doc.add(tomlkit.nl())
+    add_repo_section(
+        doc,
+        prefix="kernel",
+        label="Kernel Repository (gl-inet/kernel-4.19)",
+        url=KERNEL_REPO_URL,
+        bsp_commit=KERNEL_BSP_COMMIT,
+        issue_url=KERNEL_ISSUE_URL,
+        info=k_info,
+        files=k_files,
+        commit_count=k_count,
+        rm1_checks=[
+            RmCheck(
+                field_suffix="rm1_dts",
+                method_comment="search for RM1 device tree sources",
+                patterns=KERNEL_RM1_DTS_PATTERNS,
+                found_files=k_rm1_dts,
+            ),
+            RmCheck(
+                field_suffix="rm1_defconfig",
+                method_comment="search for RM1 kernel defconfig",
+                patterns=KERNEL_RM1_DEFCONFIG_PATTERNS,
+                found_files=k_rm1_defconfig,
+            ),
+            RmCheck(
+                field_suffix="glinet_files",
+                method_comment="search for GL.iNet-specific files",
+                patterns=GLINET_PATTERNS,
+                found_files=k_glinet_files,
+            ),
+        ],
+        extra_checks=[
+            ExtraCheck(
+                field_suffix="rv1126_defconfigs",
+                source_comment="git ls-tree -r HEAD",
+                method_comment="list existing RV1126 defconfigs",
+                value=k_rv1126_defconfigs,
+            ),
+            ExtraCheck(
+                field_suffix="tree_sha_unchanged",
+                source_comment="compare tree SHA against known value",
+                method_comment=f"True if tree SHA matches {KERNEL_KNOWN_TREE_SHA}",
+                value=k_tree_unchanged,
+            ),
+            ExtraCheck(
+                field_suffix="diff_gist_url",
+                source_comment="external verification",
+                method_comment="diff between GL.iNet commit and BSP reference (by samueldr)",
+                value=KERNEL_DIFF_GIST,
+            ),
+        ],
+    )
 
-        # --- Buildroot ---
-        b_info, b_files, b_count = verify_repo(BUILDROOT_REPO_URL, tmpdir)
-        b_tree_unchanged = b_info["tree_sha"] == BUILDROOT_KNOWN_TREE_SHA
-        if not b_tree_unchanged:
-            print(
-                f"  WARNING: tree SHA changed! expected {BUILDROOT_KNOWN_TREE_SHA}, "
-                f"got {b_info['tree_sha']}",
-                file=sys.stderr,
-            )
-        b_rm1_defconfig = find_matching(b_files, BUILDROOT_RM1_DEFCONFIG_PATTERNS)
-        b_glinet_files = find_matching(b_files, GLINET_PATTERNS)
-        b_rv1126_defconfigs = list_defconfigs(b_files, "configs/rockchip_rv1126")
-        b_has_board_overlay = any(f.startswith("board/rockchip/") for f in b_files)
+    doc.add(tomlkit.nl())
 
-        add_repo_section(
-            doc,
-            prefix="buildroot",
-            label="Buildroot Repository (gl-inet/buildroot-2018)",
-            url=BUILDROOT_REPO_URL,
-            bsp_commit=BUILDROOT_BSP_COMMIT,
-            issue_url=BUILDROOT_ISSUE_URL,
-            info=b_info,
-            files=b_files,
-            commit_count=b_count,
-            rm1_checks=[
-                RmCheck(
-                    field_suffix="rm1_defconfig",
-                    method_comment="search for RM1 Buildroot defconfig",
-                    patterns=BUILDROOT_RM1_DEFCONFIG_PATTERNS,
-                    found_files=b_rm1_defconfig,
-                ),
-                RmCheck(
-                    field_suffix="glinet_files",
-                    method_comment="search for GL.iNet-specific files",
-                    patterns=GLINET_PATTERNS,
-                    found_files=b_glinet_files,
-                ),
-            ],
-            extra_checks=[
-                ExtraCheck(
-                    field_suffix="board_overlay_present",
-                    source_comment="git ls-tree -r HEAD",
-                    method_comment="check for board/rockchip/ overlay directory",
-                    value=b_has_board_overlay,
-                ),
-                ExtraCheck(
-                    field_suffix="rv1126_defconfigs",
-                    source_comment="git ls-tree -r HEAD",
-                    method_comment="list existing RV1126 defconfigs",
-                    value=b_rv1126_defconfigs,
-                ),
-                ExtraCheck(
-                    field_suffix="tree_sha_unchanged",
-                    source_comment="compare tree SHA against known value",
-                    method_comment=f"True if tree SHA matches {BUILDROOT_KNOWN_TREE_SHA}",
-                    value=b_tree_unchanged,
-                ),
-            ],
+    # --- Buildroot ---
+    b_tree_unchanged = b_info["tree_sha"] == BUILDROOT_KNOWN_TREE_SHA
+    if not b_tree_unchanged:
+        print(
+            f"  WARNING: tree SHA changed! expected {BUILDROOT_KNOWN_TREE_SHA}, "
+            f"got {b_info['tree_sha']}",
+            file=sys.stderr,
         )
+    b_rm1_defconfig = find_matching(b_files, BUILDROOT_RM1_DEFCONFIG_PATTERNS)
+    b_glinet_files = find_matching(b_files, GLINET_PATTERNS)
+    b_rv1126_defconfigs = list_defconfigs(b_files, "configs/rockchip_rv1126")
+    b_has_board_overlay = any(f.startswith("board/rockchip/") for f in b_files)
 
-        doc.add(tomlkit.nl())
+    add_repo_section(
+        doc,
+        prefix="buildroot",
+        label="Buildroot Repository (gl-inet/buildroot-2018)",
+        url=BUILDROOT_REPO_URL,
+        bsp_commit=BUILDROOT_BSP_COMMIT,
+        issue_url=BUILDROOT_ISSUE_URL,
+        info=b_info,
+        files=b_files,
+        commit_count=b_count,
+        rm1_checks=[
+            RmCheck(
+                field_suffix="rm1_defconfig",
+                method_comment="search for RM1 Buildroot defconfig",
+                patterns=BUILDROOT_RM1_DEFCONFIG_PATTERNS,
+                found_files=b_rm1_defconfig,
+            ),
+            RmCheck(
+                field_suffix="glinet_files",
+                method_comment="search for GL.iNet-specific files",
+                patterns=GLINET_PATTERNS,
+                found_files=b_glinet_files,
+            ),
+        ],
+        extra_checks=[
+            ExtraCheck(
+                field_suffix="board_overlay_present",
+                source_comment="git ls-tree -r HEAD",
+                method_comment="check for board/rockchip/ overlay directory",
+                value=b_has_board_overlay,
+            ),
+            ExtraCheck(
+                field_suffix="rv1126_defconfigs",
+                source_comment="git ls-tree -r HEAD",
+                method_comment="list existing RV1126 defconfigs",
+                value=b_rv1126_defconfigs,
+            ),
+            ExtraCheck(
+                field_suffix="tree_sha_unchanged",
+                source_comment="compare tree SHA against known value",
+                method_comment=f"True if tree SHA matches {BUILDROOT_KNOWN_TREE_SHA}",
+                value=b_tree_unchanged,
+            ),
+        ],
+    )
 
-        # --- OpenSDK wrapper (gl-inet/glkvm-opensdk-rv1126) ---
-        _add_sdk_section(doc, tmpdir)
+    doc.add(tomlkit.nl())
+
+    # --- OpenSDK wrapper (gl-inet/glkvm-opensdk-rv1126) ---
+    _add_sdk_section(doc, s_info, s_files, s_count)
 
     result: str = tomlkit.dumps(doc)
     return result
@@ -434,9 +463,14 @@ def main() -> None:
         action="store_true",
         help="Write results to results/bsp_repos.toml",
     )
+    parser.add_argument(
+        "--timestamp",
+        default=None,
+        help="Optional explicit timestamp header (defaults to latest upstream commit date)",
+    )
     args = parser.parse_args()
 
-    toml_output = build_toml()
+    toml_output = build_toml(timestamp=args.timestamp)
 
     if args.write:
         out_path = Path("results/bsp_repos.toml")
