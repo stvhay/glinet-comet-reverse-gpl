@@ -1,5 +1,6 @@
 # Ghidra Jython script: Kernel module (.ko) analysis
 # Finds module_init/exit, EXPORT_SYMBOL markers, file_operations structs
+# Runs via: analyzeHeadless ... -postScript analyze_kernel_module.py [output.json]
 # @category Analysis
 
 import json
@@ -19,23 +20,71 @@ def find_module_init_exit():
 
 
 def find_exported_symbols():
-    """Find EXPORT_SYMBOL and EXPORT_SYMBOL_GPL markers."""
+    """Find exported kernel symbols from __ksymtab/__ksymtab_gpl/__kstrtab sections and symbols."""
     from ghidra.program.model.data import StringDataInstance
     from ghidra.program.util import DefinedDataIterator
 
     exported = []
+    seen = set()
+    memory = currentProgram.getMemory()
+
+    # 1. Inspect ELF symbol table for __ksymtab_* / __ksymtab_gpl_* / __kstrtab_* entries
+    st = currentProgram.getSymbolTable()
+    for sym in st.getAllSymbols(True):
+        name = sym.getName()
+        addr = sym.getAddress()
+        block = memory.getBlock(addr)
+        block_name = block.getName() if block is not None else ""
+
+        is_ksym_symbol = (
+            name.startswith("__ksymtab_")
+            or name.startswith("__kstrtab_")
+            or "__ksymtab" in block_name
+        )
+        if not is_ksym_symbol:
+            continue
+
+        clean_name = name
+        for prefix in ("__ksymtab_gpl_", "__ksymtab_", "__kstrtab_"):
+            if clean_name.startswith(prefix):
+                clean_name = clean_name[len(prefix):]
+                break
+
+        if not clean_name or clean_name in seen:
+            continue
+        seen.add(clean_name)
+
+        is_gpl = (
+            "gpl" in block_name.lower()
+            or name.startswith("__ksymtab_gpl_")
+        )
+        exported.append({
+            "name": clean_name[:200],
+            "address": str(addr),
+            "section": block_name,
+            "is_gpl": is_gpl,
+        })
+
+    # 2. Inspect defined strings inside __ksymtab_strings / __ksymtab* memory blocks
     for string_data in DefinedDataIterator.definedStrings(currentProgram):
+        addr = string_data.getAddress()
+        block = memory.getBlock(addr)
+        block_name = block.getName() if block is not None else ""
+        if "__ksymtab" not in block_name:
+            continue
+
         val = StringDataInstance.getStringDataInstance(string_data)
         s = val.getStringValue()
-        if not s:
+        if not s or s in seen:
             continue
-        # Kernel module symbol entries include the symbol name
-        if "__ksymtab" in str(string_data.getAddress()) or "EXPORT_SYMBOL" in s:
-            exported.append({
-                "name": s[:200],
-                "address": str(string_data.getAddress()),
-                "is_gpl": "GPL" in s,
-            })
+        seen.add(s)
+        exported.append({
+            "name": s[:200],
+            "address": str(addr),
+            "section": block_name,
+            "is_gpl": "gpl" in block_name.lower(),
+        })
+
     return exported
 
 
@@ -86,6 +135,20 @@ def get_module_info():
     return info
 
 
+def write_output(result):
+    """Write JSON result to script arg path or stdout markers."""
+    args = getScriptArgs()
+    payload = json.dumps(result, indent=2)
+    if args and len(args) > 0 and args[0]:
+        with open(args[0], "w") as f:
+            f.write(payload)
+            f.write("\n")
+    else:
+        print("===GHIDRA_JSON_BEGIN===")
+        print(payload)
+        print("===GHIDRA_JSON_END===")
+
+
 def main():
     init_exit = find_module_init_exit()
     result = {
@@ -98,9 +161,7 @@ def main():
         "file_operations": find_file_operations(),
         "module_info": get_module_info(),
     }
-    print("===GHIDRA_JSON_BEGIN===")
-    print(json.dumps(result, indent=2))
-    print("===GHIDRA_JSON_END===")
+    write_output(result)
 
 
 main()
