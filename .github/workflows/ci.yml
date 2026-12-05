@@ -41,7 +41,7 @@ jobs:
       - uses: cachix/install-nix-action@v31
 
       - name: Run shellcheck on bash scripts
-        run: nix develop --command bash -c 'shellcheck scripts/*.sh scripts/lib/*.sh scripts/ghidra/*.sh'
+        run: nix develop --command bash -c 'shellcheck scripts/*.sh scripts/lib/*.sh scripts/ghidra/*.sh scripts/hardware/*.sh'
 
       - name: Run ruff linting on Python code
         run: nix develop --command bash -c 'ruff check scripts/ tests/'
