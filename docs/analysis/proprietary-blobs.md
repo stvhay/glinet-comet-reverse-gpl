@@ -29,7 +29,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 ### Media Processing Platform (MPP)
 
 #### 1. librockchip_mpp.so.0
-- **Full Path**: `/usr/lib/librockchip_mpp.so.0`
+- **Full Path**: `/usr/lib/librockchip_mpp.so.0` <!-- cite: results/proprietary_blobs.toml#mpp_libraries -->
 - **Vendor**: Rockchip
 - **Purpose**: Media Process Platform - Hardware abstraction layer for video codec acceleration
 - **Functionality**:
@@ -50,7 +50,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
   - libv4l-rkmpp wrapper (V4L2 compatibility layer over MPP)
 
 #### 2. librockchip_vpu.so.0
-- **Full Path**: `/usr/lib/librockchip_vpu.so.0`
+- **Full Path**: `/usr/lib/librockchip_vpu.so.0` <!-- cite: results/proprietary_blobs.toml#mpp_libraries -->
 - **Vendor**: Rockchip
 - **Purpose**: Legacy VPU (Video Processing Unit) library
 - **Functionality**:
@@ -92,7 +92,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 ### Image Signal Processing (ISP)
 
 #### 4. librkisp_api.so
-- **Full Path**: `/usr/lib/librkisp_api.so`
+- **Full Path**: `/usr/lib/librkisp_api.so` <!-- cite: results/proprietary_blobs.toml#isp_libraries -->
 - **Vendor**: Rockchip
 - **Purpose**: ISP (Image Signal Processor) API library
 - **Functionality**:
@@ -117,7 +117,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 ### Audio Processing (RKAP)
 
 #### 5. libRKAP_3A.so
-- **Full Path**: `/usr/lib/libRKAP_3A.so`
+- **Full Path**: `/usr/lib/libRKAP_3A.so` <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 - **Vendor**: Rockchip
 - **Purpose**: Rockchip Audio Processing - 3A (AEC, AGC, ANR)
 - **Functionality**:
@@ -137,7 +137,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
   - Software alternatives exist but may have different quality
 
 #### 6. libRKAP_ANR.so
-- **Full Path**: `/usr/lib/libRKAP_ANR.so`
+- **Full Path**: `/usr/lib/libRKAP_ANR.so` <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 - **Vendor**: Rockchip
 - **Purpose**: Automatic Noise Reduction (subset of RKAP_3A)
 - **Functionality**:
@@ -148,7 +148,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 - **Alternatives**: Same as libRKAP_3A
 
 #### 7. libRKAP_Common.so
-- **Full Path**: `/usr/lib/libRKAP_Common.so`
+- **Full Path**: `/usr/lib/libRKAP_Common.so` <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 - **Vendor**: Rockchip
 - **Purpose**: Common code for RKAP audio libraries
 - **Functionality**:
@@ -162,7 +162,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 ### Vendor Storage
 
 #### 8. librkdb.so
-- **Full Path**: `/usr/lib/librkdb.so`
+- **Full Path**: `/usr/lib/librkdb.so` <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 - **Vendor**: Rockchip
 - **Purpose**: Rockchip Database/Vendor Storage Access
 - **Functionality**:
@@ -181,7 +181,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
   - Reverse engineering possible but complex
 
 #### 9. librkuvc.so
-- **Full Path**: `/usr/lib/librkuvc.so`
+- **Full Path**: `/usr/lib/librkuvc.so` <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 - **Vendor**: Rockchip
 - **Purpose**: Rockchip UVC (USB Video Class) library
 - **Functionality**:
@@ -201,8 +201,8 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 
 ### Media Integration
 
-#### 10. libeasymedia.so.1.0.1
-- **Full Path**: `/usr/lib/libeasymedia.so.1.0.1`
+#### 10. libeasymedia.so.1.0.1 <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
+- **Full Path**: `/usr/lib/libeasymedia.so.1.0.1` <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 - **Vendor**: Rockchip
 - **Purpose**: Easy Media API - High-level media framework
 - **Functionality**:
@@ -226,7 +226,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
 ### AIQ (Rockchip AIQ is for camera tuning, not general AI)
 
 #### 11. librkaiq.so
-- **Full Path**: `/usr/lib/librkaiq.so`
+- **Full Path**: `/usr/lib/librkaiq.so` <!-- cite: results/proprietary_blobs.toml#isp_libraries -->
 - **Vendor**: Rockchip
 - **Purpose**: Rockchip Auto Image Quality (AIQ) - Camera tuning
 - **Functionality**:
@@ -259,7 +259,7 @@ The firmware contains Rockchip media libraries for hardware-accelerated video en
    - Why: Enables low-latency video pipeline
    - Alternative: CPU-based conversion (higher latency, CPU usage)
 
-3. **libeasymedia.so.1.0.1** - Media framework (OPEN SOURCE)
+3. **libeasymedia.so.1.0.1** - Media framework (OPEN SOURCE) <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
    - Function: Integration of MPP/RGA/ISP
    - Why: Simplifies media pipeline
    - Alternative: Direct MPP/RGA usage (more complex)
@@ -366,7 +366,7 @@ Optional Features
 ### Open Source Libraries (Apache 2.0)
 - **librockchip_mpp.so.0** - Source available, Apache 2.0
 - **librga.so.2.1.0** - Source available, Apache 2.0 <!-- cite: results/rootfs.toml#license_files -->
-- **libeasymedia.so.1.0.1** - Source available, Apache 2.0
+- **libeasymedia.so.1.0.1** - Source available, Apache 2.0 <!-- cite: results/proprietary_blobs.toml#all_rockchip_libs -->
 
 **Compliance Status**: COMPLIANT
 - Apache 2.0 allows binary distribution

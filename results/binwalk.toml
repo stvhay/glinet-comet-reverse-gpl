@@ -9,12 +9,12 @@ firmware_file = "glkvm-RM1-1.7.2-1128-1764344791.img"
 # Source: binwalk
 # Method: Path(firmware).stat().st_size
 # Reproducibility: software
-firmware_size = 273547736
+firmware_size = 273547800
 
 # Source: filesystem
 # Method: hashlib.sha256 (chunked read)
 # Reproducibility: software
-firmware_sha256 = "6044860b839b7ba74de2ec77b2a0764cd0c16ae27ad0f94deb715429c37e8f19"
+firmware_sha256 = "d232a20d7d22fd19f8d9bfa00a9cdda199bc622d016839a51745f84bf0975db6"
 
 # Source: binwalk
 # Method: count lines matching 'squashfs'

@@ -9,7 +9,7 @@ firmware_file = "glkvm-RM1-1.7.2-1128-1764344791.img"
 # Source: filesystem
 # Method: Path(firmware).stat().st_size
 # Reproducibility: software
-firmware_size = 273547736
+firmware_size = 273547800
 
 # Source: device-tree
 # Method: derived from DTS compatible string containing rv1126

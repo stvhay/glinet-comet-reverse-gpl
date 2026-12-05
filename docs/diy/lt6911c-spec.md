@@ -20,7 +20,7 @@ This specification documents the active **GL.iNet custom `lt6911c`** driver (ver
 
 Already present in `gl-inet/kernel-4.19`'s `arch/arm/boot/dts/rv1126-gl-rm1.dts` (and identical in shipped v1.7.2 DTB; note that `/rkcif_mipi_lvds`, `/rkcif_mipi_lvds_sditf`, and `/rkcif_dvp` must be enabled via `diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi` for video capture to bind): <!-- cite: results/bsp_repos.toml#kernel_rm1_dts_found --> <!-- cite: results/kernel_upstream.toml#semantic_property_diff_count -->
 
-- **Compatible:** `"lontium, lt6911"` (I2C bus 1, address `0x2b`, referenced by `/gl_hw/hdmipatch = "1-002b"`)
+- **Compatible:** `"lontium, lt6911"` (I2C bus 1, address `0x2b`, referenced by `/gl_hw/hdmipatch = "1-002b"`) <!-- cite: results/kernel_upstream.toml#missing_compatibles -->
 - **Clocks:** `xvclk`
 - **Regulators:** `avdd-supply`, `dovdd-supply`, `dvdd-supply`
 - **GPIOs:**
@@ -33,7 +33,7 @@ Already present in `gl-inet/kernel-4.19`'s `arch/arm/boot/dts/rv1126-gl-rm1.dts`
 
 ---
 
-## 3. Sysfs Interface (`/sys/bus/i2c/devices/1-002b/*`)
+## 3. Sysfs Interface (`/sys/bus/i2c/devices/1-002b/*`) <!-- cite: results/kernel_drivers.toml#lt6911c_sysfs_attributes -->
 
 All 8 custom `struct device_attribute` entries recovered directly from `.rodata` (`results/kernel_drivers.toml#lt6911c_sysfs_attributes`): <!-- cite: results/kernel_drivers.toml#lt6911c_sysfs_attributes -->
 
@@ -69,15 +69,15 @@ In addition to the 6 predefined modes, `lt6911c_get_timing` dynamically validate
 
 ## 5. LT6911C I2C Register Protocol (Recovered from `vmlinux`)
 
-The LT6911C uses 16-bit paged I2C registers (`high byte = bank` written to reg `0xFF`, `low byte = register offset`). External host access is gated by register `0x80EE` (`1` = host I2C control enabled, `0` = release back to LT6911C internal MCU).
+The LT6911C uses 16-bit paged I2C registers (`high byte = bank` written to reg `0xFF`, `low byte = register offset`). External host access is gated by register `0x80EE` (`1` = host I2C control enabled, `0` = release back to LT6911C internal MCU). <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_probe -->
 
 ### 5.1 Probe Sequence (`lt6911c_probe`)
 Recovered registers (`results/kernel_drivers.toml#lt6911c_i2c_registers_probe`): <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_probe -->
 1. Enable regulators (`avdd`, `dovdd`, `dvdd`), clock (`xvclk`), pinctrl (`rockchip,camera_default`), pulse `lt6911c_reset()`.
-2. Write `0x80EE = 0x01` (enable external I2C access).
-3. Read chip ID from `0xA000` (high byte) and `0xA001` (low byte); expected chip ID `0x1605` (or `0x0516` byte-swapped).
+2. Write `0x80EE = 0x01` (enable external I2C access). <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_probe -->
+3. Read chip ID from `0xA000` (high byte) and `0xA001` (low byte); expected chip ID `0x1605` (or `0x0516` byte-swapped). <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_probe -->
 4. Read 5-byte firmware version and log `"Firmware Version: %x.%x.%x.%x.%x\n"`.
-5. Write `0x80EE = 0x00` (release I2C control to internal MCU).
+5. Write `0x80EE = 0x00` (release I2C control to internal MCU). <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_probe -->
 6. Register V4L2 subdev (`v4l2_i2c_subdev_init`, `v4l2_async_register_subdev_sensor_common`), create the 8 sysfs attributes via `device_create_file`, and request threaded IRQ `"lt6911c_res_change"` on `resolution-gpios`.
 
 ### 5.2 Timing & Audio Readout (`lt6911c_get_timing`)
@@ -85,20 +85,20 @@ Recovered register sequence (`results/kernel_drivers.toml#lt6911c_i2c_registers_
 
 | Register(s) | Operation | Purpose |
 |---|---|---|
-| `0x80EE` | Write `0x01` | Enable host I2C control |
-| `0xD211` | Read | Signal / video lock status (`"0xD211 is %x\n"`) |
-| `0xA034` | Write `0x21` | Select audio/clock measurement bank |
-| `0xB8B1`, `0xB8B2`, `0xB8B3` | Read (24-bit) | Pixel clock / audio sample-rate counter |
-| `0xD283` | Write `0x11` | Latch video timing counters |
-| `0xD289`, `0xD28A` | Read (16-bit) | Horizontal total (`htotal`) |
-| `0xD29E`, `0xD29F` | Read (16-bit) | Vertical total (`vtotal`) |
-| `0xD28B`, `0xD28C` | Read (16-bit) | Horizontal active (`hactive`) |
-| `0xD296`, `0xD297` | Read (16-bit) | Vertical active (`vactive`) |
-| `0xD294`, `0xD295`, `0xD286` | Read | Horizontal porch / sync parameters |
-| `0xD29C`, `0xD29D`, `0xD288` | Read | Vertical front/back porch & sync |
-| `0xD298`, `0xD299`, `0xD287` | Read | Sync polarity / frame timing fields |
-| `0xD155`, `0xD157`, `0xD1F1` | Read | Audio present, audio mute, and real audio flags |
-| `0x80EE` | Write `0x00` | Release I2C control back to LT6911C MCU |
+| `0x80EE` | Write `0x01` | Enable host I2C control | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD211` | Read | Signal / video lock status (`"0xD211 is %x\n"`) | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xA034` | Write `0x21` | Select audio/clock measurement bank | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xB8B1`, `0xB8B2`, `0xB8B3` | Read (24-bit) | Pixel clock / audio sample-rate counter | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD283` | Write `0x11` | Latch video timing counters | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD289`, `0xD28A` | Read (16-bit) | Horizontal total (`htotal`) | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD29E`, `0xD29F` | Read (16-bit) | Vertical total (`vtotal`) | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD28B`, `0xD28C` | Read (16-bit) | Horizontal active (`hactive`) | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD296`, `0xD297` | Read (16-bit) | Vertical active (`vactive`) | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD294`, `0xD295`, `0xD286` | Read | Horizontal porch / sync parameters | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD29C`, `0xD29D`, `0xD288` | Read | Vertical front/back porch & sync | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD298`, `0xD299`, `0xD287` | Read | Sync polarity / frame timing fields | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0xD155`, `0xD157`, `0xD1F1` | Read | Audio present, audio mute, and real audio flags | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
+| `0x80EE` | Write `0x00` | Release I2C control back to LT6911C MCU | <!-- cite: results/kernel_drivers.toml#lt6911c_i2c_registers_get_timing -->
 
 ---
 

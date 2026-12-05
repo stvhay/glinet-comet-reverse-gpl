@@ -37,7 +37,7 @@ GL.iNet's modifications are concentrated in one new backend file (`ustreamer/rv1
   - `--rv1126-sink-rm` — unlink sink on exit
   - `--rv1126-sink-client-ttl <sec>` — sink client TTL
   - `--rv1126-sink-timeout <sec>` — sink lock timeout
-  - `--rv1126-capture-device </dev/path>` — capture device path (default `/dev/video0`)
+  - `--rv1126-capture-device </dev/path>` — capture device path (default `/dev/video0`) <!-- cite: results/ustreamer_rv1126.toml#rv1126_cli_options -->
 
 ---
 
@@ -104,7 +104,7 @@ Init parameters passed to `us_rv1126_encoder_init` (`us_rv1126_init_params_s`):
 | `us_rv1126_get_meta` | 36 B | Returns current encoder metadata |
 | `us_rv1126_set_bitrate` / `set_encoder_bitrate` | 504 B / 1,216 B | Updates runtime bitrate via `RK_MPI_VENC_GetRcParam` + `RK_MPI_VENC_SetBitrate` / `RK_MPI_VENC_SetRcParam` |
 | `us_rv1126_requeset_key_frame` | 896 B | Forces immediate IDR keyframe via `RK_MPI_VENC_RequestIDR` |
-| `us_stream_resolution_listener` | 2,444 B | Background pthread reading `/proc/gl-hw-info/hdmipatch`, polling `/sys/bus/i2c/devices/<hdmipatch>/resolution`; calls `us_rv1126_encoder_deinit()` on `"no signal"` and re-initializes `VI` + `VENC` on `"%dx%d@%d"` changes (falling back to 1080p if unreadable) |
+| `us_stream_resolution_listener` | 2,444 B | Background pthread reading `/proc/gl-hw-info/hdmipatch`, polling `/sys/bus/i2c/devices/<hdmipatch>/resolution`; calls `us_rv1126_encoder_deinit()` on `"no signal"` and re-initializes `VI` + `VENC` on `"%dx%d@%d"` changes (falling back to 1080p if unreadable) | <!-- cite: results/ustreamer_rv1126.toml#kernel_integration_paths -->
 
 ### 4.2 Complete RKMEDIA Import Surface (19 Functions)
 All 19 `RK_MPI_*` symbols imported from `libeasymedia.so.1` (`results/ustreamer_rv1126.toml#rk_mpi_imports`): <!-- cite: results/ustreamer_rv1126.toml#rk_mpi_import_count --> <!-- cite: results/ustreamer_rv1126.toml#rk_mpi_imports -->
