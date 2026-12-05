@@ -177,6 +177,21 @@ class TestExtractGzipAtOffset:
 
         assert result == original_data
 
+    def test_extract_gzip_with_trailing_bytes(self, tmp_path: Path) -> None:
+        """Test embedded gzip extraction when trailing non-gzip bytes follow the stream."""
+        original_data = b"Embedded U-Boot firmware payload"
+        compressed = gzip.compress(original_data)
+        trailing_garbage = b"\xde\xad\xbe\xef" * 100
+
+        test_file = tmp_path / "firmware.bin"
+        test_file.write_bytes(b"\xff" * 64 + compressed + trailing_garbage)
+
+        result = extract_gzip_at_offset(
+            test_file, 64, len(compressed) + len(trailing_garbage), use_dd=False
+        )
+
+        assert result == original_data
+
     def test_extract_gzip_invalid_data(self, tmp_path: Path) -> None:
         """Test with invalid gzip data."""
         test_file = tmp_path / "test.bin"
