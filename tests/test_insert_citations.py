@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Tests for scripts/insert_citations.py — citation insertion tool."""
 
-import sys
 from pathlib import Path
 
 import tomlkit
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from insert_citations import (
     CitationRef,
     build_reverse_index,

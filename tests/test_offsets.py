@@ -1,13 +1,8 @@
 """Tests for lib.offsets module."""
 
-import sys
 from pathlib import Path
 
 import pytest
-
-# Add scripts directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from lib.offsets import OffsetManager
 
 

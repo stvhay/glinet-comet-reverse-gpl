@@ -3,17 +3,12 @@
 from __future__ import annotations
 
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 import tomlkit
-
-# Add scripts directory to path so we can import the module
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from verify_bsp_repos import (
     BUILDROOT_KNOWN_TREE_SHA,
     KERNEL_KNOWN_TREE_SHA,

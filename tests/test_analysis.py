@@ -5,15 +5,10 @@ Tests for scripts/analysis.py
 
 import os
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
 import tomlkit
-
-# Add scripts to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analysis import (
     TrackedValue,
     analyze,

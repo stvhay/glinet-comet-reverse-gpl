@@ -3,16 +3,11 @@
 from __future__ import annotations
 
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
 import pytest
-
-# Add scripts directory to path so we can import the module
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from lib.firmware import (
     DEFAULT_FIRMWARE_URL,
     extract_firmware,

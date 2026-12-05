@@ -3,7 +3,6 @@
 import gzip
 import io
 import json
-import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
@@ -11,10 +10,6 @@ from unittest.mock import patch
 
 import pytest
 import tomlkit
-
-# Add scripts directory to path so we can import the module
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analyze_secure_boot import (
     COMPLEX_FIELDS,
     SIMPLE_FIELDS,
