@@ -419,9 +419,24 @@ class TestBuildToml:
             "Makefile",
         ]
 
+        sdk_info = {
+            "commit": "048e45c4",
+            "author_name": "GL-Yejiang Luo",
+            "author_email": "luo@example.com",
+            "author_date": "2026-06-11T11:09:49+08:00",
+            "subject": "Initial commit",
+            "tree_sha": "stree789",
+        }
+        sdk_files = [
+            "build.sh",
+            "update_sources.sh",
+            "toolchain/gcc-arm-8.3-2019.03-x86_64-arm-linux-gnueabihf/bin/arm-linux-gnueabihf-gcc",
+        ]
+
         mock_verify.side_effect = [
             (kernel_info, kernel_files, 1),
             (buildroot_info, buildroot_files, 1),
+            (sdk_info, sdk_files, 1),
         ]
 
         result = build_toml()
@@ -443,6 +458,12 @@ class TestBuildToml:
         assert parsed["buildroot_glinet_files_found"] is False
         assert parsed["buildroot_tree_sha_unchanged"] is False  # test SHA != known SHA
         assert parsed["buildroot_total_files"] == 2
+
+        assert parsed["sdk_head_commit"] == "048e45c4"
+        assert parsed["sdk_has_build_script"] is True
+        assert parsed["sdk_has_update_sources"] is True
+        assert parsed["sdk_uboot_present"] is False
+        assert parsed["sdk_toolchains"] == ["gcc-arm-8.3-2019.03-x86_64-arm-linux-gnueabihf"]
 
     @patch("verify_bsp_repos.verify_repo")
     def test_detects_rm1_files(self, mock_verify: Any) -> None:
@@ -470,6 +491,7 @@ class TestBuildToml:
         mock_verify.side_effect = [
             (kernel_info, kernel_files, 1),
             (buildroot_info, buildroot_files, 1),
+            (kernel_info, [], 1),
         ]
 
         result = build_toml()
@@ -503,6 +525,7 @@ class TestBuildToml:
         mock_verify.side_effect = [
             (kernel_info, [], 1),
             (buildroot_info, [], 1),
+            (kernel_info, [], 1),
         ]
 
         result = build_toml()
@@ -526,6 +549,7 @@ class TestBuildToml:
         mock_verify.side_effect = [
             (info, [], 5),
             (info, [], 3),
+            (info, [], 1),
         ]
 
         result = build_toml()
