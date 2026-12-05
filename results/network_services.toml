@@ -1,5 +1,5 @@
 # Network services and attack surface analysis
-# Generated: 2026-12-05T07:10:34.381268+00:00
+# Generated: 2026-12-05T15:39:47.575284+00:00
 
 # Source: filesystem
 # Method: Path(firmware).name
@@ -304,7 +304,7 @@ description = "NTP"
 
 [[network_services]]
 name = "bluetoothd"
-path = "usr/sbin/bluetoothd"
+path = "usr/libexec/bluetooth/bluetoothd"
 description = "Bluetooth"
 
 [[network_services]]
