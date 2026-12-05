@@ -32,13 +32,18 @@ KERNEL_BSP_COMMIT = "cc9228323509bf2bd59ed73ade9dd3276c97549c"
 BUILDROOT_BSP_COMMIT = "a439fb32a06a78a2283aa03e32cabb6e531e73bd"
 
 # Known tree SHAs from GL.iNet repos (content-addressable).
-# If these change on a future run, GL.iNet has modified their repos.
-KERNEL_KNOWN_TREE_SHA = "1dc3d7b37ac2410a89b20d376c3c43012f7baa24"
-BUILDROOT_KNOWN_TREE_SHA = "7c66b4fcb991a19aed0d51bdfa7ab77c27b08bc8"
+# If these change on a future run, GL.iNet has modified their repos again.
+# Original Jan 2026 baseline SHAs (unmodified BSP):
+#   kernel-4.19:    1dc3d7b37ac2410a89b20d376c3c43012f7baa24
+#   buildroot-2018: 7c66b4fcb991a19aed0d51bdfa7ab77c27b08bc8
+# Updated Sep 2026 SHAs (after RM1 DTS/defconfig & board/rockchip force-pushes):
+KERNEL_KNOWN_TREE_SHA = "8c383d4808c089748259ecfc33c602d9c8a679e2"
+BUILDROOT_KNOWN_TREE_SHA = "09c404fb472b218b4d773c963fa6dfb1ab265f79"
 
 # Repository URLs
 KERNEL_REPO_URL = "https://github.com/gl-inet/kernel-4.19.git"
 BUILDROOT_REPO_URL = "https://github.com/gl-inet/buildroot-2018.git"
+SDK_REPO_URL = "https://github.com/gl-inet/glkvm-opensdk-rv1126.git"
 
 # External verification references
 KERNEL_ISSUE_URL = "https://github.com/gl-inet/kernel-4.19/issues/1"
@@ -208,6 +213,46 @@ def add_repo_section(
     doc[f"{prefix}_total_files"] = len(files)
 
 
+def _add_sdk_section(doc: tomlkit.TOMLDocument, tmpdir: str) -> None:
+    """Verify gl-inet/glkvm-opensdk-rv1126 and append its fields to *doc*."""
+    s_info, s_files, s_count = verify_repo(SDK_REPO_URL, tmpdir)
+    s_toolchains = sorted(
+        {
+            PurePosixPath(f).parts[1]
+            for f in s_files
+            if f.startswith("toolchain/") and len(PurePosixPath(f).parts) > 2  # noqa: PLR2004
+        }
+    )
+    s_has_build_script = "build.sh" in s_files
+    s_has_update_sources = "update_sources.sh" in s_files
+    s_uboot_present = any(f.startswith(("u-boot/", "uboot/")) for f in s_files)
+
+    doc.add(tomlkit.comment("--- OpenSDK Repository (gl-inet/glkvm-opensdk-rv1126) ---"))
+    doc.add(tomlkit.nl())
+    doc.add(tomlkit.comment("Source: GitHub repository"))
+    doc.add(tomlkit.comment("Method: constant"))
+    doc["sdk_repo_url"] = SDK_REPO_URL.removesuffix(".git")
+
+    doc.add(tomlkit.nl())
+    doc.add(tomlkit.comment("Source: git log -1"))
+    doc.add(tomlkit.comment("Method: shallow clone, read commit metadata"))
+    doc["sdk_head_commit"] = s_info["commit"]
+    doc["sdk_tree_sha"] = s_info["tree_sha"]
+    doc["sdk_commit_author"] = f"{s_info['author_name']} <{s_info['author_email']}>"
+    doc["sdk_commit_date"] = s_info["author_date"]
+    doc["sdk_commit_subject"] = s_info["subject"]
+    doc["sdk_commit_count"] = s_count
+
+    doc.add(tomlkit.nl())
+    doc.add(tomlkit.comment("Source: git ls-tree -r HEAD"))
+    doc.add(tomlkit.comment("Method: inspect SDK build scripts, toolchains, and u-boot directory"))
+    doc["sdk_has_build_script"] = s_has_build_script
+    doc["sdk_has_update_sources"] = s_has_update_sources
+    doc["sdk_toolchains"] = s_toolchains
+    doc["sdk_uboot_present"] = s_uboot_present
+    doc["sdk_total_files"] = len(s_files)
+
+
 def build_toml() -> str:
     """Run verification and return TOML string."""
     doc = tomlkit.document()
@@ -337,7 +382,7 @@ def build_toml() -> str:
                 (
                     "rv1126_defconfigs",
                     "git ls-tree -r HEAD",
-                    "list existing RV1126 defconfigs (none target RM1)",
+                    "list existing RV1126 defconfigs",
                     b_rv1126_defconfigs,
                 ),
                 (
@@ -348,6 +393,11 @@ def build_toml() -> str:
                 ),
             ],
         )
+
+        doc.add(tomlkit.nl())
+
+        # --- OpenSDK wrapper (gl-inet/glkvm-opensdk-rv1126) ---
+        _add_sdk_section(doc, tmpdir)
 
     result: str = tomlkit.dumps(doc)
     return result
