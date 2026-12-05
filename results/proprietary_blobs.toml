@@ -1,5 +1,5 @@
 # Proprietary blobs analysis
-# Generated: 2026-12-05T07:10:35.383823+00:00
+# Generated: 2026-12-05T15:39:48.914902+00:00
 
 # Source: filesystem
 # Method: Path(firmware).name
@@ -47,7 +47,7 @@ license_evidence = "no license strings found in binary"
 
 [[rga_libraries]]
 name = "librga.so"
-path = "/usr/lib/librga.so.2.1.0"
+path = "/usr/lib/librga.so"
 size = 87240
 purpose = "2D graphics (87240 bytes)"
 license = "proprietary"
@@ -77,14 +77,14 @@ license_evidence = "BSD license string found"
 # Wifi Bt Blobs
 
 [[wifi_bt_blobs]]
-name = "fw_bcm43456c5_ag_mfg.bin"
-path = "/system/etc/firmware/fw_bcm43456c5_ag_mfg.bin"
-size = 463874
+name = "fw_bcm43455c0_ag.bin"
+path = "/system/etc/firmware/fw_bcm43455c0_ag.bin"
+size = 624560
 
 [[wifi_bt_blobs]]
-name = "nvram_ap6256.txt"
-path = "/system/etc/firmware/nvram_ap6256.txt"
-size = 2424
+name = "nvram_ap6255.txt"
+path = "/system/etc/firmware/nvram_ap6255.txt"
+size = 2200
 
 [[wifi_bt_blobs]]
 name = "bcmdhd.ko"
