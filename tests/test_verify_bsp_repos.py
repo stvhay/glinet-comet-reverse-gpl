@@ -611,6 +611,64 @@ class TestBuildToml:
         assert parsed["kernel_is_squashed_import"] is False
         assert parsed["buildroot_is_squashed_import"] is False
 
+    @patch("verify_bsp_repos.verify_repo")
+    def test_deterministic_output_across_runs(self, mock_verify: Any) -> None:
+        """Test that repeated runs on unchanged repos produce identical TOML."""
+        kernel_info = {
+            "commit": "fc316e95",
+            "author_name": "Dev",
+            "author_email": "dev@example.com",
+            "author_date": "2026-01-23T15:04:30+08:00",
+            "subject": "first commit",
+            "tree_sha": KERNEL_KNOWN_TREE_SHA,
+        }
+        buildroot_info = {
+            "commit": "4a4f065a",
+            "author_name": "Dev",
+            "author_email": "dev@example.com",
+            "author_date": "2026-01-23T15:18:31+08:00",
+            "subject": "first commit",
+            "tree_sha": BUILDROOT_KNOWN_TREE_SHA,
+        }
+        sdk_info = {
+            "commit": "048e45c4",
+            "author_name": "Dev",
+            "author_email": "dev@example.com",
+            "author_date": "2026-06-11T11:09:49+08:00",
+            "subject": "Initial commit",
+            "tree_sha": "stree",
+        }
+        repo_calls = [
+            (kernel_info, [], 1),
+            (buildroot_info, [], 1),
+            (sdk_info, [], 1),
+        ]
+
+        mock_verify.side_effect = list(repo_calls)
+        first = build_toml()
+        mock_verify.side_effect = list(repo_calls)
+        second = build_toml()
+
+        assert first == second
+        assert "# Latest upstream commit: 2026-06-11T03:09:49+00:00" in first
+
+    @patch("verify_bsp_repos.verify_repo")
+    def test_custom_timestamp_header(self, mock_verify: Any) -> None:
+        """Test that explicit timestamp overrides the header comment."""
+        info = {
+            "commit": "abc",
+            "author_name": "Test",
+            "author_email": "t@e.com",
+            "author_date": "2026-01-01",
+            "subject": "test",
+            "tree_sha": "tree",
+        }
+        mock_verify.side_effect = [(info, [], 1), (info, [], 1), (info, [], 1)]
+
+        result = build_toml(timestamp="2026-12-05T00:00:00+00:00")
+
+        assert "# Generated: 2026-12-05T00:00:00+00:00" in result
+
 
 class TestMain:
     """Test main() entry point."""
@@ -642,3 +700,13 @@ class TestMain:
         out_path = tmp_path / "results" / "bsp_repos.toml"
         assert out_path.exists()
         assert 'kernel_head_commit = "abc123"' in out_path.read_text()
+
+    @patch("verify_bsp_repos.build_toml")
+    @patch("sys.argv", ["verify_bsp_repos.py", "--timestamp", "2026-12-05T00:00:00+00:00"])
+    def test_timestamp_flag_forwarded(self, mock_build: Any) -> None:
+        """Test that --timestamp is passed to build_toml."""
+        mock_build.return_value = ""
+
+        main()
+
+        mock_build.assert_called_once_with(timestamp="2026-12-05T00:00:00+00:00")
