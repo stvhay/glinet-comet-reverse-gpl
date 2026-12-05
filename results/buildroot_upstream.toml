@@ -1,0 +1,453 @@
+# Shipped RM1 rootfs vs gl-inet/buildroot-2018 parity audit
+# Generated: 2026-12-05T08:12:36.334280+00:00
+
+# Source: git
+# Method: git -C glinet-buildroot-2018 rev-parse HEAD
+# Reproducibility: software
+upstream_buildroot_commit = "931056d024903a74c6adb669d88d56cf0165123b"
+
+# Source: buildroot
+# Method: path
+# Reproducibility: software
+rm1_defconfig_path = "configs/rockchip_rv1126_rv1109_gl_rm1_defconfig"
+
+# Source: buildroot
+# Method: path
+# Reproducibility: software
+base_defconfig_path = "configs/rockchip_rv1126_rv1109_defconfig"
+
+# Source: defconfig_diff
+# Method: BR2_*=y options in RM1 defconfig absent from rockchip_rv1126_rv1109_defconfig
+# Reproducibility: software
+rm1_defconfig_added_enabled_count = 0
+
+# Source: defconfig_diff
+# Method: # BR2_* is not set lines added in RM1 defconfig vs rockchip_rv1126_rv1109_def...
+# Reproducibility: software
+rm1_defconfig_disabled_count = 39
+
+# Source: defconfig_expand
+# Method: count of enabled BR2_* symbols after #include expansion and unset overrides
+# Reproducibility: software
+rm1_defconfig_expanded_enabled_count = 147
+
+# Source: rootfs
+# Method: test -f /busybox.config
+# Reproducibility: software
+busybox_config_present_in_rootfs = true
+
+# Source: defconfig_expand
+# Method: BR2_PACKAGE_BUSYBOX_CONFIG
+# Reproducibility: software
+busybox_config_upstream_path = "board/rockchip/common/base/busybox.config"
+
+# Source: kconfig_diff
+# Method: semantic CONFIG_* diff between shipped /busybox.config and upstream busybox.c...
+# Reproducibility: software
+busybox_config_diff_count = 0
+
+# Source: kconfig_diff
+# Method: busybox_config_diff_count == 0
+# Reproducibility: software
+busybox_config_exact_match = true
+
+# Source: binary_strings
+# Method: extract --enable-cross-compile configure string from /usr/bin/ffmpeg
+# Reproducibility: software
+ffmpeg_configure_flags = "--enable-cross-compile --cross-prefix=/workspaces/1126/1.7.1release1/buildroot/output/rockchip_rv1126_rv1109/host/bin/arm-linux-gnueabihf- --sysroot=/workspaces/1126/1.7.1release1/buildroot/output/rockchip_rv1126_rv1109/host/arm-buildroot-linux-gnueabihf/sysroot --host-cc=/usr/bin/gcc --arch=arm --target-os=linux --disable-stripping --pkg-config=/workspaces/1126/1.7.1release1/buildroot/output/rockchip_rv1126_rv1109/host/bin/pkg-config --disable-static --enable-shared --prefix=/usr --enable-avfilter --enable-version3 --enable-logging --enable-optimizations --disable-extra-warnings --enable-avdevice --enable-avcodec --enable-avformat --enable-network --disable-gray --enable-swscale-alpha --enable-dct --enable-fft --enable-mdct --enable-rdft --disable-crystalhd --disable-dxva2 --enable-runtime-cpudetect --disable-hardcoded-tables --disable-mipsdsp --disable-mipsdspr2 --disable-msa --enable-hwaccels --disable-cuda --disable-cuvid --disable-nvenc --disable-avisynth --disable-frei0r --disable-libopencore-amrnb --disable-libopencore-amrwb --disable-libdc1394 --disable-libgsm --disable-libilbc --disable-libvo-amrwbenc --disable-symver --disable-doc --disable-gpl --disable-nonfree --disable-debug --disable-small --enable-ffmpeg --disable-ffplay --disable-avresample --disable-ffprobe --disable-postproc --disable-swscale --enable-librga --enable-indevs --enable-alsa --enable-outdevs --enable-pthreads --enable-zlib --disable-bzlib --disable-libfdk-aac --disable-libcdio --enable-gnutls --disable-openssl --enable-libdrm --disable-libopenh264 --disable-vaapi --disable-vdpau --enable-rkmpp --enable-libdrm --disable-decoder=h264_v4l2m2m --disable-decoder=vp8_v4l2m2m --disable-decoder=mpeg2_v4l2m2m --disable-decoder=mpeg4_v4l2m2m --disable-encoder=h264_v4l2m2m --disable-encoder=vp8_v4l2m2m --disable-encoder=mpeg2_v4l2m2m --disable-encoder=mpeg4_v4l2m2m --disable-mmal --disable-omx --disable-omx-rpi --disable-libopencv --enable-libopus --disable-libvpx --disable-libass --disable-libbluray --disable-libmfx --disable-librtmp --disable-libmp3lame --disable-libmodplug --enable-libspeex --disable-libtheora --disable-libwavpack --disable-iconv --enable-libfreetype --disable-fontconfig --disable-libopenjpeg --disable-libx264 --disable-libx265 --disable-x86asm --disable-mmx --disable-sse --disable-sse2 --disable-sse3 --disable-ssse3 --disable-sse4 --disable-sse42 --disable-avx --disable-avx2 --enable-armv6 --enable-vfp --enable-neon --disable-altivec --extra-libs=-latomic --enable-pic --cpu=cortex-a7"
+
+# Source: binary_strings
+# Method: check --enable-gpl vs --disable-gpl in ffmpeg configure string
+# Reproducibility: software
+ffmpeg_gpl_enabled = false
+
+# Source: binary_strings
+# Method: check --enable-version3 in ffmpeg configure string
+# Reproducibility: software
+ffmpeg_version3_enabled = true
+
+# Source: binary_strings
+# Method: check --enable-rkmpp in ffmpeg configure string
+# Reproducibility: software
+ffmpeg_rkmpp_enabled = true
+
+# Source: binary_strings
+# Method: check --enable-librga in ffmpeg configure string
+# Reproducibility: software
+ffmpeg_librga_enabled = true
+
+# Source: defconfig_expand
+# Method: BR2_PACKAGE_FFMPEG in expanded RM1 defconfig
+# Reproducibility: software
+ffmpeg_enabled_in_rm1_defconfig = false
+
+# Source: binary_strings
+# Method: extract version string from /usr/bin/ustreamer
+# Reproducibility: software
+ustreamer_shipped_version = "6.37"
+
+# Source: buildroot
+# Method: test -d package/ustreamer in gl-inet/buildroot-2018
+# Reproducibility: software
+ustreamer_present_in_upstream_buildroot = false
+
+# Source: binary_strings
+# Method: count RV1126/RKMPP/RKMEDIA strings in /usr/bin/ustreamer
+# Reproducibility: software
+ustreamer_rv1126_string_count = 305
+
+# Source: binary_strings
+# Method: probe custom rv1126_{h264,h265,mjpeg}_encoder symbols in /usr/bin/ustreamer
+# Reproducibility: software
+ustreamer_rv1126_encoder_markers = ["rv1126_h264_encoder", "rv1126_h265_encoder", "rv1126_mjpeg_encoder"]
+
+# Source: binary_strings
+# Method: Rockchip media shared library references in /usr/bin/ustreamer
+# Reproducibility: software
+ustreamer_linked_rockchip_libs = ["libeasymedia.so.1", "libthird_media.so"]
+
+# Source: rootfs
+# Method: locate shipped ustreamer binaries, python module, and Janus plugin
+# Reproducibility: software
+ustreamer_shipped_artifacts = ["/usr/bin/ustreamer", "/usr/bin/ustreamer-dump", "/usr/lib/ustreamer/janus/libjanus_ustreamer.so", "/usr/lib/python3.12/site-packages/ustreamer.cpython-312-arm-linux-gnueabihf.so"]
+
+# Source: elf_scan
+# Method: count unique buildroot/output/*/build/<dir> paths embedded in shipped ELFs
+# Reproducibility: software
+embedded_buildroot_build_dirs_count = 51
+
+# Source: elf_scan
+# Method: unique buildroot/output/*/build/<dir> paths embedded in shipped ELFs
+# Reproducibility: software
+embedded_buildroot_build_dirs = ["alsa-plugins-1.1.5", "android-tools-4.2.2+git20130218", "attr-2.4.47", "camera_engine_rkaiq-1.0", "fio-3.17", "hid_gadget_test-295f100f6be2b37a371c5a229e21ed53819b06f4", "i2c-tools-4.3", "iperf3-3.6", "iw-4.9", "kvmd-bin-master", "libgpiod-0.3.2", "libical-1.0.1", "libubox-723730214732862de7e892bae2f7a7889e66bf1b", "libuci-49ec6efbdac4819033d34f08927d795f83a3932d", "libuv-1.40.0", "libwebsockets-4.0.21", "linux-custom", "mDNSResponder-1790.80.10", "mpp-release", "mtp-71", "nettle-3.4", "nginx-1.26.2", "nginx-upload-70bee48f1811eecd255ed094ce9f0fb560c390c3", "openldap-2.5.18", "python-aiohttp-3.10.5", "python-brotli-1.1.0", "python-cffi-1.16.0", "python-dulwich-0.21.2", "python-evdev-1.9.2", "python-gpiod-2.3.0", "python-ldap-3.4.4", "python-markupsafe-2.1.5", "python-msgpack-1.1.0", "python-multidict-6.1.0", "python-netifaces-0.11.0", "python-pillow-10.3.0", "python-psutil-5.9.7", "python-pycares-4.4.0", "python-pyyaml-6.0.2", "python-setproctitle-1.3.3", "python-spidev-3.6", "python-ustreamer", "python-yarl-1.9.2", "python-zstandard-0.23.0", "python3-3.12.5", "rkmedia", "rtty", "ubus-34c6e818e431cc53478a0f7c7c1eca07d194d692", "ustreamer", "uvc_app", "valgrind-3.15.0"]
+
+# Source: package_audit
+# Method: total shipped copyleft packages audited against gl-inet/buildroot-2018
+# Reproducibility: software
+copyleft_packages_audited = 30
+
+# Source: package_audit
+# Method: shipped copyleft packages absent from gl-inet/buildroot-2018/package/
+# Reproducibility: software
+copyleft_missing_from_buildroot_count = 1
+
+# Source: package_audit
+# Method: shipped copyleft packages whose version differs from gl-inet/buildroot-2018
+# Reproducibility: software
+copyleft_version_mismatch_count = 4
+
+# Source: package_audit
+# Method: shipped copyleft packages in buildroot-2018 but disabled/unset in RM1 defconfig
+# Reproducibility: software
+copyleft_not_enabled_in_defconfig_count = 18
+
+# Source: package_audit
+# Method: shipped copyleft packages enabled and matching version in gl-inet/buildroot-2018
+# Reproducibility: software
+copyleft_enabled_match_count = 7
+
+# Source: package_audit
+# Method: shipped rootfs ELF/binary audit vs gl-inet/buildroot-2018 RM1 defconfig and r...
+# Reproducibility: software
+# Copyleft Packages
+
+[[copyleft_packages]]
+package = "busybox"
+license = "GPL-2.0"
+shipped_path = "/bin/busybox"
+shipped_version = "1.27.2"
+in_upstream_buildroot = true
+upstream_version = "1.27.2"
+enabled_in_rm1_defconfig = "default_y"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "ustreamer"
+license = "GPL-3.0"
+shipped_path = "/usr/bin/ustreamer"
+shipped_version = "6.37"
+in_upstream_buildroot = false
+upstream_version = "absent"
+enabled_in_rm1_defconfig = "no"
+status = "modified_missing_source"
+
+[[copyleft_packages]]
+package = "janus-gateway"
+license = "GPL-3.0"
+shipped_path = "/usr/bin/janus"
+shipped_version = "1.3.1"
+in_upstream_buildroot = true
+upstream_version = "0.2.6"
+enabled_in_rm1_defconfig = "no"
+status = "version_mismatch"
+
+[[copyleft_packages]]
+package = "ffmpeg"
+license = "LGPL-3.0 (--disable-gpl --enable-version3)"
+shipped_path = "/usr/bin/ffmpeg"
+shipped_version = "4.1.3"
+in_upstream_buildroot = true
+upstream_version = "4.1.3"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "htop"
+license = "GPL-2.0+"
+shipped_path = "/usr/bin/htop"
+shipped_version = "3.3.0"
+in_upstream_buildroot = true
+upstream_version = "2.0.2"
+enabled_in_rm1_defconfig = "no"
+status = "version_mismatch"
+
+[[copyleft_packages]]
+package = "wireguard-tools"
+license = "GPL-2.0"
+shipped_path = "/usr/bin/wg"
+shipped_version = "1.0.20210223"
+in_upstream_buildroot = true
+upstream_version = "0.0.20180218"
+enabled_in_rm1_defconfig = "no"
+status = "version_mismatch"
+
+[[copyleft_packages]]
+package = "i2c-tools"
+license = "GPL-2.0+ / LGPL-2.1+"
+shipped_path = "/usr/sbin/i2cdetect"
+shipped_version = "4.3"
+in_upstream_buildroot = true
+upstream_version = "4.2"
+enabled_in_rm1_defconfig = "yes"
+status = "version_mismatch"
+
+[[copyleft_packages]]
+package = "linux-tools-perf"
+license = "GPL-2.0"
+shipped_path = "/usr/bin/perf"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "unknown"
+enabled_in_rm1_defconfig = "explicitly_disabled"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "coreutils"
+license = "GPL-3.0+"
+shipped_path = "/usr/bin/coreutils"
+shipped_version = "8.30"
+in_upstream_buildroot = true
+upstream_version = "8.30"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "bluez5_utils"
+license = "GPL-2.0+ / LGPL-2.1+"
+shipped_path = "/usr/sbin/bluetoothd"
+shipped_version = "5.50"
+in_upstream_buildroot = true
+upstream_version = "5.50"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "bash"
+license = "GPL-3.0+"
+shipped_path = "/bin/bash"
+shipped_version = "4.4.12"
+in_upstream_buildroot = true
+upstream_version = "4.4.12"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "valgrind"
+license = "GPL-2.0"
+shipped_path = "/usr/bin/valgrind"
+shipped_version = "3.15.0"
+in_upstream_buildroot = true
+upstream_version = "3.15.0"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "iptables"
+license = "GPL-2.0"
+shipped_path = "/usr/sbin/xtables-multi"
+shipped_version = "1.6.1"
+in_upstream_buildroot = true
+upstream_version = "1.6.1"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "socat"
+license = "GPL-2.0 with OpenSSL exception"
+shipped_path = "/usr/bin/socat"
+shipped_version = "1.7.3.2"
+in_upstream_buildroot = true
+upstream_version = "1.7.3.2"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "wget"
+license = "GPL-3.0+"
+shipped_path = "/usr/bin/wget"
+shipped_version = "1.19.2"
+in_upstream_buildroot = true
+upstream_version = "1.19.2"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "xz"
+license = "GPL-2.0+ / LGPL-2.1+"
+shipped_path = "/usr/bin/xz"
+shipped_version = "5.2.3"
+in_upstream_buildroot = true
+upstream_version = "5.2.3"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "fio"
+license = "GPL-2.0"
+shipped_path = "/usr/bin/fio"
+shipped_version = "3.17"
+in_upstream_buildroot = true
+upstream_version = "3.17"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "attr"
+license = "GPL-2.0+ / LGPL-2.1+"
+shipped_path = "/usr/bin/attr"
+shipped_version = "2.4.47"
+in_upstream_buildroot = true
+upstream_version = "2.4.47"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "ubus"
+license = "LGPL-2.1"
+shipped_path = "/usr/bin/ubus"
+shipped_version = "34c6e818e431cc53478a0f7c7c1eca07d194d692"
+in_upstream_buildroot = true
+upstream_version = "34c6e818e431cc53478a0f7c7c1eca07d194d692"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "libuci"
+license = "LGPL-2.1 / GPL-2.0"
+shipped_path = "/usr/bin/uci"
+shipped_version = "49ec6efbdac4819033d34f08927d795f83a3932d"
+in_upstream_buildroot = true
+upstream_version = "49ec6efbdac4819033d34f08927d795f83a3932d"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "libgpiod"
+license = "LGPL-2.1+"
+shipped_path = "/usr/lib/libgpiod.so.0.3.2"
+shipped_version = "0.3.2"
+in_upstream_buildroot = true
+upstream_version = "0.3.2"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "cifs-utils"
+license = "GPL-3.0+"
+shipped_path = "/sbin/mount.cifs"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "6.7"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "exfat-utils"
+license = "GPL-3.0+"
+shipped_path = "/sbin/mkexfatfs"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.2.6"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "iproute2"
+license = "GPL-2.0+"
+shipped_path = "/sbin/ip"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "4.14.1"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "screen"
+license = "GPL-3.0+"
+shipped_path = "/usr/bin/screen"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "4.6.2"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "gdb"
+license = "GPL-3.0+"
+shipped_path = "/usr/bin/gdb"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "$(call qstrip,$(BR2_GDB_VERSION))"
+enabled_in_rm1_defconfig = "no"
+status = "disabled_in_defconfig"
+
+[[copyleft_packages]]
+package = "e2fsprogs"
+license = "GPL-2.0"
+shipped_path = "/sbin/e2fsck"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.43.9"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "dosfstools"
+license = "GPL-3.0+"
+shipped_path = "/sbin/mkfs.fat"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "4.1"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "procps-ng"
+license = "GPL-2.0+ / LGPL-2.0+"
+shipped_path = "/bin/ps"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "3.3.12"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
+[[copyleft_packages]]
+package = "connman"
+license = "GPL-2.0"
+shipped_path = "/usr/sbin/connmand"
+shipped_version = "present"
+in_upstream_buildroot = true
+upstream_version = "1.35"
+enabled_in_rm1_defconfig = "yes"
+status = "enabled_version_match"
+
