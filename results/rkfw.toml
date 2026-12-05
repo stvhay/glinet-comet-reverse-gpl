@@ -1,0 +1,255 @@
+# GL.iNet Comet (GL-RM1) Rockchip RKFW/RKAF Container Analysis
+# Method: uv run python3 scripts/analyze_rkfw.py --write
+
+firmware_file = "glkvm-RM1-1.7.2-1128-1764344791.img"
+firmware_file_source = "rkfw"
+firmware_file_method = "uv run python3 scripts/analyze_rkfw.py --write"
+firmware_size = 273547736
+firmware_size_source = "rkfw"
+firmware_size_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkfw_magic = "RKFW"
+rkfw_magic_source = "rkfw"
+rkfw_magic_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkfw_header_size = 102
+rkfw_header_size_source = "rkfw"
+rkfw_header_size_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkfw_version_hex = "0x08010000"
+rkfw_version_hex_source = "rkfw"
+rkfw_version_hex_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkfw_code_hex = "0x01060005"
+rkfw_code_hex_source = "rkfw"
+rkfw_code_hex_method = "uv run python3 scripts/analyze_rkfw.py --write"
+build_timestamp = "2025-11-28T15:33:40"
+build_timestamp_source = "rkfw"
+build_timestamp_method = "uv run python3 scripts/analyze_rkfw.py --write"
+chip_id_hex = "0x31313236"
+chip_id_hex_source = "rkfw"
+chip_id_hex_method = "uv run python3 scripts/analyze_rkfw.py --write"
+chip_id_ascii = "1126"
+chip_id_ascii_source = "rkfw"
+chip_id_ascii_method = "uv run python3 scripts/analyze_rkfw.py --write"
+loader_offset_hex = "0x66"
+loader_offset_hex_source = "rkfw"
+loader_offset_hex_method = "uv run python3 scripts/analyze_rkfw.py --write"
+loader_size = 289102
+loader_size_source = "rkfw"
+loader_size_method = "uv run python3 scripts/analyze_rkfw.py --write"
+loader_magic = "BOOT"
+loader_magic_source = "rkfw"
+loader_magic_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_offset_hex = "0x469b4"
+rkaf_offset_hex_source = "rkfw"
+rkaf_offset_hex_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_size = 273258500
+rkaf_size_source = "rkfw"
+rkaf_size_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_magic = "RKAF"
+rkaf_magic_source = "rkfw"
+rkaf_magic_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_model = "RM1"
+rkaf_model_source = "rkfw"
+rkaf_model_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_machine_id = "007"
+rkaf_machine_id_source = "rkfw"
+rkaf_machine_id_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_manufacturer = "RV1126"
+rkaf_manufacturer_source = "rkfw"
+rkaf_manufacturer_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkaf_entry_count = 11
+rkaf_entry_count_source = "rkfw"
+rkaf_entry_count_method = "uv run python3 scripts/analyze_rkfw.py --write"
+parameter_firmware_ver = "8.1"
+parameter_firmware_ver_source = "rkfw"
+parameter_firmware_ver_method = "uv run python3 scripts/analyze_rkfw.py --write"
+parameter_machine_model = "RM1"
+parameter_machine_model_source = "rkfw"
+parameter_machine_model_method = "uv run python3 scripts/analyze_rkfw.py --write"
+parameter_partition_type = "GPT"
+parameter_partition_type_source = "rkfw"
+parameter_partition_type_method = "uv run python3 scripts/analyze_rkfw.py --write"
+parameter_rootfs_uuid = "614e0000-0000-4b53-8000-1d28000054a9"
+parameter_rootfs_uuid_source = "rkfw"
+parameter_rootfs_uuid_method = "uv run python3 scripts/analyze_rkfw.py --write"
+parameter_cmdline = "mtdparts=rk29xxnand:0x00002000@0x00004000(uboot),0x00002000@0x00006000(misc),0x00010000@0x00008000(boot),0x00010000@0x00018000(recovery),0x00010000@0x00028000(backup),0x00080000@0x00038000(rootfs),0x00060000@0x000B8000(oem),0x00200000@0x00118000(userdata),0x00000800@0x00318000(factory),-@0x00318800(media:grow)"
+parameter_cmdline_source = "rkfw"
+parameter_cmdline_method = "uv run python3 scripts/analyze_rkfw.py --write"
+rkfw_signed_flag = false
+rkfw_signed_flag_source = "rkfw"
+rkfw_signed_flag_method = "uv run python3 scripts/analyze_rkfw.py --write"
+trailer_md5 = "61f02b5c198549d419682a83fe8d0787"
+trailer_md5_source = "rkfw"
+trailer_md5_method = "uv run python3 scripts/analyze_rkfw.py --write"
+computed_md5 = "61f02b5c198549d419682a83fe8d0787"
+computed_md5_source = "rkfw"
+computed_md5_method = "uv run python3 scripts/analyze_rkfw.py --write"
+md5_verified = true
+md5_verified_source = "rkfw"
+md5_verified_method = "uv run python3 scripts/analyze_rkfw.py --write"
+fit_signature_algorithm = "sha256,rsa2048"
+fit_signature_algorithm_source = "rkfw"
+fit_signature_algorithm_method = "uv run python3 scripts/analyze_rkfw.py --write"
+fit_key_name = "dev"
+fit_key_name_source = "rkfw"
+fit_key_name_method = "uv run python3 scripts/analyze_rkfw.py --write"
+gpt_partition_count = 10
+gpt_partition_count_source = "rkfw"
+gpt_partition_count_method = "uv run python3 scripts/analyze_rkfw.py --write"
+
+[[entries]]
+name = "package-file"
+filename = "package-file"
+nand_size_sectors = 0
+file_offset_hex = "0x800"
+nand_addr_hex = "0xffffffff"
+padded_2k_blocks = 1
+byte_size = 812
+
+[[entries]]
+name = "bootloader"
+filename = "Image/MiniLoaderAll.bin"
+nand_size_sectors = 0
+file_offset_hex = "0x1000"
+nand_addr_hex = "0xffffffff"
+padded_2k_blocks = 142
+byte_size = 289102
+
+[[entries]]
+name = "parameter"
+filename = "Image/parameter.txt"
+nand_size_sectors = 16384
+file_offset_hex = "0x48000"
+nand_addr_hex = "0x0"
+padded_2k_blocks = 1
+byte_size = 557
+
+[[entries]]
+name = "uboot"
+filename = "Image/uboot.img"
+nand_size_sectors = 8192
+file_offset_hex = "0x48800"
+nand_addr_hex = "0x4000"
+padded_2k_blocks = 2048
+byte_size = 4194304
+
+[[entries]]
+name = "misc"
+filename = "Image/misc.img"
+nand_size_sectors = 8192
+file_offset_hex = "0x448800"
+nand_addr_hex = "0x6000"
+padded_2k_blocks = 24
+byte_size = 49152
+
+[[entries]]
+name = "boot"
+filename = "Image/boot.img"
+nand_size_sectors = 65536
+file_offset_hex = "0x454800"
+nand_addr_hex = "0x8000"
+padded_2k_blocks = 4188
+byte_size = 8575488
+
+[[entries]]
+name = "recovery"
+filename = "Image/recovery.img"
+nand_size_sectors = 65536
+file_offset_hex = "0xc82800"
+nand_addr_hex = "0x18000"
+padded_2k_blocks = 8258
+byte_size = 16911360
+
+[[entries]]
+name = "rootfs"
+filename = "Image/rootfs.img"
+nand_size_sectors = 524288
+file_offset_hex = "0x1ca3800"
+nand_addr_hex = "0x38000"
+padded_2k_blocks = 113132
+byte_size = 231694336
+
+[[entries]]
+name = "oem"
+filename = "Image/oem.img"
+nand_size_sectors = 393216
+file_offset_hex = "0xf999800"
+nand_addr_hex = "0xb8000"
+padded_2k_blocks = 3072
+byte_size = 6291456
+
+[[entries]]
+name = "userdata"
+filename = "Image/userdata.img"
+nand_size_sectors = 2097152
+file_offset_hex = "0xff99800"
+nand_addr_hex = "0x118000"
+padded_2k_blocks = 2560
+byte_size = 5242880
+
+[[entries]]
+name = "backup"
+filename = "RESERVED"
+nand_size_sectors = 65536
+file_offset_hex = "0x0"
+nand_addr_hex = "0x28000"
+padded_2k_blocks = 0
+byte_size = 0
+
+[[gpt_partitions]]
+name = "uboot"
+offset_sectors_hex = "0x00004000"
+size_sectors_hex = "0x00002000"
+size_mib = 4.0
+
+[[gpt_partitions]]
+name = "misc"
+offset_sectors_hex = "0x00006000"
+size_sectors_hex = "0x00002000"
+size_mib = 4.0
+
+[[gpt_partitions]]
+name = "boot"
+offset_sectors_hex = "0x00008000"
+size_sectors_hex = "0x00010000"
+size_mib = 32.0
+
+[[gpt_partitions]]
+name = "recovery"
+offset_sectors_hex = "0x00018000"
+size_sectors_hex = "0x00010000"
+size_mib = 32.0
+
+[[gpt_partitions]]
+name = "backup"
+offset_sectors_hex = "0x00028000"
+size_sectors_hex = "0x00010000"
+size_mib = 32.0
+
+[[gpt_partitions]]
+name = "rootfs"
+offset_sectors_hex = "0x00038000"
+size_sectors_hex = "0x00080000"
+size_mib = 256.0
+
+[[gpt_partitions]]
+name = "oem"
+offset_sectors_hex = "0x000b8000"
+size_sectors_hex = "0x00060000"
+size_mib = 192.0
+
+[[gpt_partitions]]
+name = "userdata"
+offset_sectors_hex = "0x00118000"
+size_sectors_hex = "0x00200000"
+size_mib = 1024.0
+
+[[gpt_partitions]]
+name = "factory"
+offset_sectors_hex = "0x00318000"
+size_sectors_hex = "0x00000800"
+size_mib = 1.0
+
+[[gpt_partitions]]
+name = "media:grow"
+offset_sectors_hex = "0x00318800"
+size_sectors_hex = "-"
+size_mib = -1.0
