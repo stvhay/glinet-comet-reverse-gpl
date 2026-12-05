@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Clean-room GL-RM1 v1.7.2 DTB parity overlay for gl-inet/kernel-4.19
+ *
+ * Resolves all 15 semantic property differences identified by
+ * scripts/analyze_kernel_upstream.py (results/kernel_upstream.toml) between
+ * gl-inet/kernel-4.19's arch/arm/boot/dts/rv1126-gl-rm1.dts (commit 205a688f5b)
+ * and the DTB shipped in firmware v1.7.2 (glkvm-RM1-1.7.2-1128-1764344791.img).
+ *
+ * Usage:
+ *   Copy to arch/arm/boot/dts/rv1126-gl-rm1-v1.7.2-parity.dtsi and add at the
+ *   end of arch/arm/boot/dts/rv1126-gl-rm1.dts:
+ *     #include "rv1126-gl-rm1-v1.7.2-parity.dtsi"
+ */
+
+/ {
+	cpuinfo {
+		nvmem-cell-names = "id", "cpu-code", "performance";
+	};
+};
+
+&cpu0_opp_table {
+	rockchip,bin-scaling-sel = <0x00 0x05 0x01 0x12 0x02 0x09>;
+	rockchip,bin-voltage-sel = <0x01 0x00 0x02 0x00>;
+
+	opp-1296000000 {
+		opp-microvolt-L0 = <925000 925000 1000000>;
+		status = "disabled";
+	};
+
+	opp-1416000000 {
+		opp-microvolt-L0 = <975000 975000 1000000>;
+		status = "disabled";
+	};
+
+	opp-1512000000 {
+		status = "disabled";
+	};
+};
+
+&emmc {
+	max-frequency = <150000000>;
+};
+
+&rkisp_mmu {
+	status = "disabled";
+};
+
+&isp_reserved {
+	size = <0x10000000>;
+};
+
+&rkcif_dvp {
+	status = "okay";
+};
+
+&rkcif_mipi_lvds {
+	status = "okay";
+};
+
+&rkcif_mipi_lvds_sditf {
+	status = "okay";
+};
+
+&wdt {
+	status = "okay";
+};
