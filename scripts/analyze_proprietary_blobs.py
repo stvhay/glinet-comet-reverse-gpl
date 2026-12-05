@@ -338,18 +338,29 @@ def find_firmware_blobs(rootfs: Path) -> list[FirmwareBlob]:
 
 
 def has_gpl_string(ko_file: Path) -> bool:
-    """Check if kernel module contains GPL string.
+    """Check if kernel module declares a GPL license (or contains GPL string).
+
+    Prefers explicit `.modinfo` `license=` declarations when present so a
+    proprietary module that merely mentions "GPL" in comments/errors is not
+    misclassified.
 
     Args:
         ko_file: Path to .ko kernel module file
 
     Returns:
-        True if module contains "GPL" string (case-insensitive)
+        True if module declares GPL license (or contains "GPL" when no license= tag exists)
     """
     try:
         result = subprocess.run(
             ["strings", str(ko_file)], capture_output=True, text=True, check=False
         )
+        license_lines = [
+            line.strip()
+            for line in result.stdout.splitlines()
+            if line.strip().lower().startswith("license=")
+        ]
+        if license_lines:
+            return any("gpl" in line.lower() for line in license_lines)
         return "gpl" in result.stdout.lower()
     except (OSError, subprocess.SubprocessError) as e:
         warn(f"Failed to check GPL string in {ko_file.name}: {e}")
@@ -531,10 +542,18 @@ def analyze_proprietary_blobs(firmware_path: str, rootfs: Path) -> ProprietaryBl
             ),
         )
 
-    # Calculate summary counts
+    # Calculate summary counts (count full filesystem totals before display truncation)
+    firmware_dir = rootfs / "lib" / "firmware"
+    total_fw_blobs = (
+        len(find_files(firmware_dir, ["*"], file_type="file"))
+        if firmware_dir.exists()
+        else len(analysis.firmware_blobs)
+    )
+    total_ko_modules = len(find_files(rootfs, ["*.ko"], file_type="file"))
+
     analysis.rockchip_count = len(analysis.all_rockchip_libs)
-    analysis.firmware_blob_count = len(analysis.firmware_blobs)
-    analysis.kernel_module_count = len(analysis.kernel_modules)
+    analysis.firmware_blob_count = max(total_fw_blobs, len(analysis.firmware_blobs))
+    analysis.kernel_module_count = max(total_ko_modules, len(analysis.kernel_modules))
 
     analysis.add_metadata("rockchip_count", "filesystem", "count all_rockchip_libs results")
     analysis.add_metadata("firmware_blob_count", "filesystem", "count firmware_blobs results")

@@ -26,9 +26,6 @@ from lib.finders import find_files
 from lib.firmware import extract_firmware
 from lib.logging import info, section, warn
 
-# Device tree analysis constants
-FDT_MAGIC = "d00dfeed"  # FDT magic number (big-endian)
-
 
 @dataclass(frozen=True, slots=True)
 class DeviceTree:
@@ -126,15 +123,18 @@ def analyze_dtb_file(dtb_path: Path, extract_dir: Path) -> DeviceTree:
     # Get file size
     dtb_size = dtb_path.stat().st_size
 
-    # Calculate offset from directory structure
-    # binwalk creates directories like "8F1B4" for offset 0x8F1B4
+    # Calculate offset from immediate parent directory name
+    # binwalk creates directories like ".../<OFFSET>/system.dtb" (e.g. "8F1B4")
     rel_path = dtb_path.relative_to(extract_dir)
-    offset_dir = rel_path.parts[0] if rel_path.parts else "unknown"
+    offset_dir = (
+        dtb_path.parent.name
+        if dtb_path.parent != extract_dir
+        else (rel_path.parts[0] if rel_path.parts else "unknown")
+    )
 
-    # Read content (binwalk may extract as text DTS, not binary DTB)
+    # Read full DTS content so nodes past line 200 (serial@, gpio@, etc.) are parsed
     try:
-        with dtb_path.open("r", encoding="utf-8", errors="ignore") as f:
-            dts_content = "".join(f.readlines()[:200])  # Read first 200 lines
+        dts_content = dtb_path.read_text(encoding="utf-8", errors="ignore")
     except Exception as e:
         warn(f"Failed to read {dtb_path}: {e}")
         dts_content = ""

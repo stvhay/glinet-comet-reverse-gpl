@@ -12,7 +12,6 @@ import traceback
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from markupsafe import Markup
 
 # Add scripts directory to path so we can import analysis
 sys.path.insert(0, str(Path(__file__).parent))
@@ -104,12 +103,12 @@ def render_template(template_path: Path, output_path: Path | None = None) -> str
         """
         if isinstance(value, TrackedValue):
             footnote_num = footnote_registry.add(value)
-            return str(Markup(f"{value.value}[^{footnote_num}]"))
+            return f"{value.value}[^{footnote_num}]"
         return str(value)
 
     def render_footnotes() -> str:
         """Function to render all collected footnotes."""
-        return str(Markup(footnote_registry.render()))
+        return footnote_registry.render()
 
     # Make functions available to templates
     env.globals["analyze"] = analyze

@@ -97,14 +97,19 @@ def parse_citations(doc_path: Path) -> list[Citation]:
 
 
 def check_citation_integrity(
-    citations: list[Citation], project_root: Path
+    citations: list[Citation],
+    project_root: Path,
+    results_dir: Path | None = None,
 ) -> list[VerificationError]:
     """Verify that each citation references an existing TOML file and field."""
     errors = []
     toml_cache: dict[str, dict[str, Any]] = {}
 
     for citation in citations:
-        toml_path = project_root / citation.toml_file
+        if results_dir is not None and citation.toml_file.startswith("results/"):
+            toml_path = results_dir / citation.toml_file.removeprefix("results/")
+        else:
+            toml_path = project_root / citation.toml_file
 
         # Load and cache TOML file
         if citation.toml_file not in toml_cache:
@@ -177,8 +182,12 @@ def check_uncited_facts(doc_path: Path) -> list[VerificationError]:
     text = doc_path.read_text(encoding="utf-8")
     lines = text.splitlines()
 
+    in_code_block = False
     for line_idx, line in enumerate(lines):
-        if is_in_code_block(lines, line_idx):
+        if line.strip().startswith("```"):
+            in_code_block = not in_code_block
+            continue
+        if in_code_block:
             continue
 
         for pattern, description in UNCITED_FACT_PATTERNS:
@@ -245,7 +254,9 @@ def main() -> int:
 
     # Check citation integrity
     all_errors: list[VerificationError] = []
-    all_errors.extend(check_citation_integrity(all_citations, project_root))
+    all_errors.extend(
+        check_citation_integrity(all_citations, project_root, results_dir=args.results_dir)
+    )
 
     # Check for uncited facts
     for doc in doc_files:

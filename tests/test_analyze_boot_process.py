@@ -1863,9 +1863,43 @@ class TestNewHardwareSpecFields:
         analysis = BootProcessAnalysis("test.img", 1024)
         analyze_hardware_properties(dts_file, analysis, extract_dir)
 
-        assert analysis.cpu_architecture == "ARM Cortex-A7 (32-bit)"
+        assert analysis.cpu_architecture == "ARM (32-bit)"
         assert "cpu_architecture" in analysis._source
         assert analysis._source["cpu_architecture"] == "ELF-header"
+
+    @patch("subprocess.run")
+    def test_cpu_architecture_includes_cortex_from_dts(self, mock_run: Any, tmp_path: Path) -> None:
+        """Test that cpu_architecture includes Cortex core when present in DTS."""
+        dts_file = tmp_path / "system.dtb"
+        dts_file.write_text('/ { cpus { cpu@0 { compatible = "arm,cortex-a7"; }; }; };')
+
+        extract_dir = tmp_path / "extract"
+        bin_dir = extract_dir / "squashfs-root" / "bin"
+        bin_dir.mkdir(parents=True)
+        (bin_dir / "busybox").write_bytes(b"dummy")
+
+        mock_run.return_value = MagicMock(stdout="ELF 32-bit LSB executable, ARM, version 1")
+
+        analysis = BootProcessAnalysis("test.img", 1024)
+        analyze_hardware_properties(dts_file, analysis, extract_dir)
+
+        assert analysis.cpu_architecture == "ARM Cortex-A7 (32-bit)"
+
+    def test_console_baudrate_hex_and_console_device(self, tmp_path: Path) -> None:
+        """Test that hex rockchip,baudrate (<0x16e360>) parses without skipping console_device."""
+        dts_file = tmp_path / "system.dtb"
+        dts_file.write_text(
+            "/ {\n"
+            '    chosen { bootargs = "console=ttyFIQ0,1500000n8 root=/dev/mmcblk0p5"; };\n'
+            "    fiq-debugger { rockchip,baudrate = <0x16e360>; };\n"
+            "};\n"
+        )
+
+        analysis = BootProcessAnalysis("test.img", 1024)
+        analyze_boot_config(dts_file, analysis)
+
+        assert analysis.console_baudrate == "1500000"
+        assert analysis.console_device == "ttyFIQ0"
 
     def test_console_baudrate_populated(self, tmp_path: Path) -> None:
         """Test that console_baudrate is set from DTS."""
