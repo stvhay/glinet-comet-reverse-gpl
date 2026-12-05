@@ -1,0 +1,176 @@
+# Shipped RM1 kernel & DTB audit vs gl-inet/kernel-4.19
+# Generated: 2026-12-05T07:46:52.242057+00:00
+
+# Source: filesystem
+# Method: shipped kernel zImage path
+# Reproducibility: software
+kernel_bin = "output/kernel/boot-kernel.bin"
+
+# Source: lz4_decompression
+# Method: len(decompress_lz4_zimage(zImage))
+# Reproducibility: software
+vmlinux_size = 16123884
+
+# Source: binary_scan
+# Method: offset of LZ4-legacy magic 0x02214c18
+# Reproducibility: software
+lz4_offset = "0x3efc"
+
+# Source: vmlinux_strings
+# Method: regex 'Linux version' in vmlinux
+# Reproducibility: software
+kernel_banner = "Linux version 4.19.111 (vscode@d9297806fa9b) (gcc version 6.3.1 20170404 (Linaro GCC 6.3-2017.05)) #1 SMP PREEMPT Thu Nov 27 07:36:07 UTC 2025"
+
+# Source: vmlinux_scan
+# Method: search for 'IKCFG_ST' in vmlinux
+# Reproducibility: software
+ikconfig_embedded = false
+
+# Source: git
+# Method: git -C glinet-kernel-4.19 rev-parse HEAD
+# Reproducibility: software
+upstream_kernel_commit = "205a688f5b806c8e1795ca94a9717e557ba2b474"
+
+upstream_dts_path = "arch/arm/boot/dts/rv1126-gl-rm1.dts"
+
+# Source: cpp+dtc
+# Method: cpp + dtc -@ on arch/arm/boot/dts/rv1126-gl-rm1.dts
+# Reproducibility: software
+upstream_dts_compiles = true
+
+# Source: dts_parser
+# Method: node count in output/dtb/kernel-fit.dts
+# Reproducibility: software
+shipped_dtb_node_count = 496
+
+# Source: dts_parser
+# Method: node count in compiled arch/arm/boot/dts/rv1126-gl-rm1.dts
+# Reproducibility: software
+upstream_dtb_node_count = 720
+
+# Source: dts_diff
+# Method: non-phandle property differences between shipped DTB and compiled upstream DTS
+# Reproducibility: software
+semantic_property_diff_count = 15
+
+# Source: vmlinux_vs_upstream
+# Method: count of compiled-in RM1 driver probes absent from gl-inet/kernel-4.19 *.c/*.h
+# Reproducibility: software
+missing_driver_count = 2
+
+# Source: vmlinux_vs_upstream
+# Method: vmlinux marker scan cross-checked with git grep -F -- '*.c' '*.h'
+# Reproducibility: software
+# Missing Drivers
+missing_compatibles = ["lontium, lt6911", "lontium, lt9611", "lontium,lt6911c", "rockchip,npu", "rockchip,rk3308b", "simple-audio-card,aux-devs", "simple-audio-card,dai-link", "simple-audio-card,mclk-fs"]
+nodes_only_in_upstream = ["/gl_hw/capability_data", "/pinctrl/auddsm", "/pinctrl/auddsm/auddsm-pins", "/pinctrl/audpwm/audpwmm1-pins", "/pinctrl/can", "/pinctrl/can/canm0-pins", "/pinctrl/can/canm1-pins", "/pinctrl/cif/cifm1-dvp-ctl", "/pinctrl/clk/clk-32k", "/pinctrl/clk/clk-ref", "/pinctrl/clk/clkm0-out-ethernet", "/pinctrl/emmc", "/pinctrl/emmc/emmc-bus8", "/pinctrl/emmc/emmc-clk", "/pinctrl/emmc/emmc-cmd", "/pinctrl/emmc/emmc-rstnout", "/pinctrl/flash", "/pinctrl/flash/flash-pins", "/pinctrl/fspi", "/pinctrl/fspi/fspi-cs1", "/pinctrl/fspi/fspi-pins", "/pinctrl/gmac_clk", "/pinctrl/gmac_clk/rgmiim0_mclkinout-level0", "/pinctrl/gmac_clk/rgmiim0_mclkinout-level3", "/pinctrl/gmac_clk/rgmiim1_mclkinout-level0", "/pinctrl/gmac_clk/rgmiim1_mclkinout-level3", "/pinctrl/i2c3/i2c3m1-xfer", "/pinctrl/i2c3/i2c3m2-xfer", "/pinctrl/i2c4/i2c4m1-xfer", "/pinctrl/i2c5/i2c5m1-xfer", "/pinctrl/i2c5/i2c5m2-xfer", "/pinctrl/i2s0/i2s0m0-lrck-rx", "/pinctrl/i2s0/i2s0m0-mclk", "/pinctrl/i2s0/i2s0m0-sclk-rx", "/pinctrl/i2s0/i2s0m0-sdi0", "/pinctrl/i2s0/i2s0m0-sdo2-sdi2", "/pinctrl/i2s0/i2s0m0-sdo3-sdi1", "/pinctrl/i2s0/i2s0m1-lrck-rx", "/pinctrl/i2s0/i2s0m1-lrck-tx", "/pinctrl/i2s0/i2s0m1-mclk", "/pinctrl/i2s0/i2s0m1-sclk-rx", "/pinctrl/i2s0/i2s0m1-sclk-tx", "/pinctrl/i2s0/i2s0m1-sdi0", "/pinctrl/i2s0/i2s0m1-sdo0", "/pinctrl/i2s0/i2s0m1-sdo1-sdi3", "/pinctrl/i2s0/i2s0m1-sdo2-sdi2", "/pinctrl/i2s0/i2s0m1-sdo3-sdi1", "/pinctrl/i2s1/i2s1m0-mclk", "/pinctrl/i2s1/i2s1m1-lrck", "/pinctrl/i2s1/i2s1m1-mclk", "/pinctrl/i2s1/i2s1m1-sclk", "/pinctrl/i2s1/i2s1m1-sdi", "/pinctrl/i2s1/i2s1m1-sdo", "/pinctrl/i2s1/i2s1m2-lrck", "/pinctrl/i2s1/i2s1m2-mclk", "/pinctrl/i2s1/i2s1m2-sclk", "/pinctrl/i2s1/i2s1m2-sdi", "/pinctrl/i2s1/i2s1m2-sdo", "/pinctrl/i2s2/i2s2m0-lrck", "/pinctrl/i2s2/i2s2m0-mclk", "/pinctrl/i2s2/i2s2m0-sclk", "/pinctrl/i2s2/i2s2m0-sdi", "/pinctrl/i2s2/i2s2m0-sdo", "/pinctrl/lcdc", "/pinctrl/lcdc/lcdc-ctl", "/pinctrl/mcu", "/pinctrl/mcu/mcu-pins", "/pinctrl/pcfg-output-high", "/pinctrl/pcfg-pull-down-drv-level-0", "/pinctrl/pcfg-pull-down-drv-level-1", "/pinctrl/pcfg-pull-down-drv-level-10", "/pinctrl/pcfg-pull-down-drv-level-11", "/pinctrl/pcfg-pull-down-drv-level-12", "/pinctrl/pcfg-pull-down-drv-level-13", "/pinctrl/pcfg-pull-down-drv-level-14", "/pinctrl/pcfg-pull-down-drv-level-15", "/pinctrl/pcfg-pull-down-drv-level-2", "/pinctrl/pcfg-pull-down-drv-level-3", "/pinctrl/pcfg-pull-down-drv-level-4", "/pinctrl/pcfg-pull-down-drv-level-5", "/pinctrl/pcfg-pull-down-drv-level-6", "/pinctrl/pcfg-pull-down-drv-level-7", "/pinctrl/pcfg-pull-down-drv-level-8", "/pinctrl/pcfg-pull-down-drv-level-9", "/pinctrl/pcfg-pull-down-smt", "/pinctrl/pcfg-pull-none-drv-level-1", "/pinctrl/pcfg-pull-none-drv-level-10", "/pinctrl/pcfg-pull-none-drv-level-11", "/pinctrl/pcfg-pull-none-drv-level-12", "/pinctrl/pcfg-pull-none-drv-level-13", "/pinctrl/pcfg-pull-none-drv-level-14", "/pinctrl/pcfg-pull-none-drv-level-15", "/pinctrl/pcfg-pull-none-drv-level-4", "/pinctrl/pcfg-pull-none-drv-level-5", "/pinctrl/pcfg-pull-none-drv-level-6", "/pinctrl/pcfg-pull-none-drv-level-7", "/pinctrl/pcfg-pull-none-drv-level-9", "/pinctrl/pcfg-pull-none-smt", "/pinctrl/pcfg-pull-up-drv-level-10", "/pinctrl/pcfg-pull-up-drv-level-11", "/pinctrl/pcfg-pull-up-drv-level-12", "/pinctrl/pcfg-pull-up-drv-level-13", "/pinctrl/pcfg-pull-up-drv-level-14", "/pinctrl/pcfg-pull-up-drv-level-15", "/pinctrl/pcfg-pull-up-drv-level-3", "/pinctrl/pcfg-pull-up-drv-level-4", "/pinctrl/pcfg-pull-up-drv-level-5", "/pinctrl/pcfg-pull-up-drv-level-6", "/pinctrl/pcfg-pull-up-drv-level-7", "/pinctrl/pcfg-pull-up-drv-level-8", "/pinctrl/pcfg-pull-up-drv-level-9", "/pinctrl/pcfg-pull-up-smt", "/pinctrl/pdm/pdmm0-sdi3", "/pinctrl/pdm/pdmm1-clk", "/pinctrl/pdm/pdmm1-clk1", "/pinctrl/pdm/pdmm1-sdi0", "/pinctrl/pdm/pdmm1-sdi1", "/pinctrl/pdm/pdmm1-sdi2", "/pinctrl/pdm/pdmm1-sdi3", "/pinctrl/pmic", "/pinctrl/pmic/pmic-pins", "/pinctrl/pmic/pmic_int", "/pinctrl/pmic/soc_slppin_gpio", "/pinctrl/pmic/soc_slppin_rst", "/pinctrl/pmic/soc_slppin_slp", "/pinctrl/pmu", "/pinctrl/pmu/pmu-pins", "/pinctrl/prelight", "/pinctrl/prelight/prelight-pins", "/pinctrl/pwm-pull-down/pwm0m1-pins", "/pinctrl/pwm-pull-down/pwm10m0-pins", "/pinctrl/pwm-pull-down/pwm10m1-pins", "/pinctrl/pwm-pull-down/pwm11m0-pins", "/pinctrl/pwm-pull-down/pwm11m1-pins", "/pinctrl/pwm-pull-down/pwm1m1-pins", "/pinctrl/pwm-pull-down/pwm2m0-pins", "/pinctrl/pwm-pull-down/pwm2m1-pins", "/pinctrl/pwm-pull-down/pwm3m0-pins", "/pinctrl/pwm-pull-down/pwm3m1-pins", "/pinctrl/pwm-pull-down/pwm4m0-pins", "/pinctrl/pwm-pull-down/pwm4m1-pins", "/pinctrl/pwm-pull-down/pwm5m0-pins", "/pinctrl/pwm-pull-down/pwm5m1-pins", "/pinctrl/pwm-pull-down/pwm6m0-pins", "/pinctrl/pwm-pull-down/pwm6m1-pins-pull-up", "/pinctrl/pwm-pull-down/pwm7m0-pins", "/pinctrl/pwm-pull-down/pwm7m1-pins-pull-up", "/pinctrl/pwm-pull-down/pwm8m0-pins", "/pinctrl/pwm-pull-down/pwm8m1-pins", "/pinctrl/pwm-pull-down/pwm9m0-pins", "/pinctrl/pwm-pull-down/pwm9m1-pins", "/pinctrl/pwm0", "/pinctrl/pwm0/pwm0m0-pins", "/pinctrl/pwm0/pwm0m1-pins", "/pinctrl/pwm1", "/pinctrl/pwm1/pwm1m0-pins", "/pinctrl/pwm1/pwm1m1-pins", "/pinctrl/pwm10/pwm10m1-pins", "/pinctrl/pwm11/pwm11m1-pins", "/pinctrl/pwm2/pwm2m1-pins", "/pinctrl/pwm3/pwm3m1-pins", "/pinctrl/pwm4/pwm4m1-pins", "/pinctrl/pwm5/pwm5m1-pins", "/pinctrl/pwm6/pwm6m1-pins", "/pinctrl/pwm7/pwm7m1-pins", "/pinctrl/pwm8/pwm8m1-pins", "/pinctrl/pwm9/pwm9m1-pins", "/pinctrl/rgmii/rgmiim0-bus2", "/pinctrl/rgmii/rgmiim0-bus4", "/pinctrl/rgmii/rgmiim0-mclkinout", "/pinctrl/rgmii/rgmiim0-miim", "/pinctrl/rgmii/rgmiim0-rxer", "/pinctrl/rgmii/rgmiim1-mclkinout", "/pinctrl/rgmii/rgmiim1-rxer", "/pinctrl/rmii", "/pinctrl/rmii/rmiim0-bus2", "/pinctrl/rmii/rmiim0-miim", "/pinctrl/rmii/rmiim1-bus2", "/pinctrl/rmii/rmiim1-miim", "/pinctrl/sdio/sdio-det", "/pinctrl/sdio/sdio-pwr", "/pinctrl/sdmmc-pwr", "/pinctrl/sdmmc-pwr/sdmmc-pwr", "/pinctrl/sdmmc0/sdmmc0-pwr", "/pinctrl/spi0-hs/spi0m1-pins", "/pinctrl/spi0-hs/spi0m2-pins", "/pinctrl/spi0/spi0m1-cs0", "/pinctrl/spi0/spi0m1-cs1", "/pinctrl/spi0/spi0m1-pins", "/pinctrl/spi0/spi0m2-cs0", "/pinctrl/spi0/spi0m2-cs1", "/pinctrl/spi0/spi0m2-pins", "/pinctrl/spi1-hs/spi1m1-pins", "/pinctrl/spi1-hs/spi1m2-pins", "/pinctrl/spi1/spi1m1-cs0", "/pinctrl/spi1/spi1m1-cs1", "/pinctrl/spi1/spi1m1-pins", "/pinctrl/spi1/spi1m2-cs0", "/pinctrl/spi1/spi1m2-cs1", "/pinctrl/spi1/spi1m2-pins", "/pinctrl/uart1/uart1m1-ctsn", "/pinctrl/uart1/uart1m1-rtsn", "/pinctrl/uart1/uart1m1-xfer", "/pinctrl/uart2/uart2m0-xfer", "/pinctrl/uart3/uart3m1-ctsn", "/pinctrl/uart3/uart3m1-rtsn", "/pinctrl/uart3/uart3m1-xfer", "/pinctrl/uart3/uart3m2-ctsn", "/pinctrl/uart3/uart3m2-rtsn", "/pinctrl/uart3/uart3m2-xfer", "/pinctrl/uart4/uart4m1-ctsn", "/pinctrl/uart4/uart4m1-rtsn", "/pinctrl/uart4/uart4m1-xfer", "/pinctrl/uart4/uart4m2-ctsn", "/pinctrl/uart4/uart4m2-rtsn", "/pinctrl/uart4/uart4m2-xfer", "/pinctrl/uart5/uart5m1-ctsn", "/pinctrl/uart5/uart5m1-rtsn", "/pinctrl/uart5/uart5m1-xfer", "/pinctrl/uart5/uart5m2-ctsn", "/pinctrl/uart5/uart5m2-rtsn", "/pinctrl/uart5/uart5m2-xfer", "/pinctrl/wireless-wlan", "/pinctrl/wireless-wlan/wifi-wake-host"]
+
+[[missing_drivers]]
+driver = "lt6911c"
+description = "Lontium LT6911C/UXC HDMI-to-MIPI-CSI V4L2 bridge driver"
+shipped_evidence = ["lontium, lt6911", "lontium,lt6911c", "lt6911c_parse_of", "lt6911uxc.debug"]
+present_in_upstream_c_source = false
+
+[[missing_drivers]]
+driver = "gl_hw_info"
+description = "GL.iNet hardware/factory-data platform driver (reads gl_hw DTS node)"
+shipped_evidence = ["gl-hw-info", "gl-hw-info_v1.0", "install gl_hw_info", "remove gl_hw_info"]
+present_in_upstream_c_source = false
+
+# Source: vmlinux_vs_upstream
+# Method: vendor,device strings in vmlinux absent from gl-inet/kernel-4.19 *.c/*.h
+# Reproducibility: software
+# Missing Compatibles
+
+# Nodes Only In Upstream
+
+# Source: dts_diff
+# Method: semantic property comparison (excluding phandle IDs)
+# Reproducibility: software
+# Semantic Property Diffs
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table"
+property_name = "rockchip,bin-scaling-sel"
+shipped_value = "<0x00 0x05 0x01 0x12 0x02 0x09>"
+upstream_value = "<0x00 0x05 0x01 0x12>"
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table"
+property_name = "rockchip,bin-voltage-sel"
+shipped_value = "<0x01 0x00 0x02 0x00>"
+upstream_value = "<0x01 0x00>"
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table/opp-1296000000"
+property_name = "opp-microvolt-L0"
+shipped_value = "<0xe1d48 0xe1d48 0xf4240>"
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table/opp-1296000000"
+property_name = "status"
+shipped_value = "\"disabled\""
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table/opp-1416000000"
+property_name = "opp-microvolt-L0"
+shipped_value = "<0xee098 0xee098 0xf4240>"
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table/opp-1416000000"
+property_name = "status"
+shipped_value = "\"disabled\""
+
+[[semantic_property_diffs]]
+node_path = "/cpu0-opp-table/opp-1512000000"
+property_name = "status"
+shipped_value = "\"disabled\""
+
+[[semantic_property_diffs]]
+node_path = "/cpuinfo"
+property_name = "nvmem-cell-names"
+shipped_value = "\"id\", \"cpu-code\", \"performance\""
+upstream_value = "\"id\", \"cpu-code\""
+
+[[semantic_property_diffs]]
+node_path = "/dwmmc@ffc50000"
+property_name = "max-frequency"
+shipped_value = "<0x8f0d180>"
+upstream_value = "<0xbebc200>"
+
+[[semantic_property_diffs]]
+node_path = "/iommu@ffb51a00"
+property_name = "status"
+shipped_value = "\"disabled\""
+upstream_value = "\"okay\""
+
+[[semantic_property_diffs]]
+node_path = "/reserved-memory/isp"
+property_name = "size"
+shipped_value = "<0x10000000>"
+upstream_value = "<0x1000000>"
+
+[[semantic_property_diffs]]
+node_path = "/rkcif_dvp"
+property_name = "status"
+shipped_value = "\"okay\""
+upstream_value = "\"disabled\""
+
+[[semantic_property_diffs]]
+node_path = "/rkcif_mipi_lvds"
+property_name = "status"
+shipped_value = "\"okay\""
+upstream_value = "\"disabled\""
+
+[[semantic_property_diffs]]
+node_path = "/rkcif_mipi_lvds_sditf"
+property_name = "status"
+shipped_value = "\"okay\""
+upstream_value = "\"disabled\""
+
+[[semantic_property_diffs]]
+node_path = "/watchdog@ff680000"
+property_name = "status"
+shipped_value = "\"okay\""
+upstream_value = "\"disabled\""
+
