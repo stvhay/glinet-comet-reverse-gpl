@@ -1,5 +1,5 @@
 # Binwalk firmware analysis
-# Generated: 2026-03-02T00:40:12.193928+00:00
+# Generated: 2026-12-05T07:10:25.012350+00:00
 
 # Source: binwalk
 # Method: Path(firmware).name
@@ -10,6 +10,11 @@ firmware_file = "glkvm-RM1-1.7.2-1128-1764344791.img"
 # Method: Path(firmware).stat().st_size
 # Reproducibility: software
 firmware_size = 273547736
+
+# Source: filesystem
+# Method: hashlib.sha256 (chunked read)
+# Reproducibility: software
+firmware_sha256 = "6044860b839b7ba74de2ec77b2a0764cd0c16ae27ad0f94deb715429c37e8f19"
 
 # Source: binwalk
 # Method: count lines matching 'squashfs'

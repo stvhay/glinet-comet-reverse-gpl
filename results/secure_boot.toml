@@ -1,5 +1,5 @@
 # Secure Boot Analysis
-# Generated: 2026-03-02T00:42:30.319943+00:00
+# Generated: 2026-12-05T07:10:35.552232+00:00
 
 # Source: secure_boot
 # Method: Path(firmware).name
@@ -31,8 +31,53 @@ uboot_offset = "0x901B4"
 # Reproducibility: software
 optee_offset = "0xFD5B4"
 
-has_otp_node = false
+# Source: device_tree
+# Method: grep 'otp@' in glkvm-RM1-1.7.2-1128-1764344791.img.extracted/49B9B4/system.dtb
+# Reproducibility: software
+has_otp_node = true
 
-has_crypto_node = false
+# Source: device_tree
+# Method: grep 'crypto@' in glkvm-RM1-1.7.2-1128-1764344791.img.extracted/49B9B4/system...
+# Reproducibility: software
+has_crypto_node = true
+
+# Source: device_tree
+# Method: extracted 20 lines after 'otp@' match in glkvm-RM1-1.7.2-1128-1764344791.img....
+# Reproducibility: software
+otp_node_content = "\totp@ff5c0000 {\n\t\tcompatible = \"rockchip,rv1126-otp\";\n\t\treg = <0xff5c0000 0x1000>;\n\t\t#address-cells = <0x01>;\n\t\t#size-cells = <0x01>;\n\t\tclocks = <0x02 0x94 0x02 0x126>;\n\t\tclock-names = \"otp\", \"apb_pclk\";\n\t\tstatus = \"okay\";\n\t\tphandle = <0x11b>;\n\n\t\tcpu-code@2 {\n\t\t\treg = <0x02 0x02>;\n\t\t\tphandle = <0x09>;\n\t\t};\n\n\t\tid@7 {\n\t\t\treg = <0x07 0x10>;\n\t\t\tphandle = <0x08>;\n\t\t};\n\n\t\tcpu-leakage@17 {"
+
+# Source: device_tree
+# Method: extracted 20 lines after 'crypto@' match in glkvm-RM1-1.7.2-1128-1764344791.i...
+# Reproducibility: software
+crypto_node_content = "\t\t\tpd_crypto@13 {\n\t\t\t\treg = <0x0d>;\n\t\t\t\tclocks = <0x02 0xa6 0x02 0xcb 0x02 0x38 0x02 0x39>;\n\t\t\t\tpm_qos = <0x25>;\n\t\t\t};\n\n\t\t\tpd_vi@9 {\n\t\t\t\treg = <0x09>;\n\t\t\t\tclocks = <0x02 0xb4 0x02 0xdd 0x02 0x5f 0x02 0xb5 0x02 0xde 0x02 0x9b 0x02 0x63 0x02 0x67 0x02 0x114 0x02 0xb6 0x02 0xdf 0x02 0x9c>;\n\t\t\t\tpm_qos = <0x26 0x27 0x28>;\n\t\t\t};\n\n\t\t\tpd_vo@10 {\n\t\t\t\treg = <0x0a>;\n\t\t\t\tclocks = <0x02 0xae 0x02 0xd9 0x02 0x5a 0x02 0xaf 0x02 0xda 0x02 0x9a 0x02 0x112 0x02 0xb0 0x02 0xdb 0x02 0x5b>;\n\t\t\t\tpm_qos = <0x29 0x2a 0x2b 0x2c>;\n\t\t\t};\n\n\t\t\tpd_ispp@11 {\n\t\t\t\treg = <0x0b>;\n\t\t\t\tclocks = <0x02 0xba 0x02 0xe1 0x02 0x6b>;"
+
+# Source: fit_dtb
+# Method: extracted from glkvm-RM1-1.7.2-1128-1764344791.img.extracted/8F1B4/system.dtb...
+# Reproducibility: software
+# Bootloader Signature
+uboot_verification_strings = ["  Power cycling is required to initialize partitions after set to complete.", " (required)", "## Error: Secure boot command not specified", "## Verified-boot: %d", "%s signature is wrong: 0x%llX != 0x%llX", "Block device required", "Can't read verified-boot flag, ret=%d", "Destination address required", "FIT: %ssigned, %sconf required", "Recovery required", "Verified-boot requires CONFIG_FIT_SIGNATURE enabled", "a third argument is required which is the address of the", "bad MBR sector signature 0x%02x%02x", "eMMC >= 4.4 required for enhanced user data area", "signature"]
+uboot_key_findings = ["## Verified-boot: %d", "Can't read verified-boot flag, ret=%d", "FIT: %ssigned, %sconf required", "Verified-boot requires CONFIG_FIT_SIGNATURE enabled"]
+optee_secure_boot_strings = ["Not support for set otp flags!", "Not support set hardware read otp flag!", "Not supported key index %d", "Read oem otp key err! keyid: %d. res: 0x%x.", "key index %d has already been write!", "key index %d is empty!", "key index %d is written!", "key index %d read data not equal to write data!", "rk_oem_otp_key_cipher", "rk_oem_otp_key_phys_cipher", "rk_otp_oem_otp_key_is_written", "rk_otp_read_oem_otp_key", "rk_otp_write_oem_otp_key", "rk_set_otp_flags", "secure boot flag has already been write!", "set_secure_boot_enable_flag", "storage_set_oem_hr_otp_flag", "write oem hardware read otp key index %d success!"]
+
+[bootloader_signature]
+image_type = "bootloader"
+algorithm = "sha256,rsa2048"
+key_name = "dev"
+signed_components = "fdt"
+
+# Source: strings
+# Method: gunzip U-Boot | strings | grep -E 'verified|signature|secure.?boot|FIT.*sign|...
+# Reproducibility: software
+# Uboot Verification Strings
+
+# Source: strings
+# Method: gunzip U-Boot | strings | grep -E 'FIT:.*signed|Verified-boot:|Can't read ver...
+# Reproducibility: software
+# Uboot Key Findings
+
+# Source: strings
+# Method: gunzip OP-TEE | strings | grep -E 'secure.?boot|otp.*key|set.*flag|key.*index...
+# Reproducibility: software
+# Optee Secure Boot Strings
 
 

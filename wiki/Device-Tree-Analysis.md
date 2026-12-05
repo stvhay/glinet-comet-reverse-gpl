@@ -7,9 +7,9 @@ Analysis of GL.iNet Comet (RM1) device tree compared to reference Rockchip EVB d
 
 The kernel device tree identifies the hardware as:
 
-- **Model**: rm1[^1]
+- **Model**: Rockchip RV1126 EVB DDR3 V13 Board[^1]
 - **Compatible**: rockchip,rv1126-evb-ddr3-v13[^2]
-- **Reference Board**: Rockchip RV1126 EVB DDR3 V13[^3]
+- **Reference Board**: Rockchip RV1126 EVB DDR3 V13 Board[^3]
 
 ## Customization Level
 
@@ -18,13 +18,13 @@ Minimal customization from reference design.
 ## Analysis
 
 The GL.iNet firmware's device tree shows:
-- Model name changed to "rm1" (product-specific identifier)
+- Model name changed to "Rockchip RV1126 EVB DDR3 V13 Board" (product-specific identifier)
 - Compatible string maintained as "rockchip,rv1126-evb-ddr3-v13" (hardware compatibility identifier)
-- This indicates GL.iNet is using the Rockchip RV1126 EVB DDR3 V13 hardware design with minimal modifications
+- This indicates GL.iNet is using the Rockchip RV1126 EVB DDR3 V13 Board hardware design with minimal modifications
 
 ## GPL Compliance Implications
 
-Device tree uses GPL-2.0+ licensed Rockchip sources. GL.iNet customized model name but maintains hardware compatibility with reference EVB, indicating derivative work with minimal changes.
+Device tree uses GPL-2.0+ licensed Rockchip sources. Firmware model='Rockchip RV1126 EVB DDR3 V13 Board', compatible='rockchip,rv1126-evb-ddr3-v13' (customization level: minimal).
 
 ## Reference Sources
 
@@ -49,6 +49,6 @@ This analysis was performed by:
 
 ## Sources
 
-[^1]: [scripts/analyze_device_tree_diff.py](../scripts/analyze_device_tree_diff.py) - `grep 'model = ' output/dtb/kernel-fit.dts | awk -F'"' '{print $2}'`
-[^2]: [scripts/analyze_device_tree_diff.py](../scripts/analyze_device_tree_diff.py) - `grep 'compatible = ' output/dtb/kernel-fit.dts | awk -F'"' '{print $2}'`
-[^3]: [scripts/analyze_device_tree_diff.py](../scripts/analyze_device_tree_diff.py) - `curl -s https://gitlab.com/firefly-linux/kernel/-/raw/rv1126_rv1109/linux_release_v2.2.5g/arch/arm/boot/dts/rv1126-evb-ddr3-v13.dts | grep 'model = '`
+[^1]: [scripts/analyze_device_tree_diff.py](../scripts/analyze_device_tree_diff.py) - `parsed 'model = ' property from output/dtb/kernel-fit.dts`
+[^2]: [scripts/analyze_device_tree_diff.py](../scripts/analyze_device_tree_diff.py) - `parsed 'compatible = ' property from output/dtb/kernel-fit.dts`
+[^3]: [scripts/analyze_device_tree_diff.py](../scripts/analyze_device_tree_diff.py) - `parsed model from output/test/rv1126-evb-ddr3-v13.dts`
