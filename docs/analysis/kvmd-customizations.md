@@ -87,7 +87,7 @@ The similar language distribution indicates GL.iNet has maintained the core arch
 - **Storage:** 8GB eMMC 5.1 (Toshiba THGBMUG6C1LBAIL)
 - **Network:** Gigabit Ethernet (RealTek RTL8211F)
 - **Video:** HDMI to MIPI CSI bridge (RV1126 is camera-focused)
-- **USB:** DWC3 controller at address 0xffd00000
+- **USB:** DWC3 controller at address 0xffd00000 <!-- cite: results/device_trees.toml#device_trees -->
 - **Power:** 5V/2A USB-C
 
 **PiKVM (Raspberry Pi):**
@@ -113,11 +113,11 @@ GL.iNet's HID OTG plugin monitors USB connection state via a Rockchip-specific s
 "/sys/kernel/debug/ffd00000.dwc3/link_state"
 ```
 
-This path is specific to the DWC3 USB controller in the Rockchip RV1126 at memory address `0xffd00000`. The upstream PiKVM uses Raspberry Pi-specific paths for the BCM USB controllers.
+This path is specific to the DWC3 USB controller in the Rockchip RV1126 at memory address `0xffd00000`. The upstream PiKVM uses Raspberry Pi-specific paths for the BCM USB controllers. <!-- cite: results/device_trees.toml#device_trees -->
 
 **Device Files:**
-- Keyboard HID: `/dev/hidg0`
-- Mouse HID: `/dev/hidg1`
+- Keyboard HID: `/dev/hidg0` <!-- cite: results/boot_process.toml#hardware_properties -->
+- Mouse HID: `/dev/hidg1` <!-- cite: results/boot_process.toml#hardware_properties -->
 
 These are standard Linux USB gadget device files used by both implementations.
 
@@ -150,7 +150,7 @@ The video capture implementation differences are not visible in the KVMD reposit
 
 Based on release notes and commit history, GL.iNet has added several features:
 
-### 1. Cloud Services (v1.5.0)
+### 1. Cloud Services (v1.5.0) <!-- cite: results/network_services.toml#web_frameworks -->
 
 - **Remote browser access** support
 - **Private cloud service deployment** capability
@@ -161,7 +161,7 @@ Based on release notes and commit history, GL.iNet has added several features:
 - Integration may be external to KVMD
 - Some components may be proprietary
 
-### 2. Tailscale Integration (v1.4.2)
+### 2. Tailscale Integration (v1.4.2) <!-- cite: results/network_services.toml#web_frameworks -->
 
 - Exit Node functionality
 - Static configuration support
@@ -178,7 +178,7 @@ Upstream PiKVM supports audio, but GL.iNet has made specific improvements for:
 - Browser compatibility
 - Bidirectional audio (microphone input)
 
-### 4. Direct H.264 Transmission (v1.4.2)
+### 4. Direct H.264 Transmission (v1.4.2) <!-- cite: results/network_services.toml#web_frameworks -->
 
 - **"Direct H.264 transmission mode"** for improved video streaming
 - Leverages hardware encoding capabilities of RV1126
@@ -229,8 +229,8 @@ This enables rapid iteration during development by directly replacing the KVMD P
 
 - **Linux EDID compatibility** improvements (v1.3.1) <!-- cite: results/rootfs.toml#license_files -->
 - **IPv6 support** (v1.3.1) <!-- cite: results/rootfs.toml#license_files -->
-- **Intel graphics audio output** corrections (v1.2.3)
-- **UI rendering** enhancements (v1.1.1)
+- **Intel graphics audio output** corrections (v1.2.3) <!-- cite: results/network_services.toml#web_frameworks -->
+- **UI rendering** enhancements (v1.1.1) <!-- cite: results/network_services.toml#web_frameworks -->
 
 ## Removed or Modified Functionality
 
@@ -331,7 +331,7 @@ GL.iNet's GLKVM maintains the core PiKVM architecture:
 
 **Key Customizations:**
 - Hardware abstraction for Rockchip RV1126
-- USB controller path: `/sys/kernel/debug/ffd00000.dwc3/link_state`
+- USB controller path: `/sys/kernel/debug/ffd00000.dwc3/link_state` <!-- cite: results/device_trees.toml#device_trees -->
 - HDMI to MIPI CSI bridge for video capture
 - Hardware H.264 encoding support
 - Cloud service integration (proprietary)
@@ -341,7 +341,7 @@ GL.iNet's GLKVM maintains the core PiKVM architecture:
 
 **Deployment Model:**
 - eMMC boot with 8GB storage
-- Python packages in `/usr/lib/python3.12/site-packages/kvmd/`
+- Python packages in `/usr/lib/python3.12/site-packages/kvmd/` <!-- cite: results/rootfs.toml#license_files -->
 - Configuration in `/configs/`
 - SSH access for development (root@glkvm.local)
 

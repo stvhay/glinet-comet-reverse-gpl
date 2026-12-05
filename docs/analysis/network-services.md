@@ -34,12 +34,12 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 
 #### 1. KVMD (KVM Daemon) - Web Interface & API
 - **Service**: kvmd (Python-based)
-- **Binary**: `/usr/bin/kvmd`
+- **Binary**: `/usr/bin/kvmd` <!-- cite: results/network_services.toml#web_frameworks -->
 - **Type**: Python script
 - **Primary Ports**:
   - **443/tcp** - HTTPS (nginx reverse proxy)
   - **80/tcp** - HTTP (redirects to HTTPS)
-- **Configuration**: `/etc/kvmd/`
+- **Configuration**: `/etc/kvmd/` <!-- cite: results/network_services.toml#web_frameworks -->
 - **Purpose**: Main KVM control interface and API server
 
 **API Endpoints** (Based on PiKVM architecture):
@@ -57,7 +57,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 
 #### 2. Nginx - Web Server
 - **Service**: nginx
-- **Configuration**: `/etc/kvmd/nginx-kvmd.conf`
+- **Configuration**: `/etc/kvmd/nginx-kvmd.conf` <!-- cite: results/network_services.toml#web_servers -->
 - **Port**: 443/tcp (HTTPS), 80/tcp (HTTP)
 - **Purpose**: Reverse proxy for KVMD, serves web UI
 - **Libraries**: libssl.so.1.1, libcrypto.so.1.1
@@ -65,7 +65,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 #### 3. Janus Gateway - WebRTC
 - **Service**: Janus WebRTC gateway
 - **Version**: 2.0.6 (GPL-3.0) <!-- cite: results/rootfs.toml#shared_libraries -->
-- **Configuration**: Custom plugins in `/usr/lib/janus/`
+- **Configuration**: Custom plugins in `/usr/lib/janus/` <!-- cite: results/network_services.toml#network_services -->
 - **Libraries**:
   - `libjanus_gelfevh.so.2.0.6` - Event handler <!-- cite: results/rootfs.toml#shared_libraries -->
   - `libjanus_wsevh.so.2.0.6` - WebSocket event handler <!-- cite: results/rootfs.toml#shared_libraries -->
@@ -77,21 +77,21 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 - **Likely Port**: 8088/tcp (HTTP), 8089/tcp (HTTPS), 8188/tcp (WebSocket)
 
 #### 4. uStreamer - Video Capture & Streaming
-- **Binary**: `/usr/bin/ustreamer-dump`
+- **Binary**: `/usr/bin/ustreamer-dump` <!-- cite: results/buildroot_upstream.toml#ustreamer_shipped_artifacts -->
 - **Type**: Native binary (ARM)
 - **Purpose**: H.264 video capture and encoding for KVM video stream
 - **Integration**: Works with Janus for WebRTC delivery
 
 #### 5. VNC Server
 - **Service**: kvmd-vnc
-- **Binary**: `/usr/bin/kvmd-vnc`
+- **Binary**: `/usr/bin/kvmd-vnc` <!-- cite: results/network_services.toml#network_services -->
 - **Type**: Python script
 - **Default Port**: 5900/tcp (VNC)
 - **Purpose**: VNC protocol access to KVM console
 - **Authentication**: VNCAuth (typically disabled by default in PiKVM)
 
 #### 6. Live555 RTSP Server
-- **Binary**: `/usr/bin/live555MediaServer`
+- **Binary**: `/usr/bin/live555MediaServer` <!-- cite: results/network_services.toml#network_services -->
 - **Library**: libUsageEnvironment.so, libBasicUsageEnvironment.so, libliveMedia.so, libgroupsock.so
 - **Default Port**: 554/tcp (RTSP), 8554/tcp (alternative)
 - **Purpose**: RTSP streaming for video feeds
@@ -107,14 +107,14 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 - **Status**: Enabled by default
 
 #### 8. mDNS Responder
-- **Binary**: `/usr/bin/mDNSResponder`
-- **Script**: `/usr/bin/gl_mdns`
+- **Binary**: `/usr/bin/mDNSResponder` <!-- cite: results/network_services.toml#network_services -->
+- **Script**: `/usr/bin/gl_mdns` <!-- cite: results/network_services.toml#network_services -->
 - **Port**: 5353/udp (mDNS)
 - **Purpose**: Service discovery, advertises `glkvm.local` hostname
 - **Protocol**: Multicast DNS (Bonjour/Avahi compatible)
 
 #### 9. ZeroTier VPN
-- **Binary**: `/usr/bin/zerotier-one`
+- **Binary**: `/usr/bin/zerotier-one` <!-- cite: results/network_services.toml#network_services -->
 - **Default Port**: 9993/udp
 - **Purpose**: Optional VPN for remote access
 - **Status**: User-configurable, not enabled by default
@@ -123,39 +123,39 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 
 #### 10. SNMP Agent
 - **Libraries**:
-  - `libnetsnmp.so.40.2.0`
-  - `libnetsnmpagent.so.40.2.0`
-  - `libnetsnmphelpers.so.40.2.0`
-  - `libnetsnmpmibs.so.40.2.0`
-  - `libnetsnmptrapd.so.40.2.0`
+  - `libnetsnmp.so.40.2.0` <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libnetsnmpagent.so.40.2.0` <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libnetsnmphelpers.so.40.2.0` <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libnetsnmpmibs.so.40.2.0` <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libnetsnmptrapd.so.40.2.0` <!-- cite: results/rootfs.toml#shared_libraries -->
 - **Binaries**: snmpset, snmptranslate, snmpdelta, snmpdf
 - **Ports**: 161/udp (SNMP), 162/udp (SNMP traps)
 - **Status**: Libraries present, likely disabled by default
 
 #### 11. Bluetooth Services
-- **Library**: `libbluetooth.so.3.18.16`
-- **Binary**: `/usr/bin/bluetoothctl`
-- **Plugin**: `/usr/lib/bluetooth/plugins/sixaxis.so`
+- **Library**: `libbluetooth.so.3.18.16` <!-- cite: results/rootfs.toml#shared_libraries -->
+- **Binary**: `/usr/bin/bluetoothctl` <!-- cite: results/network_services.toml#network_services -->
+- **Plugin**: `/usr/lib/bluetooth/plugins/sixaxis.so` <!-- cite: results/rootfs.toml#shared_libraries -->
 - **Purpose**: Bluetooth peripheral support (keyboards, mice)
 - **Status**: Optional, hardware-dependent
 
 #### 12. D-Bus Message Bus
 - **Libraries**:
-  - `libdbus-1.so.3.19.4`
-  - `libdbus-glib-1.so.2.3.3`
-  - `libdbus-c++-1.so.0.0.0`
+  - `libdbus-1.so.3.19.4` <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libdbus-glib-1.so.2.3.3` <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libdbus-c++-1.so.0.0.0` <!-- cite: results/rootfs.toml#shared_libraries -->
 - **Binaries**: dbus-monitor, dbus-binding-tool
 - **Socket**: Unix domain socket
 - **Purpose**: Inter-process communication
 
 #### 13. STUN Client
-- **Binary**: `/usr/bin/stund`
+- **Binary**: `/usr/bin/stund` <!-- cite: results/network_services.toml#network_services -->
 - **Purpose**: NAT traversal for WebRTC
 - **External Ports**: 3478/udp (STUN), 3479/udp
 - **Direction**: Outbound connections to STUN servers
 
 #### 14. iPerf3 Server
-- **Library**: `libiperf.so.0.0.0`
+- **Library**: `libiperf.so.0.0.0` <!-- cite: results/rootfs.toml#shared_libraries -->
 - **Port**: 5201/tcp (default)
 - **Purpose**: Network performance testing
 - **Status**: Tool available, server likely disabled
@@ -163,7 +163,7 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 ### Cloud/Remote Access Services
 
 #### 15. GL.iNet Cloud Service
-- **Binary**: `/usr/bin/gl-cloud` (Lua bytecode)
+- **Binary**: `/usr/bin/gl-cloud` (Lua bytecode) <!-- cite: results/network_services.toml#network_services -->
 - **Purpose**: GL.iNet proprietary cloud access ("AstroWarp")
 - **Protocol**: HTTPS outbound
 - **Features**: Remote access without VPN/port forwarding
@@ -177,9 +177,9 @@ The Comet exposes HTTPS (443), SSH (22), and WebRTC services. The web API requir
 ## Web Server & API Details
 
 ### Nginx Configuration
-- **Config Location**: `/etc/kvmd/nginx-kvmd.conf`
+- **Config Location**: `/etc/kvmd/nginx-kvmd.conf` <!-- cite: results/network_services.toml#web_servers -->
 - **SSL/TLS**: Self-signed certificate (likely)
-- **Certificate Location**: `/etc/kvmd/` (typical PiKVM location)
+- **Certificate Location**: `/etc/kvmd/` (typical PiKVM location) <!-- cite: results/network_services.toml#web_servers -->
 - **Reverse Proxy**: Proxies requests to KVMD daemon
 
 ### KVMD HTTP API
@@ -209,7 +209,7 @@ Based on PiKVM architecture, the following endpoints exist:
 
 ### Web Interface / API Authentication
 - **Method**: HTTP Basic Authentication (htpasswd-style)
-- **Storage**: `/etc/kvmd/htpasswd` (encrypted passwords)
+- **Storage**: `/etc/kvmd/htpasswd` (encrypted passwords) <!-- cite: results/network_services.toml#sensitive_files -->
 - **Default User**: `admin` (user-set password on first boot)
 - **Management Tool**: `kvmd-htpasswd`
   - `kvmd-htpasswd set <user>` - Change password
@@ -249,13 +249,13 @@ Based on PiKVM architecture, the following endpoints exist:
 ### Debug Tools Present
 
 #### GDB Debugger
-- **Binary**: `/usr/bin/gdb`
+- **Binary**: `/usr/bin/gdb` <!-- cite: results/rootfs.toml#gpl_binaries -->
 - **Status**: Full GNU debugger with symbols
 - **Risk**: Can be used to analyze running processes
 - **Mitigation**: Requires SSH access (authenticated)
 
 #### Valgrind Profiling
-- **Tool**: `/usr/bin/callgrind_control`
+- **Tool**: `/usr/bin/callgrind_control` <!-- cite: results/rootfs.toml#gpl_binaries -->
 - **Purpose**: Performance profiling and memory debugging
 - **Risk**: Information disclosure about process internals
 
@@ -263,10 +263,10 @@ Based on PiKVM architecture, the following endpoints exist:
 - **strace**: Not found in binary list
 - **lsof**: Not found in binary list
 - **tcpdump**: Not found in binary list
-- **procrank**: `/usr/bin/procrank` (memory ranking)
+- **procrank**: `/usr/bin/procrank` (memory ranking) <!-- cite: results/rootfs.toml#rootfs_path -->
 
 ### Development Binaries (Should be removed in production)
-- `/usr/bin/gdb` - GNU Debugger
+- `/usr/bin/gdb` - GNU Debugger <!-- cite: results/rootfs.toml#gpl_binaries -->
 - Debug symbols present in binaries ("not stripped")
 - Test binaries: `rkmedia_*_test`, `mpi_*_test`
 - Factory test tools: `FactoryTest-*`
@@ -281,9 +281,9 @@ Based on PiKVM architecture, the following endpoints exist:
 
 ### Firewall Tools
 - **iptables**: Libraries present
-  - `libip4tc.so.0.1.0` - IPv4 tables
-  - `libip6tc.so.0.1.0` - IPv6 tables
-  - `libiptc.so.0.0.0` - Common iptables
+  - `libip4tc.so.0.1.0` - IPv4 tables <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libip6tc.so.0.1.0` - IPv6 tables <!-- cite: results/rootfs.toml#shared_libraries -->
+  - `libiptc.so.0.0.0` - Common iptables <!-- cite: results/rootfs.toml#shared_libraries -->
 - **Status**: Tools available, rules unknown without runtime analysis
 
 ### Expected Default Policy

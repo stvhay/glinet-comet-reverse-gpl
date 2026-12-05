@@ -22,7 +22,7 @@ BusyBox provides most shell utilities as a single binary with symlinks.
 
 | Property | Value |
 |----------|-------|
-| Location | /usr/bin/coreutils |
+| Location | /usr/bin/coreutils | <!-- cite: results/rootfs.toml#gpl_binaries -->
 | Size | 1,050,516 bytes |
 | License | GPL-3.0+ |
 
