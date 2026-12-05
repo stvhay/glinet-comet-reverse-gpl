@@ -41,7 +41,7 @@ class VerificationError:
 
 
 # Directories to skip when scanning for documentation
-SKIP_SUBDIRS = {"plans", "reviews", "archive", "quality"}
+SKIP_SUBDIRS = {"plans", "reviews", "archive", "quality", "reports"}
 
 # Pattern for full citation comments: <!-- cite: results/file.toml#field -->
 CITATION_COMMENT_RE = re.compile(r"<!--\s*cite:\s*(.+?)\s*-->")
@@ -49,13 +49,19 @@ CITATION_COMMENT_RE = re.compile(r"<!--\s*cite:\s*(.+?)\s*-->")
 # Pattern for individual references within a citation: file.toml#field
 CITATION_REF_RE = re.compile(r"([\w./-]+\.toml)#(\w+)")
 
+# External HTTP(S) URLs stripped prior to uncited-fact pattern matching
+URL_RE = re.compile(r"https?://[^\s)\]>]+")
+
 # Patterns that suggest factual claims needing citations
 UNCITED_FACT_PATTERNS = [
-    (re.compile(r"0x[0-9a-fA-F]{2,}"), "hex offset"),
-    (re.compile(r"\d+\.\d+\.\d+"), "version string"),
+    (re.compile(r"\b0x[0-9a-fA-F]{2,}\b"), "hex offset"),
+    (re.compile(r"(?<!\d\.)\b\d+\.\d+\.\d+\b(?!\.\d)"), "version string"),
     (re.compile(r"\b[a-f0-9]{40,64}\b"), "SHA hash"),
     (re.compile(r"/(?:usr|etc|var|opt|boot|dev|proc|sys)/\S+"), "absolute path"),
 ]
+
+# Non-analysis TOML files ignored during results freshness checks
+SKIP_RESULT_FILES = {".manifest.toml", "test.toml"}
 
 
 def find_markdown_docs(docs_dir: Path) -> list[Path]:
@@ -176,6 +182,73 @@ def has_adjacent_citation(lines: list[str], line_idx: int) -> bool:
     return bool(line_idx + 1 < len(lines) and CITATION_COMMENT_RE.search(lines[line_idx + 1]))
 
 
+def check_results_freshness(
+    committed_dir: Path,
+    regenerated_dir: Path,
+) -> list[VerificationError]:
+    """Compare regenerated TOML results against committed versions for drift.
+
+    Parses TOML documents to plain Python values so header timestamp comments
+    do not cause spurious diffs while any key/value drift fails the check.
+    """
+    errors: list[VerificationError] = []
+    if not regenerated_dir.exists():
+        return errors
+
+    for regen_path in sorted(regenerated_dir.glob("*.toml")):
+        if regen_path.name in SKIP_RESULT_FILES:
+            continue
+        committed_path = committed_dir / regen_path.name
+        if not committed_path.exists():
+            errors.append(
+                VerificationError(
+                    file_path=committed_path,
+                    line_number=0,
+                    check="results_freshness",
+                    message=f"Committed result missing: {committed_path}",
+                    severity="error",
+                )
+            )
+            continue
+
+        try:
+            committed_data: dict[str, Any] = tomlkit.loads(
+                committed_path.read_text(encoding="utf-8")
+            ).unwrap()
+            regen_data: dict[str, Any] = tomlkit.loads(
+                regen_path.read_text(encoding="utf-8")
+            ).unwrap()
+        except (tomlkit.exceptions.ParseError, ValueError) as exc:
+            errors.append(
+                VerificationError(
+                    file_path=committed_path,
+                    line_number=0,
+                    check="results_freshness",
+                    message=f"Failed to parse TOML during freshness check: {exc}",
+                    severity="error",
+                )
+            )
+            continue
+
+        all_keys = sorted(set(committed_data) | set(regen_data))
+        for key in all_keys:
+            if committed_data.get(key) != regen_data.get(key):
+                errors.append(
+                    VerificationError(
+                        file_path=committed_path,
+                        line_number=0,
+                        check="results_freshness",
+                        message=(
+                            f"Field '{key}' drifted from regenerated analysis "
+                            f"(re-run analysis scripts and commit updated {committed_path})"
+                        ),
+                        severity="error",
+                    )
+                )
+
+    return errors
+
+
 def check_uncited_facts(doc_path: Path) -> list[VerificationError]:
     """Scan for factual claims that lack adjacent citations."""
     warnings = []
@@ -190,8 +263,9 @@ def check_uncited_facts(doc_path: Path) -> list[VerificationError]:
         if in_code_block:
             continue
 
+        scan_line = URL_RE.sub("", line)
         for pattern, description in UNCITED_FACT_PATTERNS:
-            if pattern.search(line) and not has_adjacent_citation(lines, line_idx):
+            if pattern.search(scan_line) and not has_adjacent_citation(lines, line_idx):
                 warnings.append(
                     VerificationError(
                         file_path=doc_path,
@@ -222,10 +296,23 @@ def main() -> int:
         help="Additional wiki directory to scan",
     )
     parser.add_argument(
+        "--files",
+        type=Path,
+        nargs="*",
+        default=[],
+        help="Additional individual Markdown files to scan (e.g., README.md)",
+    )
+    parser.add_argument(
         "--results-dir",
         type=Path,
         default=Path("results"),
         help="Results directory containing TOML files (default: results)",
+    )
+    parser.add_argument(
+        "--compare-results",
+        type=Path,
+        default=None,
+        help="Optional directory of freshly regenerated TOML files to check for drift",
     )
     parser.add_argument(
         "--strict",
@@ -242,8 +329,11 @@ def main() -> int:
         doc_files.extend(find_markdown_docs(args.docs_dir))
     if args.wiki_dir and args.wiki_dir.exists():
         doc_files.extend(find_markdown_docs(args.wiki_dir))
+    for extra_file in args.files:
+        if extra_file.exists() and extra_file not in doc_files:
+            doc_files.append(extra_file)
 
-    if not doc_files:
+    if not doc_files and args.compare_results is None:
         print("No documentation files found.")
         return 0
 
@@ -257,6 +347,10 @@ def main() -> int:
     all_errors.extend(
         check_citation_integrity(all_citations, project_root, results_dir=args.results_dir)
     )
+
+    # Check results freshness if regenerated results directory provided
+    if args.compare_results is not None:
+        all_errors.extend(check_results_freshness(args.results_dir, args.compare_results))
 
     # Check for uncited facts
     for doc in doc_files:
