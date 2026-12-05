@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Tests for scripts/verify_traceability.py — citation verifier."""
 
-import sys
 from pathlib import Path
 
 import tomlkit
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from verify_traceability import (
     check_citation_integrity,
     check_uncited_facts,

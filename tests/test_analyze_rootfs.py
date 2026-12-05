@@ -1,16 +1,11 @@
 """Tests for scripts/analyze_rootfs.py."""
 
-import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 import tomlkit
-
-# Add scripts directory to path so we can import the module
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analyze_rootfs import (
     COMPLEX_FIELDS,
     SIMPLE_FIELDS,

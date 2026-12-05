@@ -1,10 +1,6 @@
 """Unit tests for scripts/analyze_kernel_drivers.py."""
 
 import struct
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from analyze_kernel_drivers import (
     KALLSYMS_TOKEN_COUNT,

@@ -2,11 +2,7 @@
 """Tests for scripts/lib/extraction.py."""
 
 import gzip
-import sys
 from pathlib import Path
-
-# Add scripts directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from lib.extraction import (
     extract_firmware_component,

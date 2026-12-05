@@ -1,13 +1,9 @@
 """Unit tests for scripts/analyze_ustreamer.py."""
 
 import struct
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
 from analyze_ustreamer import (
     ELF32_SHDR_FMT,
     ELF32_SYM_FMT,
