@@ -17,6 +17,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 from verify_bsp_repos import (
     BUILDROOT_KNOWN_TREE_SHA,
     KERNEL_KNOWN_TREE_SHA,
+    ExtraCheck,
+    RmCheck,
+    add_repo_section,
     build_toml,
     clone_shallow,
     count_commits,
@@ -383,6 +386,56 @@ class TestRepoNameFromUrl:
     def test_url_with_query_params(self) -> None:
         """Test URL with query parameters."""
         assert repo_name_from_url("https://github.com/gl-inet/repo.git?ref=main") == "repo"
+
+
+class TestAddRepoSection:
+    """Test add_repo_section() with RmCheck and ExtraCheck dataclasses."""
+
+    def test_populates_named_checks_and_extras(self) -> None:
+        """Test that RmCheck and ExtraCheck populate expected TOML keys."""
+        doc = tomlkit.document()
+        info = {
+            "commit": "abc123",
+            "author_name": "Dev",
+            "author_email": "dev@example.com",
+            "author_date": "2026-01-23T15:04:30+08:00",
+            "subject": "first commit",
+            "tree_sha": "tree123",
+        }
+
+        add_repo_section(
+            doc,
+            prefix="kernel",
+            label="Kernel Repo",
+            url="https://github.com/gl-inet/kernel-4.19.git",
+            bsp_commit="bsp123",
+            issue_url="https://github.com/gl-inet/kernel-4.19/issues/1",
+            info=info,
+            files=["a.dts", "b.c"],
+            commit_count=1,
+            rm1_checks=[
+                RmCheck(
+                    field_suffix="rm1_dts",
+                    method_comment="search for RM1 DTS",
+                    patterns=["*rm1*"],
+                    found_files=["a.dts"],
+                )
+            ],
+            extra_checks=[
+                ExtraCheck(
+                    field_suffix="tree_sha_unchanged",
+                    source_comment="compare tree SHA",
+                    method_comment="matches baseline",
+                    value=True,
+                )
+            ],
+        )
+
+        parsed = tomlkit.loads(tomlkit.dumps(doc))
+        assert parsed["kernel_rm1_dts_found"] is True
+        assert parsed["kernel_rm1_dts_files"] == ["a.dts"]
+        assert parsed["kernel_tree_sha_unchanged"] is True
+        assert parsed["kernel_total_files"] == 2
 
 
 class TestBuildToml:
