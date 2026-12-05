@@ -50,6 +50,17 @@ GL.iNet must provide source code to any customer who requests it. This is their 
 
 **[Read the full compliance analysis →](docs/GPL-COMPLIANCE-ANALYSIS.md)**
 
+## Clean-Room DIY Reconstruction
+
+Rather than waiting on GL.iNet to release every missing GPL component, this repository also maintains a clean-room reconstruction track derived strictly from black-box analysis scripts in `scripts/`:
+
+- **RM1 v1.7.2 DTB parity overlay** — [rv1126-gl-rm1-v1.7.2-parity.dtsi](diy/kernel/rv1126-gl-rm1-v1.7.2-parity.dtsi) resolves all 15 semantic property differences against `gl-inet/kernel-4.19` (compile-verified via `cpp + dtc`). <!-- cite: results/kernel_upstream.toml#semantic_property_diff_count -->
+- **`gl_hw_info` driver (GPL-2.0-only)** — [Spec](docs/diy/gl-hw-info-spec.md) and clean-room Linux 4.19 implementation [gl_hw_info.c](diy/kernel/drivers/misc/gl_hw_info.c) (12 functions, 14 procfs keys). <!-- cite: results/kernel_drivers.toml#gl_hw_info_function_count -->
+- **`lt6911c` HDMI bridge driver (GPL-2.0-only)** — [Spec](docs/diy/lt6911c-spec.md) and clean-room Linux 4.19 V4L2 subdev driver [lt6911c.c](diy/kernel/drivers/media/i2c/lt6911c.c) (29-function call graph, I2C register sequence, 6 modes, 8 sysfs attributes). <!-- cite: results/kernel_drivers.toml#lt6911c_custom_function_count -->
+- **`uStreamer 6.37` RV1126 encoder spec** — [Spec](docs/diy/ustreamer-rv1126-spec.md) mapping all 11 RV1126 backend functions and 19 `RK_MPI_*` imports extracted from ELF/DWARF metadata. <!-- cite: results/ustreamer_rv1126.toml#rv1126_function_count --> <!-- cite: results/ustreamer_rv1126.toml#rk_mpi_import_count -->
+
+See **[docs/diy/README.md](docs/diy/README.md)** for full status, integration notes, and reproduction commands.
+
 ## Run Your Own Analysis
 
 ```bash
@@ -57,7 +68,17 @@ nix develop
 ./scripts/analyze.sh
 ```
 
-Results go to `output/`. See the **[Wiki](https://github.com/stvhay/glinet-comet-reverse-gpl/wiki)** for detailed usage and analysis reports.
+Core firmware analysis outputs go to `output/` (cached TOML results in `results/`). Standalone parity, driver, and binary analyzers can also be run individually:
+
+```bash
+uv run python3 scripts/analyze_kernel_upstream.py --write      # Kernel & DTB parity vs. gl-inet/kernel-4.19
+uv run python3 scripts/analyze_buildroot_upstream.py --write   # 42-package Buildroot copyleft parity audit
+uv run python3 scripts/analyze_kernel_drivers.py --write       # vmlinux kallsyms & unpublished driver decode
+uv run python3 scripts/analyze_ustreamer.py --write            # uStreamer RV1126 ELF/DWARF analyzer
+./scripts/ghidra/run_ghidra_analysis.sh                        # Headless Ghidra decompilation & cross-ref
+```
+
+See the **[Wiki](https://github.com/stvhay/glinet-comet-reverse-gpl/wiki)** for detailed usage and analysis reports.
 
 ## Contributing
 
@@ -82,11 +103,11 @@ This rigor is essential for GPL compliance analysis where accuracy directly impa
 
 ## Legal
 
-This repository contains only scripts and documentation. No proprietary code or binaries are included.
+This repository contains analysis scripts, documentation, and clean-room open-source implementations under `diy/` derived strictly from black-box analysis. No proprietary code or binaries are included.
 
 ## License
 
-**AGPL-3.0 with Military Use Restrictions**
+**AGPL-3.0 with Military Use Restrictions** (default for scripts and documentation)
 
 This project is licensed under the GNU Affero General Public License v3.0 with additional restrictions prohibiting military, weapons, and paramilitary use.
 
@@ -94,4 +115,6 @@ This project is licensed under the GNU Affero General Public License v3.0 with a
 - [LICENSE.ADDENDUM.md](LICENSE.ADDENDUM.md) - Additional restrictions
 - [RELICENSING.md](RELICENSING.md) - Relicensing notice (from GPL-2.0)
 
-**Non-OSI Compliant:** The additional restrictions make this license non-compliant with the Open Source Definition. This is intentional.
+**Kernel DIY Exception:** Drop-in Linux kernel drivers and Device Tree overlays under `diy/kernel/` are licensed under standard **`GPL-2.0-only`** (`SPDX-License-Identifier: GPL-2.0-only`) for compatibility with Linux 4.19.
+
+**Non-OSI Compliant:** The additional restrictions on the main repository make its default license non-compliant with the Open Source Definition. This is intentional.
