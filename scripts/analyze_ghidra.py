@@ -6,7 +6,7 @@ Usage: ./scripts/analyze_ghidra.py [firmware.img] [--format FORMAT]
 This script:
 1. Invokes run_ghidra_analysis.sh to run Ghidra headless analysis
 2. Reads JSON intermediates from results/ghidra/
-3. Produces results/ghidra_analysis.toml with structured findings
+3. Produces results/ghidra.toml with structured findings
 
 Arguments:
     firmware.img      Path to firmware file (optional, downloads default if not provided)
@@ -98,8 +98,10 @@ def _parse_ko_json(data: dict[str, Any], json_file: Path, analysis: GhidraAnalys
     """Parse a single kernel module JSON file into the analysis."""
     binary_name = data.get("binary", json_file.stem)
 
-    init_func = data["module_init"].get("name") if data.get("module_init") else None
-    exit_func = data["module_exit"].get("name") if data.get("module_exit") else None
+    module_init = data.get("module_init")
+    module_exit = data.get("module_exit")
+    init_func = module_init.get("name") if isinstance(module_init, dict) else None
+    exit_func = module_exit.get("name") if isinstance(module_exit, dict) else None
 
     exported = [s.get("name", "") for s in data.get("exported_symbols", [])]
     gpl_syms = [s.get("name", "") for s in data.get("exported_symbols", []) if s.get("is_gpl")]
@@ -175,11 +177,12 @@ def _parse_uboot(results_dir: Path, analysis: GhidraAnalysis) -> int:
 
     analysis.uboot_analyzed = True
     analysis.uboot_command_count = len(data.get("commands", []))
-    analysis.uboot_function_count = data.get("function_count", 0)
+    uboot_func_count = int(data.get("function_count", 0))
+    analysis.uboot_function_count = uboot_func_count
     analysis.add_metadata("uboot_analyzed", "ghidra", "presence of uboot.json in results/ghidra/")
     analysis.add_metadata("uboot_command_count", "ghidra", "count of commands in uboot.json")
     analysis.add_metadata("uboot_function_count", "ghidra", "function_count field in uboot.json")
-    return data.get("function_count", 0)
+    return uboot_func_count
 
 
 def _parse_struct_headers(results_dir: Path, analysis: GhidraAnalysis) -> None:
@@ -187,8 +190,8 @@ def _parse_struct_headers(results_dir: Path, analysis: GhidraAnalysis) -> None:
     for json_file in sorted(results_dir.glob("structs_*.json")):
         try:
             data = json.loads(json_file.read_text())
-            if data.get("header_content"):
-                header_name = json_file.stem.replace("structs_", "") + ".h"
+            if data.get("struct_count", 0) > 0 and data.get("header_content"):
+                header_name = json_file.stem.removeprefix("structs_") + ".h"
                 analysis.reconstructed_headers.append(header_name)
         except (json.JSONDecodeError, OSError):
             continue
@@ -207,7 +210,10 @@ def parse_ghidra_results(results_dir: Path, analysis: GhidraAnalysis) -> None:
 
     _parse_kernel_modules(results_dir, analysis)
     total_functions, total_gpl_strings = _parse_generic_totals(results_dir)
-    total_functions += _parse_uboot(results_dir, analysis)
+    uboot_functions = _parse_uboot(results_dir, analysis)
+    # Avoid double-counting U-Boot functions when generic_uboot.json is also present
+    if not (results_dir / "generic_uboot.json").exists():
+        total_functions += uboot_functions
 
     analysis.total_functions_found = total_functions
     analysis.total_gpl_strings_found = total_gpl_strings
@@ -215,7 +221,7 @@ def parse_ghidra_results(results_dir: Path, analysis: GhidraAnalysis) -> None:
         analysis.add_metadata(
             "total_functions_found",
             "ghidra",
-            "sum of function_count across all generic_*.json",
+            "sum of function_count across generic_*.json (plus uboot.json if absent)",
         )
     if total_gpl_strings > 0:
         analysis.add_metadata(
@@ -223,8 +229,26 @@ def parse_ghidra_results(results_dir: Path, analysis: GhidraAnalysis) -> None:
             "ghidra",
             "sum of gpl_strings across all generic_*.json",
         )
+    if analysis.kernel_module_interfaces:
+        analysis.add_metadata(
+            "kernel_module_interfaces",
+            "ghidra",
+            "parsed from ko_*.json files in results/ghidra/",
+        )
+    if analysis.gpl_symbol_usage:
+        analysis.add_metadata(
+            "gpl_symbol_usage",
+            "ghidra",
+            "GPL-flagged symbols extracted from ko_*.json files",
+        )
 
     _parse_struct_headers(results_dir, analysis)
+    if analysis.reconstructed_headers:
+        analysis.add_metadata(
+            "reconstructed_headers",
+            "ghidra",
+            "non-empty struct headers from structs_*.json files",
+        )
 
 
 SIMPLE_FIELDS = [
@@ -284,7 +308,8 @@ class GhidraScript(AnalysisScript):
                 )
                 info("Ghidra analysis completed successfully")
             except subprocess.CalledProcessError as e:
-                warn(f"Ghidra analysis failed: {e.stderr[:500]}")
+                stderr_preview = (e.stderr or "")[:500]
+                warn(f"Ghidra analysis failed: {stderr_preview}")
                 warn("Attempting to parse any partial results")
             except FileNotFoundError:
                 error("analyzeHeadless not found — run within 'nix develop' shell")
@@ -296,6 +321,15 @@ class GhidraScript(AnalysisScript):
         parse_ghidra_results(results_dir, analysis)
 
         return analysis
+
+
+def analyze() -> dict[str, Any]:
+    """Template framework entry point: parse existing results/ghidra/ intermediates."""
+    project_root = Path(__file__).parent.parent
+    results_dir = project_root / "results" / "ghidra"
+    result = GhidraAnalysis()
+    parse_ghidra_results(results_dir, result)
+    return result.to_dict()
 
 
 if __name__ == "__main__":

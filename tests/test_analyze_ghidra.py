@@ -198,6 +198,49 @@ class TestParseGhidraResults:
         assert analysis.kernel_modules_analyzed == 0
         assert analysis.uboot_analyzed is False
 
+    def test_no_uboot_double_counting(self, tmp_path: Path) -> None:
+        results_dir = tmp_path / "results" / "ghidra"
+        results_dir.mkdir(parents=True)
+        (results_dir / "uboot.json").write_text(json.dumps(SAMPLE_UBOOT_JSON))
+        generic_uboot = {**SAMPLE_GENERIC_JSON, "binary": "u-boot.bin", "function_count": 150}
+        (results_dir / "generic_uboot.json").write_text(json.dumps(generic_uboot))
+        (results_dir / "generic_test_driver.json").write_text(json.dumps(SAMPLE_GENERIC_JSON))
+
+        analysis = GhidraAnalysis(firmware_file="test.img", firmware_size=1024)
+        parse_ghidra_results(results_dir, analysis)
+
+        # 42 (test_driver) + 150 (uboot) = 192, NOT 342
+        assert analysis.total_functions_found == 192
+        assert analysis.uboot_function_count == 150
+
+    def test_struct_headers_skip_empty_structs(self, tmp_path: Path) -> None:
+        results_dir = tmp_path / "results" / "ghidra"
+        results_dir.mkdir(parents=True)
+        (results_dir / "structs_empty.json").write_text(
+            json.dumps(
+                {
+                    "binary": "empty.ko",
+                    "struct_count": 0,
+                    "header_content": "/* empty boilerplate */",
+                }
+            )
+        )
+        (results_dir / "structs_real.json").write_text(
+            json.dumps(
+                {
+                    "binary": "real.ko",
+                    "struct_count": 2,
+                    "header_content": "typedef struct { int a; } foo_t;",
+                }
+            )
+        )
+
+        analysis = GhidraAnalysis(firmware_file="test.img", firmware_size=1024)
+        parse_ghidra_results(results_dir, analysis)
+
+        assert analysis.reconstructed_headers == ["real.h"]
+        assert "reconstructed_headers" in analysis._source
+
     def test_to_dict_with_modules(self) -> None:
         analysis = GhidraAnalysis(
             firmware_file="test.img",
