@@ -82,10 +82,20 @@ while [[ $# -gt 0 ]]; do
             exit 0
             ;;
         -o)
+            if [[ $# -lt 2 ]]; then
+                error "-o requires a directory argument"
+                usage
+                exit 1
+            fi
             OUTPUT_DIR="$2"
             shift 2
             ;;
         -m)
+            if [[ $# -lt 2 ]]; then
+                error "-m requires a module list argument"
+                usage
+                exit 1
+            fi
             MODULES="$2"
             shift 2
             ;;
@@ -161,10 +171,11 @@ should_run() {
 # Run a Python analysis script that outputs TOML/JSON
 run_python_module() {
     local name="$1"
-    local script="$SCRIPT_DIR/analyze_${name//-/_}.py"
-    local result_file="$RESULTS_DIR/$name.toml"
+    local normalized="${name//-/_}"
+    local script="$SCRIPT_DIR/analyze_${normalized}.py"
+    local result_file="$RESULTS_DIR/${normalized}.toml"
 
-    if [[ ! -x "$script" ]]; then
+    if [[ ! -f "$script" ]]; then
         warn "Module not found: $script"
         FAILED_MODULES+=("$name")
         return 1
@@ -172,15 +183,19 @@ run_python_module() {
 
     # Check if cached result exists and is newer than script
     if [[ -z "$FORCE" ]] && [[ -f "$result_file" ]] && [[ "$result_file" -nt "$script" ]]; then
-        info "Using cached result: $name.toml"
+        info "Using cached result: ${normalized}.toml"
         return 0
     fi
 
     section "Running: $name (Python)"
-    if "$script" "$FIRMWARE" --format toml > "$result_file" 2>&1 | grep -E "^\[|✓" || true; then
-        success "Cached result: $name.toml"
+    # Keep stdout (TOML) separate from stderr (logs) so results/*.toml stays valid TOML
+    local tmp_result="${result_file}.tmp"
+    if uv run python3 "$script" "$FIRMWARE" --format toml > "$tmp_result"; then
+        mv "$tmp_result" "$result_file"
+        success "Cached result: ${normalized}.toml"
         return 0
     else
+        rm -f "$tmp_result"
         error "Failed: $name"
         FAILED_MODULES+=("$name")
         return 1
@@ -191,14 +206,11 @@ run_python_module() {
 # Run analysis modules
 # ==============================================================================
 
-should_run "binwalk" && run_python_module "binwalk"
-should_run "device-trees" && run_python_module "device-trees"
-should_run "uboot" && run_python_module "uboot"
-should_run "rootfs" && run_python_module "rootfs"
-should_run "boot-process" && run_python_module "boot-process"
-should_run "network-services" && run_python_module "network-services"
-should_run "proprietary-blobs" && run_python_module "proprietary-blobs"
-should_run "secure-boot" && run_python_module "secure-boot"
+for mod in binwalk device-trees uboot rootfs boot-process network-services proprietary-blobs secure-boot; do
+    if should_run "$mod"; then
+        run_python_module "$mod" || true
+    fi
+done
 
 # ==============================================================================
 # Render wiki templates
@@ -250,11 +262,11 @@ EOF
         # Extract module description from docstring first line
         desc=$(python3 -c "
 import ast, sys
-with open('$script') as f:
+with open(sys.argv[1]) as f:
     tree = ast.parse(f.read())
 doc = ast.get_docstring(tree)
 print(doc.split(chr(10))[0] if doc else '-')
-" 2>/dev/null || echo "-")
+" "$script" 2>/dev/null || echo "-")
         echo "| \`$name\` | $desc |"
     done
 

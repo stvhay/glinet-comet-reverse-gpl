@@ -19,11 +19,11 @@ TEMPLATES_DIR="$PROJECT_ROOT/templates/wiki"
 OUTPUT_DIR="$PROJECT_ROOT/wiki"
 RENDERER="$SCRIPT_DIR/render_template.py"
 
-# Require Python and render_template.py
-require_command python3
+# Require uv and render_template.py
+require_command uv
 
-# Check for Jinja2 module
-if ! python3 -c "import jinja2" 2>/dev/null; then
+# Check for Jinja2 module in uv-managed environment
+if ! uv run python3 -c "import jinja2" 2>/dev/null; then
     error "Python module 'jinja2' not found"
     error "Please run this script within 'nix develop' shell"
     exit 1
@@ -68,7 +68,7 @@ for template in "${TEMPLATES[@]}"; do
     info "Rendering: $base.md.j2 -> $base.md"
 
     # Render template (capture both stdout and stderr, but let renderer print to stderr)
-    if python3 "$RENDERER" "$template" "$output" 2>&1; then
+    if uv run python3 "$RENDERER" "$template" "$output" 2>&1; then
         SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
     else
         FAILED+=("$template")
