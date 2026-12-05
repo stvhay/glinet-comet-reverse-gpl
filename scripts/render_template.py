@@ -10,13 +10,15 @@ Usage:
 import sys
 import traceback
 from pathlib import Path
+from typing import Any
 
+import tomlkit
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 # Add scripts directory to path so we can import analysis
 sys.path.insert(0, str(Path(__file__).parent))
 
-from analysis import TrackedValue, analyze
+from analysis import TrackedValue, analyze, convert_to_tracked_values
 
 # CLI argument counts
 MIN_ARGS_REQUIRED = 2
@@ -59,13 +61,28 @@ class FootnoteRegistry:
 
         lines = ["\n## Sources\n"]
         for i, (source, method) in enumerate(self.footnotes, 1):
-            script_link = f"[scripts/analyze_{source}.py](../scripts/analyze_{source}.py)"
+            analyze_candidate = Path(f"scripts/analyze_{source}.py")
+            direct_candidate = Path(f"scripts/{source}.py")
+            if not analyze_candidate.exists() and direct_candidate.exists():
+                script_link = f"[scripts/{source}.py](../scripts/{source}.py)"
+            else:
+                script_link = f"[scripts/analyze_{source}.py](../scripts/analyze_{source}.py)"
             if method:
                 lines.append(f"[^{i}]: {script_link} - `{method}`")
             else:
                 lines.append(f"[^{i}]: {script_link}")
 
         return "\n".join(lines)
+
+
+def load_results(name: str, results_dir: Path | None = None) -> dict[str, Any]:
+    """Read a committed TOML results file as TrackedValues without re-running analysis."""
+    base = results_dir if results_dir is not None else Path("results")
+    results_file = base / f"{name}.toml"
+    if not results_file.exists():
+        raise FileNotFoundError(f"Results file not found: {results_file}")
+    raw: dict[str, Any] = tomlkit.loads(results_file.read_text(encoding="utf-8")).unwrap()
+    return convert_to_tracked_values(raw, name)
 
 
 def render_template(template_path: Path, output_path: Path | None = None) -> str:
@@ -112,6 +129,7 @@ def render_template(template_path: Path, output_path: Path | None = None) -> str
 
     # Make functions available to templates
     env.globals["analyze"] = analyze
+    env.globals["load_results"] = load_results
     env.globals["render_footnotes"] = render_footnotes
     env.filters["src"] = src_filter
 
