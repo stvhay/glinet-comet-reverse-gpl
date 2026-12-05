@@ -8,40 +8,15 @@
 
 Closes #
 
-## Implementation plan
+## Verification
 
-<!-- Paste the plan from docs/plans/ (local working directory, not committed). -->
-
-<details>
-<summary>Plan</summary>
-
-<!-- Paste plan content here -->
-
-</details>
+<!-- Paste command verification summary (e.g., ./scripts/quality-check.sh output). -->
 
 ## Checklist
 
-- [ ] Linked to a GitHub issue
-- [ ] Implementation plan included above
-- [ ] `pytest` passes (tests, linting, formatting, shellcheck, coverage)
-- [ ] Conventional commit messages used (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`)
-- [ ] No binary files or proprietary data committed
-- [ ] New analysis results include `_source` and `_method` metadata
-- [ ] `/verification-before-completion` — all claims verified with evidence
-- [ ] `/requesting-code-review` — self-reviewed before submitting
-- [ ] Documentation updated (if applicable)
-
-## Skills used
-
-<!-- Check the skills you used to prepare this PR. -->
-
-- [ ] `/brainstorming`
-- [ ] `/writing-plans`
-- [ ] `/executing-plans`
-- [ ] `/verification-before-completion` (auto-triggered)
-- [ ] `/requesting-code-review`
-- [ ] `/finishing-a-development-branch` (auto-triggered)
-- [ ] `/using-git-worktrees`
-- [ ] `/systematic-debugging`
-- [ ] `/writing-skills` (for skill contributions)
-- [ ] `/writing-clearly-and-concisely`
+- [ ] Linked to a GitHub issue (`Closes #...`)
+- [ ] `./scripts/quality-check.sh` passes (`uv run pytest --cov=scripts --cov-fail-under=60`, `ruff`, `shellcheck`, `mypy scripts/`, `verify_traceability.py --strict`)
+- [ ] Conventional commit messages used (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`) and linear history preserved (rebase-merge)
+- [ ] No binary files (`*.bin`, `*.img`) or credentials committed
+- [ ] New analysis scripts write deterministic `results/*.toml` with source/method metadata
+- [ ] Documentation / wiki updated and strictly cited (if applicable)

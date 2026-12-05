@@ -1,16 +1,16 @@
 # Contributing to GL.iNet Comet GPL Compliance Analysis
 
-This project uses [Claude Code](https://docs.anthropic.com/en/docs/claude-code) with plugins from `github:stvhay/my-claude-plugins` to maintain contribution quality. It uses black box reverse engineering to identify GPL-licensed components in firmware.
+This project uses reproducible black-box reverse engineering to audit GPL/LGPL compliance on the GL.iNet Comet (GL-RM1). AI coding agents (Claude Code, Antigravity, Codex, etc.) and human contributors follow the same methodology in [AGENTS.md](AGENTS.md).
 
 ## Quick Start
 
-1. Clone the repo and run `direnv allow` (requires [Nix](https://nixos.org/download.html))
-2. Run `uv run pytest` to verify the environment (647+ tests)
-3. Install Claude Code plugins from `github:stvhay/my-claude-plugins` (see [CLAUDE.md](CLAUDE.md#plugins) for the list)
+1. Clone the repo and enter `nix develop` (or run `direnv allow`; requires [Nix](https://nixos.org/download.html))
+2. Run `./scripts/quality-check.sh` to verify tests, linting, formatting, `shellcheck`, `mypy`, and strict traceability
+3. *(Optional for Claude Code users)* Install plugins from `github:stvhay/my-claude-plugins` (see [CLAUDE.md](CLAUDE.md#optional-plugins))
 
 ## Workflow
 
-Every change — feature, fix, refactor, docs, or skill — follows this process:
+Every change — feature, fix, refactor, or docs — follows this process:
 
 ### 1. File a GitHub issue
 
@@ -21,43 +21,24 @@ File a GitHub issue describing the problem and proposed solution. Use the approp
 - **[Documentation](.github/ISSUE_TEMPLATE/documentation.yml)** — Template/wiki updates
 - **[Infrastructure](.github/ISSUE_TEMPLATE/infrastructure.yml)** — Tooling improvements
 - **[Chore](.github/ISSUE_TEMPLATE/chore.yml)** — Maintenance, dependencies, refactoring
+- **[Ideation](.github/ISSUE_TEMPLATE/ideation.yml)** — Proposals and exploration
 
-Small fixes can reference an existing issue. [Completed Staff Work](standards/Completed%20Staff%20Work.txt) format preferred.
+Small fixes can reference an existing issue. Completed Staff Work format preferred (present solutions, not open-ended problems).
 
 ### 2. Create a branch
 
-Use `/using-git-worktrees` to create an isolated worktree for your work, or create a branch manually.
+Create a feature branch off `main` (e.g., `git checkout -b feat/my-change`). Never push directly to `main`; `main` enforces linear history via rebase-and-merge PRs.
 
-### 3. Brainstorm the design
+### 3. Design, implement, and test
 
-Run `/brainstorming` to explore the problem space before writing code. This skill asks clarifying questions, considers alternatives, and produces a design you can review before committing to an approach.
+- Encode discoveries into reproducible Python scripts under `scripts/` writing deterministic `results/*.toml`
+- Write synthetic/mocked unit tests under `tests/` (no firmware required in CI)
+- Cite all factual claims in Markdown with `<!-- cite: results/<file>.toml#<field> -->`
+- Run `./scripts/quality-check.sh` and confirm 0 errors and 0 warnings before committing
 
-### 4. Write an implementation plan
+### 4. Open a pull request
 
-Run `/writing-plans` to produce a structured plan in `docs/plans/` (a local working directory, not committed). The plan breaks the work into 2-3 self-contained tasks with exact file paths, code, and test commands. Paste the plan into your PR body when you open it.
-
-### 5. Execute the plan
-
-Run `/executing-plans` to implement the plan with checkpoints between tasks.
-
-### 6. Verify before claiming done
-
-`/verification-before-completion` triggers automatically before any completion claim. It requires running verification commands and confirming output — no "it should work" allowed.
-
-### 7. Self-review
-
-Run `/requesting-code-review` to dispatch a code review subagent that checks your work against the plan and project standards.
-
-### 8. Finalize
-
-`/finishing-a-development-branch` triggers automatically when work is complete. It guides you through merge prep, PR creation, or cleanup.
-
-### 9. Open a pull request
-
-Use the PR template. Include:
-- Reference to the GitHub issue
-- The implementation plan (paste into the collapsible details block)
-- Atomic commits — one logical change per commit
+Use the PR template, link the issue (`Closes #...`), use atomic conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`), wait for CI (`check`, `test`, `analyze`, `traceability`), and rebase-merge.
 
 ---
 

@@ -28,10 +28,11 @@ You are a senior code reviewer for a GPL compliance analysis project (firmware r
 - Safe handling of untrusted binary data
 
 **Project-specific:**
-- All commands work inside `nix develop`
-- Scripts use `shellcheck`-compliant bash
-- No binary files (*.bin, *.img) committed
-- Analysis is reproducible from public firmware URL
+- All commands work inside `nix develop` with `uv run` for Python/pytest
+- `./scripts/quality-check.sh` passes (`pytest` + cov >=60%, `ruff`, `shellcheck`, `mypy scripts/`, `verify_traceability.py --strict`)
+- No binary files (`*.bin`, `*.img`) or credentials (`.claude/docker-config.toml`, `config.env`) committed
+- Every factual claim in docs/wiki cites a valid `results/*.toml` field and is reproducible from scripts
+- `diy/kernel/` remains strictly `GPL-2.0-only` (no AGPL code mixed in)
 
 ## Output Format
 
