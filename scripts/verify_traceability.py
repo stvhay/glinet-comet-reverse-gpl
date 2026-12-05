@@ -41,7 +41,7 @@ class VerificationError:
 
 
 # Directories to skip when scanning for documentation
-SKIP_SUBDIRS = {"plans", "archive", "quality"}
+SKIP_SUBDIRS = {"plans", "reviews", "archive", "quality"}
 
 # Pattern for full citation comments: <!-- cite: results/file.toml#field -->
 CITATION_COMMENT_RE = re.compile(r"<!--\s*cite:\s*(.+?)\s*-->")

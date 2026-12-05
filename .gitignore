@@ -56,8 +56,9 @@ htmlcov/
 !.claude/agents/code-reviewer.md
 !.claude/agents/quick-task.md
 
-# Plans - local working directory, not committed (see CONTRIBUTING.md)
+# Plans and reviews - local working directories, not committed (see CONTRIBUTING.md)
 docs/plans/
+docs/reviews/
 
 # Git worktrees
 .worktrees/
