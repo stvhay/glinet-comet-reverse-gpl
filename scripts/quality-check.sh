@@ -27,10 +27,10 @@ if [ -z "$IN_NIX_SHELL" ]; then
     exec nix develop --command bash "$0" "$@"
 fi
 
-echo "Running pytest (includes all tests + format/lint checks)..."
+echo "Running uv run pytest (includes all tests + format/lint checks)..."
 echo ""
 
-if pytest; then
+if uv run pytest; then
     echo ""
     echo -e "${GREEN}✅✅✅ All quality checks passed! ✅✅✅${NC}"
     echo ""
@@ -41,7 +41,7 @@ else
     echo -e "${RED}❌❌❌ Some quality checks failed ❌❌❌${NC}"
     echo ""
     echo "Quick fixes:"
-    echo "  - See specific failures: pytest tests/test_code_quality.py -v"
+    echo "  - See specific failures: uv run pytest tests/test_code_quality.py -v"
     echo "  - Fix linting: ruff check --fix scripts/ tests/"
     echo "  - Fix formatting: ruff format scripts/ tests/"
     exit 1

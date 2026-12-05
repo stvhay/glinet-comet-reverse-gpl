@@ -33,6 +33,7 @@ UPSTREAM_BRANCH="rv1126_rv1109/linux_release_v2.2.5g"
 
 # Test modes
 FULL_COMPILE=${FULL_COMPILE:-false}
+FAILURES=0
 
 section "Fetch reference DTS"
 
@@ -156,6 +157,7 @@ if [[ "$deriv_bootargs" == "$orig_bootargs" ]]; then
 else
     error "Derivative bootargs differ from original firmware"
     echo "  This indicates the derivative DTS may not accurately represent GL.iNet's customizations"
+    FAILURES=$((FAILURES + 1))
 fi
 
 section "Validate gl_hw node structure"
@@ -190,6 +192,7 @@ for prop in "model" "hdmipatch" "usb_pid" "wan" "flash_size" "factory_data"; do
         success "  ✓ $prop"
     else
         error "  ✗ $prop (missing)"
+        FAILURES=$((FAILURES + 1))
     fi
 done
 
@@ -323,4 +326,9 @@ fi
 echo ""
 if [[ "$FULL_COMPILE" != "true" ]]; then
     info "Run with FULL_COMPILE=true to perform complete compilation test"
+fi
+
+if [[ "$FAILURES" -gt 0 ]]; then
+    error "Derivative DTS validation failed with $FAILURES error(s)"
+    exit 1
 fi
