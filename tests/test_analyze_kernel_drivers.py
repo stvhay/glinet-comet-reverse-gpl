@@ -11,6 +11,9 @@ from analyze_kernel_drivers import (
     KernelSymbol,
     analyze_arm32_function,
     decode_kallsyms,
+    extract_i2c_registers,
+    extract_lt6911c_supported_modes,
+    extract_sysfs_attributes,
     slice_driver_symbols,
 )
 
@@ -177,4 +180,47 @@ def test_slice_driver_symbols_includes_range_and_extras() -> None:
         "make_factory_data",
         "gl_hw_info_probe",
         "gl_hw_info_init",
+    ]
+
+
+def test_extract_i2c_registers_and_modes_and_sysfs() -> None:
+    """Verify I2C register, supported_modes, and sysfs attribute extractors."""
+    rel_base = 0xB0008000
+    buf = bytearray(0x600)
+
+    # Function at 0x100 calling i2c_wr (0x180) with r1=0x80ee and i2c_rd (0x190) with r1=0xa000
+    fn_va = rel_base + 0x100
+    wr_va = rel_base + 0x180
+    rd_va = rel_base + 0x190
+    insns = [
+        _encode_arm_movw(1, 0x80EE),
+        _encode_arm_bl(fn_va + 4, wr_va),
+        0xE3A01CA0,  # MOV r1, #0xa000 (0xa0 ROR 24)
+        _encode_arm_bl(fn_va + 12, rd_va),
+    ]
+    for i, insn in enumerate(insns):
+        struct.pack_into("<I", buf, 0x100 + i * 4, insn)
+
+    sym = KernelSymbol(fn_va, 0x100, 16, "t", "lt6911c_probe")
+    regs = extract_i2c_registers(
+        bytes(buf), sym, rel_base, {wr_va: "i2c_wr.constprop.5", rd_va: "i2c_rd.constprop.6"}
+    )
+    assert regs == ["0x80ee", "0xa000"]
+
+    # supported_modes table at 0x200
+    struct.pack_into("<7I", buf, 0x200, 3840, 2160, 10000, 300000, 4400, 2250, 0)
+    struct.pack_into("<7I", buf, 0x200 + 28, 1920, 1080, 10000, 600000, 2200, 1125, 0)
+    modes = extract_lt6911c_supported_modes(bytes(buf))
+    assert len(modes) == 2
+    assert modes[0]["width"] == 3840 and modes[0]["fps"] == 30
+    assert modes[1]["width"] == 1920 and modes[1]["fps"] == 60
+
+    # struct device_attribute at 0x300 pointing to "resolution" (0x340) + show_resolution_info
+    buf[0x340:0x34B] = b"resolution\x00"
+    show_va = rel_base + 0x400
+    struct.pack_into("<IH2xII", buf, 0x300, rel_base + 0x340, 0o444, show_va, 0)
+    show_sym = KernelSymbol(show_va, 0x400, 16, "t", "show_resolution_info")
+    attrs = extract_sysfs_attributes(bytes(buf), [show_sym], rel_base, {show_va: show_sym.name})
+    assert attrs == [
+        {"name": "resolution", "mode": "0o444", "show": "show_resolution_info", "store": "NULL"}
     ]
