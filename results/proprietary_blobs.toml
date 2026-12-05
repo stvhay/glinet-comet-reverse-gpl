@@ -1,5 +1,5 @@
 # Proprietary blobs analysis
-# Generated: 2026-03-02T00:48:03.768248+00:00
+# Generated: 2026-12-05T07:10:35.383823+00:00
 
 # Source: filesystem
 # Method: Path(firmware).name
@@ -26,7 +26,7 @@ firmware_blob_count = 2
 # Reproducibility: software
 kernel_module_count = 1
 
-# Source: filesystem
+# Source: filesystem+strings
 # Method: find rootfs -name 'librockchip_mpp.so*' -o -name 'libmpp.so*' -o -name 'librk...
 # Reproducibility: software
 # Mpp Libraries
@@ -37,9 +37,11 @@ name = "librockchip_mpp.so"
 path = "/usr/lib/librockchip_mpp.so"
 size = 1439136
 purpose = "Video codec (1439136 bytes)"
+license = "proprietary"
+license_evidence = "no license strings found in binary"
 
-# Source: filesystem
-# Method: find rootfs -name 'librga.so*' -o -name 'librockchip_rga.so*'
+# Source: filesystem+strings
+# Method: find rootfs -name 'librga.so*' -o -name 'librockchip_rga.so*' && strings <lib...
 # Reproducibility: software
 # Rga Libraries
 
@@ -48,8 +50,10 @@ name = "librga.so"
 path = "/usr/lib/librga.so.2.1.0"
 size = 87240
 purpose = "2D graphics (87240 bytes)"
+license = "proprietary"
+license_evidence = "no license strings found in binary"
 
-# Source: filesystem
+# Source: filesystem+strings
 # Method: find rootfs -name 'librkaiq.so*' -o -name 'librkisp.so*' -o -name 'librk_aiq....
 # Reproducibility: software
 # Isp Libraries
@@ -59,6 +63,8 @@ name = "librkaiq.so"
 path = "/usr/lib/librkaiq.so"
 size = 17983260
 purpose = "Camera ISP (17983260 bytes)"
+license = "open_source"
+license_evidence = "BSD license string found"
 
 # Source: filesystem
 # Method: find rootfs -name 'librockchip*' -o -name 'librk*' -o -name '*rga*' -o -name ...

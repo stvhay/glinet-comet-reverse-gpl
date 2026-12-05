@@ -1,5 +1,5 @@
 # U-Boot bootloader analysis
-# Generated: 2026-03-02T00:42:37.213347+00:00
+# Generated: 2026-12-05T07:10:29.194870+00:00
 
 # Source: filesystem
 # Method: Path(firmware).name
@@ -15,6 +15,11 @@ firmware_size = 273547736
 # Method: gunzip data at offset 0x901B4 | strings
 # Reproducibility: software
 version = "U-Boot 2017.09-gfd8bfa2acd-dirty #vscode"
+
+# Source: gzip_extraction
+# Method: regex '-g([0-9a-f]{7,40})' on version string
+# Reproducibility: software
+uboot_git_commit = "fd8bfa2acd"
 
 # Source: binwalk
 # Method: gzip decompression at offset 0x901B4

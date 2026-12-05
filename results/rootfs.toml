@@ -1,5 +1,5 @@
 # Root filesystem analysis
-# Generated: 2026-03-02T00:47:55.306651+00:00
+# Generated: 2026-12-05T07:10:30.611825+00:00
 
 # Source: filesystem
 # Method: basename(firmware_path)
@@ -26,10 +26,20 @@ os_version = "2018.02-rc3-gd56bbacb"
 # Reproducibility: software
 os_pretty_name = "Buildroot 2018.02-rc3"
 
+# Source: /etc/os-release
+# Method: VERSION field (set only when NAME=Buildroot)
+# Reproducibility: software
+buildroot_version = "2018.02-rc3-gd56bbacb"
+
 # Source: kernel module
 # Method: strings bcmdhd.ko | grep vermagic
 # Reproducibility: software
 kernel_version = "vermagic=4.19.111 SMP preempt mod_unload ARMv7 p2v8 "
+
+# Source: kernel module
+# Method: strings bcmdhd.ko | grep vermagic | cut -d= -f2
+# Reproducibility: software
+kernel_vermagic = "4.19.111 SMP preempt mod_unload ARMv7 p2v8 "
 
 # Source: filesystem scan
 # Method: find rootfs -name '*.ko' | wc -l
@@ -50,6 +60,11 @@ busybox_found = true
 # Method: strings /bin/busybox | grep 'BusyBox v'
 # Reproducibility: software
 busybox_version = "BusyBox v1.27.2 (2025-11-27 08:14:38 UTC)"
+
+# Source: /bin/busybox
+# Method: strings /bin/busybox | grep 'BusyBox v' | extract date from parens
+# Reproducibility: software
+busybox_build_date = "2025-11-27 08:14:38 UTC"
 
 # Kernel Modules
 
@@ -560,6 +575,69 @@ name = "libatomic.so.1"
 path = "/usr/lib/libatomic.so.1"
 size = 204268
 
+# Source: shared libraries
+# Method: strings <lib> | grep <version_pattern>
+# Reproducibility: software
+# Library Versions
+
+[[library_versions]]
+name = "glibc"
+version = "2.28"
+soname = "libc.so.6"
+
+[[library_versions]]
+name = "libavcodec"
+version = "58.35.100"
+soname = "libavcodec.so"
+
+[[library_versions]]
+name = "libavutil"
+soname = "libavutil.so"
+
+[[library_versions]]
+name = "GLib"
+soname = "libglib-2.0.so"
+
+[[library_versions]]
+name = "D-Bus"
+soname = "libdbus-1.so"
+
+[[library_versions]]
+name = "BlueZ"
+soname = "libbluetooth.so"
+
+[[library_versions]]
+name = "libcurl"
+version = "7.75.0"
+soname = "libcurl.so"
+
+[[library_versions]]
+name = "OpenSSL"
+version = "1.1.1u"
+soname = "libssl.so"
+
+[[library_versions]]
+name = "GnuTLS"
+version = "3.5.17"
+soname = "libgnutls.so"
+
+[[library_versions]]
+name = "nettle"
+version = "3.4"
+soname = "libnettle.so"
+
+[[library_versions]]
+name = "libevent"
+soname = "libevent-2.1.so.7"
+
+[[library_versions]]
+name = "libmad"
+soname = "libmad.so"
+
+[[library_versions]]
+name = "live555"
+soname = "libliveMedia.so"
+
 # Gpl Binaries
 
 [[gpl_binaries]]
@@ -571,27 +649,27 @@ version = "BusyBox v1.27.2 (2025-11-27 08:14:38 UTC)"
 [[gpl_binaries]]
 name = "ls"
 path = "/bin/ls"
-license = "BusyBox (GPL-2.0)"
+license = "GPL-3.0+"
 
 [[gpl_binaries]]
 name = "cp"
 path = "/bin/cp"
-license = "BusyBox (GPL-2.0)"
+license = "GPL-3.0+"
 
 [[gpl_binaries]]
 name = "mv"
 path = "/bin/mv"
-license = "BusyBox (GPL-2.0)"
+license = "GPL-3.0+"
 
 [[gpl_binaries]]
 name = "rm"
 path = "/bin/rm"
-license = "BusyBox (GPL-2.0)"
+license = "GPL-3.0+"
 
 [[gpl_binaries]]
 name = "cat"
 path = "/bin/cat"
-license = "BusyBox (GPL-2.0)"
+license = "GPL-3.0+"
 
 [[gpl_binaries]]
 name = "grep"
@@ -636,7 +714,7 @@ license = "BusyBox (GPL-2.0)"
 [[gpl_binaries]]
 name = "xz"
 path = "/usr/bin/xz"
-license = "GPL"
+license = "0BSD"
 
 # License Files
 
