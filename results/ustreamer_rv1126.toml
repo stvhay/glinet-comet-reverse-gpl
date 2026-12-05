@@ -1,0 +1,143 @@
+# Shipped /usr/bin/ustreamer GPL-3.0 RV1126 backend analysis
+# Generated: 2026-12-05T14:08:55.160735+00:00
+
+# Source: rootfs
+# Method: binary path
+# Reproducibility: software
+binary_path = "/usr/bin/ustreamer"
+
+# Source: filesystem
+# Method: len(/usr/bin/ustreamer)
+# Reproducibility: software
+binary_size = 1226544
+
+# Source: binary_strings
+# Method: regex '&micro;Streamer v([0-9]+\.[0-9]+)' in /usr/bin/ustreamer
+# Reproducibility: software
+ustreamer_version = "6.37"
+
+# Source: elf_sections
+# Method: presence of .debug_info section in ELF32 section headers
+# Reproducibility: software
+has_dwarf_debug_info = true
+
+# Source: elf_sections
+# Method: ELF32 section names starting with .debug_
+# Reproducibility: software
+dwarf_sections = [".debug_abbrev", ".debug_aranges", ".debug_frame", ".debug_info", ".debug_line", ".debug_loc", ".debug_ranges", ".debug_str"]
+
+# Source: elf_symtab
+# Method: unique defined symbols across .symtab and .dynsym
+# Reproducibility: software
+defined_symbol_count = 904
+
+# Source: elf_dynsym
+# Method: unique undefined imported symbols across .symtab and .dynsym
+# Reproducibility: software
+undefined_symbol_count = 325
+
+# Source: elf_symtab
+# Method: defined functions matching rv1126 backend in /usr/bin/ustreamer
+# Reproducibility: software
+rv1126_function_count = 11
+
+# Source: elf_symtab
+# Method: sum of ELF symbol sizes for rv1126 backend functions
+# Reproducibility: software
+rv1126_total_code_bytes = 15081
+
+# Source: elf_dynsym
+# Method: count of imported RK_MPI_* symbols from libeasymedia.so.1
+# Reproducibility: software
+rk_mpi_import_count = 19
+
+# Source: elf_dynsym
+# Method: imported RK_MPI_* Rockchip RKMEDIA API symbols
+# Reproducibility: software
+rk_mpi_imports = ["RK_MPI_MB_GetFlag", "RK_MPI_MB_GetPtr", "RK_MPI_MB_GetSize", "RK_MPI_MB_GetTimestamp", "RK_MPI_MB_ReleaseBuffer", "RK_MPI_SYS_Bind", "RK_MPI_SYS_GetMediaBuffer", "RK_MPI_SYS_Init", "RK_MPI_SYS_UnBind", "RK_MPI_VENC_CreateChn", "RK_MPI_VENC_DestroyChn", "RK_MPI_VENC_GetRcParam", "RK_MPI_VENC_RequestIDR", "RK_MPI_VENC_SetBitrate", "RK_MPI_VENC_SetRcParam", "RK_MPI_VENC_SetRcQuality", "RK_MPI_VI_DisableChn", "RK_MPI_VI_EnableChn", "RK_MPI_VI_SetChnAttr"]
+
+# Source: binary_strings
+# Method: regex '--(rv1126-[a-z0-9-]+)' in /usr/bin/ustreamer
+# Reproducibility: software
+rv1126_cli_options = ["--rv1126-capture-device", "--rv1126-sink", "--rv1126-sink-client-ttl", "--rv1126-sink-mode", "--rv1126-sink-rm", "--rv1126-sink-timeout"]
+
+# Source: binary_strings
+# Method: probe RV1126-{MJPEG,H264,H265} encoder strings in /usr/bin/ustreamer
+# Reproducibility: software
+rv1126_encoder_types = ["RV1126-MJPEG", "RV1126-H264", "RV1126-H265"]
+
+# Source: dwarf_strings
+# Method: probe DWARF struct/enum type names from ustreamer/rv1126/rv1126.h
+# Reproducibility: software
+rv1126_dwarf_types = ["RV1126_ENCODER_FORMAT", "rv1126_venc_mode_e", "us_rv1126_buffer_s", "us_rv1126_encoder_runtime_s", "us_rv1126_encoder_s", "us_rv1126_init_params_s"]
+
+# Source: binary_strings
+# Method: probe /proc/gl-hw-info, /sys/bus/i2c, and /dev/video paths in ustreamer
+# Reproducibility: software
+kernel_integration_paths = ["/proc/gl-hw-info/hdmipatch", "/sys/bus/i2c/devices/%s/resolution", "/dev/video0", "/dev/video11", "/dev/video31"]
+
+# Source: binary_strings
+# Method: regex 'ustreamer/[A-Za-z0-9_./-]+\.[ch]' in /usr/bin/ustreamer
+# Reproducibility: software
+embedded_source_files = ["ustreamer/../libs/frame.h", "ustreamer/../libs/process.h", "ustreamer/../libs/threading.h", "ustreamer/../libs/tools.h", "ustreamer/blank.c", "ustreamer/data/favicon_ico.c", "ustreamer/data/index_html.c", "ustreamer/encoder.c", "ustreamer/encoders/cpu/../../../libs/frame.h", "ustreamer/encoders/cpu/../../../libs/tools.h", "ustreamer/encoders/cpu/encoder.c", "ustreamer/encoders/hw/../../../libs/frame.h", "ustreamer/encoders/hw/../../../libs/tools.h", "ustreamer/encoders/hw/encoder.c", "ustreamer/http/../../libs/tools.h", "ustreamer/http/mime.c", "ustreamer/http/path.c", "ustreamer/http/server.c", "ustreamer/http/static.c", "ustreamer/http/tools.c", "ustreamer/m2m.c", "ustreamer/main.c", "ustreamer/options.c", "ustreamer/rv1126/../../libs/tools.h", "ustreamer/rv1126/rv1126.c", "ustreamer/stream.c", "ustreamer/workers.c"]
+
+# Source: elf_symtab
+# Method: ELF32 .symtab entries for GL.iNet RV1126 encoder and listener functions
+# Reproducibility: software
+# Rv1126 Functions
+
+[[rv1126_functions]]
+name = "set_encoder_bitrate"
+vaddr = "0x00035668"
+size = 1216
+
+[[rv1126_functions]]
+name = "us_rv1126_encoder_is_inited"
+vaddr = "0x00036400"
+size = 16
+
+[[rv1126_functions]]
+name = "us_rv1126_encoder_deinit"
+vaddr = "0x00036410"
+size = 2468
+
+[[rv1126_functions]]
+name = "us_rv1126_encoder_isp_preinit"
+vaddr = "0x00036db4"
+size = 208
+
+[[rv1126_functions]]
+name = "us_rv1126_encoder_init"
+vaddr = "0x00036e84"
+size = 5528
+
+[[rv1126_functions]]
+name = "us_rv1126_get_frame"
+vaddr = "0x0003841c"
+size = 1764
+
+[[rv1126_functions]]
+name = "us_rv1126_get_meta"
+vaddr = "0x00038b00"
+size = 36
+
+[[rv1126_functions]]
+name = "us_rv1126_set_bitrate"
+vaddr = "0x00038b24"
+size = 504
+
+[[rv1126_functions]]
+name = "us_rv1126_requeset_key_frame"
+vaddr = "0x00038d1c"
+size = 896
+
+[[rv1126_functions]]
+name = "us_stream_resolution_listener"
+vaddr = "0x0003a918"
+size = 2444
+
+[[rv1126_functions]]
+name = "g_rv1126_enc_stop"
+vaddr = "0x000683a8"
+size = 1
+
