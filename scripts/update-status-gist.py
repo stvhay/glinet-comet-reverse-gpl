@@ -62,7 +62,7 @@ def main() -> None:
 
     try:
         subprocess.run(
-            ["gh", "gist", "edit", gist_id, temp_path, "--filename", "scratchpad.md"],
+            ["gh", "gist", "edit", gist_id, temp_path, "--filename", "claude-status.md"],
             check=True,
             capture_output=True,
         )

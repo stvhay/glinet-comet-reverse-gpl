@@ -29,8 +29,10 @@ REDACTION_PATTERNS: list[tuple[str, str, int]] = [
     # HTTP basic auth (before email pattern) - handles passwords with @ symbol
     (r"https?://([^:]+:)([^/]+)(@[^/@\s]+)", r"https://[REDACTED]:[REDACTED]\3", 0),
     # Passwords and secrets (exclude already-redacted values)
-    (r"(?i)(password|passwd|pwd|secret)=(?!\[REDACTED)[^\s]+", r"\1=[REDACTED]", 0),
+    (r"(?i)(password|passwd|pwd|secret|sshpass)=(?!\[REDACTED)[^\s]+", r"\1=[REDACTED]", 0),
+    (r"(?i)(sshpass\s+-p\s+)(?!\[REDACTED)(?:'[^']*'|\"[^\"]*\"|\S+)", r"\1[REDACTED]", 0),
     (r"(?i)(api[_-]?key|apikey|token)=(?!\[REDACTED)[^\s]+", r"\1=[REDACTED]", 0),
+    (r"(?i)(Authorization:\s*Bearer\s+)(?!token=)(?!\[REDACTED)[^\s'\"]+", r"\1[REDACTED]", 0),
     # Private keys
     (
         r"-----BEGIN [A-Z ]+ PRIVATE KEY-----.*?-----END [A-Z ]+ PRIVATE KEY-----",
@@ -39,7 +41,7 @@ REDACTION_PATTERNS: list[tuple[str, str, int]] = [
     ),
     # Email addresses (but not in URLs or after redactions)
     (
-        r"(?<![:/@])([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Z|a-z]{2,})\b",
+        r"(?<![:/@])([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b",
         "[REDACTED:EMAIL]",
         0,
     ),
@@ -49,9 +51,27 @@ REDACTION_PATTERNS: list[tuple[str, str, int]] = [
 ]
 
 
+def redact_text(text: str) -> str:
+    """
+    Redact sensitive information from full multi-line text.
+
+    Processing the full text ensures multi-line secrets such as PEM private
+    keys are properly redacted rather than split across line boundaries.
+
+    Args:
+        text: Input text potentially containing sensitive data
+
+    Returns:
+        Text with sensitive information redacted
+    """
+    for pattern, replacement, flags in REDACTION_PATTERNS:
+        text = re.sub(pattern, replacement, text, flags=flags)
+    return text
+
+
 def redact_line(line: str) -> str:
     """
-    Redact sensitive information from a single line.
+    Redact sensitive information from a single line (or text block).
 
     Args:
         line: Input line potentially containing sensitive data
@@ -59,18 +79,12 @@ def redact_line(line: str) -> str:
     Returns:
         Line with sensitive information redacted
     """
-    for pattern, replacement, *flags in REDACTION_PATTERNS:
-        if flags:
-            line = re.sub(pattern, replacement, line, flags=flags[0])
-        else:
-            line = re.sub(pattern, replacement, line)
-    return line
+    return redact_text(line)
 
 
 def main() -> None:
-    """Read from stdin, redact, write to stdout."""
-    for line in sys.stdin:
-        print(redact_line(line), end="")
+    """Read full input from stdin, redact (including multi-line secrets), write to stdout."""
+    sys.stdout.write(redact_text(sys.stdin.read()))
 
 
 if __name__ == "__main__":

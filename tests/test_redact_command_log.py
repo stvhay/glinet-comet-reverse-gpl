@@ -1,12 +1,15 @@
 """Tests for command log redaction script."""
 
+import io
 import sys
 from pathlib import Path
+
+import pytest
 
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from redact_command_log import redact_line
+from redact_command_log import main, redact_line, redact_text
 
 
 class TestGitHubTokenRedaction:
@@ -250,3 +253,44 @@ class TestPreservesStructure:
         line = "export TOKEN=ghp_1234567890123456789012345678901234AB\n"
         redacted = redact_line(line)
         assert redacted.endswith("\n")
+
+
+class TestMultilineAndCLI:
+    """Test multi-line stdin redaction and additional credential patterns."""
+
+    def test_main_redacts_multiline_private_key(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """main() must redact PEM keys spanning multiple lines on stdin."""
+        stdin_data = (
+            "cat key.pem\n"
+            "-----BEGIN OPENSSH PRIVATE KEY-----\n"
+            "b3BlbnNzaC1rZXktdjEAAAAABG5vbmU=\n"
+            "secretkeymaterialhere\n"
+            "-----END OPENSSH PRIVATE KEY-----\n"
+            "done\n"
+        )
+        stdout_buf = io.StringIO()
+        monkeypatch.setattr(sys, "stdin", io.StringIO(stdin_data))
+        monkeypatch.setattr(sys, "stdout", stdout_buf)
+
+        main()
+
+        output = stdout_buf.getvalue()
+        assert "secretkeymaterialhere" not in output
+        assert "[REDACTED:PRIVATE_KEY]" in output
+        assert output.startswith("cat key.pem\n")
+        assert output.endswith("done\n")
+
+    def test_sshpass_and_bearer_redaction(self) -> None:
+        """Test sshpass -p, SSHPASS=, and Authorization: Bearer redaction."""
+        text = (
+            "SSHPASS=mysecret sshpass -e ssh root@192.168.1.1\n"
+            "sshpass -p 'anothersecret' ssh root@192.168.1.1\n"
+            "curl -H 'Authorization: Bearer eyJsecretToken123' https://api.example.com\n"
+        )
+        redacted = redact_text(text)
+        assert "mysecret" not in redacted
+        assert "anothersecret" not in redacted
+        assert "eyJsecretToken123" not in redacted
+        assert "SSHPASS=[REDACTED]" in redacted
+        assert "sshpass -p [REDACTED]" in redacted
+        assert "Authorization: Bearer [REDACTED]" in redacted
