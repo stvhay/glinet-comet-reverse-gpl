@@ -1,0 +1,19 @@
+# Copy to .claude/docker-config.toml (gitignored) to enable container access.
+# NEVER commit .claude/docker-config.toml or embed credentials in daemon_url.
+
+[docker]
+enabled = true
+runtime = "docker" # Supported: "docker", "podman"
+
+# Local Unix socket (default Linux/macOS Docker Desktop)
+daemon_url = "unix:///var/run/docker.sock"
+
+# Remote TLS-authenticated daemon (configure DOCKER_TLS_VERIFY=1 and DOCKER_CERT_PATH)
+# daemon_url = "tcp://192.168.1.100:2376"
+
+# Remote daemon tunneled over SSH (recommended for remote hosts)
+# daemon_url = "ssh://analyst@build-host"
+
+# Hardened defaults enforced by scripts/container_run.py
+default_user = "1000:1000"
+default_network = "none"
