@@ -1,0 +1,1101 @@
+# GL.iNet Comet (GL-RM1) KVMD Web API & Authentication Static Analysis
+# Method: uv run python3 scripts/analyze_web_api.py --write
+
+api_module_count = 25
+api_module_count_source = "web_api"
+api_module_count_method = "uv run python3 scripts/analyze_web_api.py --write"
+api_modules = ["astrowarp", "atx", "auth", "cloudflare", "export", "fingerbot", "hid", "info", "init", "log", "modem", "msd", "redfish", "repeater", "rndis", "streamer", "switch", "system", "tailscale", "turn", "twofa", "ugpio", "upgrade", "wol", "zerotier"]
+api_modules_source = "web_api"
+api_modules_method = "uv run python3 scripts/analyze_web_api.py --write"
+glinet_custom_module_count = 13
+glinet_custom_module_count_source = "web_api"
+glinet_custom_module_count_method = "uv run python3 scripts/analyze_web_api.py --write"
+glinet_custom_modules = ["astrowarp", "cloudflare", "fingerbot", "init", "modem", "repeater", "rndis", "system", "tailscale", "turn", "twofa", "upgrade", "zerotier"]
+glinet_custom_modules_source = "web_api"
+glinet_custom_modules_method = "uv run python3 scripts/analyze_web_api.py --write"
+http_endpoint_count = 148
+http_endpoint_count_source = "web_api"
+http_endpoint_count_method = "uv run python3 scripts/analyze_web_api.py --write"
+unauthenticated_endpoint_count = 5
+unauthenticated_endpoint_count_source = "web_api"
+unauthenticated_endpoint_count_method = "uv run python3 scripts/analyze_web_api.py --write"
+unauthenticated_endpoints = ["GET /2fa/is_enabled", "GET /init/init", "GET /init/is_inited", "GET /redfish/v1", "POST /auth/login"]
+unauthenticated_endpoints_source = "web_api"
+unauthenticated_endpoints_method = "uv run python3 scripts/analyze_web_api.py --write"
+ws_event_count = 5
+ws_event_count_source = "web_api"
+ws_event_count_method = "uv run python3 scripts/analyze_web_api.py --write"
+nginx_auth_subrequest = "/auth_check"
+nginx_auth_subrequest_source = "web_api"
+nginx_auth_subrequest_method = "uv run python3 scripts/analyze_web_api.py --write"
+nginx_locations = ["/", "/api", "/api/fingerbot/upload", "/api/hid/print", "/api/log", "/api/msd/read", "/api/msd/write", "/api/msd/write_remote", "/api/upgrade/upload", "/api/ws", "/auth_check", "/favicon.ico", "/login", "/redfish", "/robots.txt", "/share", "/share/css/user.css", "/streamer"]
+nginx_locations_source = "web_api"
+nginx_locations_method = "uv run python3 scripts/analyze_web_api.py --write"
+auth_mechanisms = ["htpasswd_basic_and_form", "ip_rate_limiting", "session_cookie_token", "totp_2fa", "unix_socket_selfauth"]
+auth_mechanisms_source = "web_api"
+auth_mechanisms_method = "uv run python3 scripts/analyze_web_api.py --write"
+totp_secret_path = "/etc/kvmd/user/totp.secret"
+totp_secret_path_source = "web_api"
+totp_secret_path_method = "uv run python3 scripts/analyze_web_api.py --write"
+kvmd_unix_socket = "/run/kvmd/kvmd.sock"
+kvmd_unix_socket_source = "web_api"
+kvmd_unix_socket_method = "uv run python3 scripts/analyze_web_api.py --write"
+rate_limit_headers = ["X-Forwarded-For", "X-Real-IP"]
+rate_limit_headers_source = "web_api"
+rate_limit_headers_method = "uv run python3 scripts/analyze_web_api.py --write"
+
+[[http_endpoints]]
+module = "twofa"
+method = "GET"
+path = "/2fa/create"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "twofa"
+method = "GET"
+path = "/2fa/delete"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "twofa"
+method = "GET"
+path = "/2fa/init"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "twofa"
+method = "GET"
+path = "/2fa/is_enabled"
+auth_required = false
+allow_usc = true
+
+[[http_endpoints]]
+module = "twofa"
+method = "GET"
+path = "/2fa/show"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "twofa"
+method = "GET"
+path = "/2fa/verify"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "astrowarp"
+method = "GET"
+path = "/astrowarp/enable"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "astrowarp"
+method = "GET"
+path = "/astrowarp/get_bind_link"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "astrowarp"
+method = "GET"
+path = "/astrowarp/get_dynamic_code"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "astrowarp"
+method = "GET"
+path = "/astrowarp/show"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "astrowarp"
+method = "GET"
+path = "/astrowarp/status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "astrowarp"
+method = "POST"
+path = "/astrowarp/unbind"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "atx"
+method = "GET"
+path = "/atx"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "atx"
+method = "POST"
+path = "/atx/click"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "atx"
+method = "POST"
+path = "/atx/power"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "auth"
+method = "GET"
+path = "/auth/check"
+auth_required = true
+allow_usc = false
+
+[[http_endpoints]]
+module = "auth"
+method = "GET"
+path = "/auth/locked_clients"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "auth"
+method = "POST"
+path = "/auth/login"
+auth_required = false
+allow_usc = false
+
+[[http_endpoints]]
+module = "auth"
+method = "POST"
+path = "/auth/logout"
+auth_required = true
+allow_usc = false
+
+[[http_endpoints]]
+module = "auth"
+method = "GET"
+path = "/auth/rate_limit_status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "auth"
+method = "POST"
+path = "/auth/unlock_client"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "cloudflare"
+method = "POST"
+path = "/cloudflare/set_token"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "cloudflare"
+method = "POST"
+path = "/cloudflare/start"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "cloudflare"
+method = "GET"
+path = "/cloudflare/status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "cloudflare"
+method = "POST"
+path = "/cloudflare/stop"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "export"
+method = "GET"
+path = "/export/prometheus/metrics"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "GET"
+path = "/fingerbot/battery"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "GET"
+path = "/fingerbot/click"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "GET"
+path = "/fingerbot/exist"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "GET"
+path = "/fingerbot/local_version"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "GET"
+path = "/fingerbot/pull"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "GET"
+path = "/fingerbot/push"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "POST"
+path = "/fingerbot/upgrade"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "fingerbot"
+method = "POST"
+path = "/fingerbot/upload"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "ugpio"
+method = "GET"
+path = "/gpio"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "ugpio"
+method = "POST"
+path = "/gpio/pulse"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "ugpio"
+method = "POST"
+path = "/gpio/switch"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "GET"
+path = "/hid"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/events/send_key"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/events/send_mouse_button"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/events/send_mouse_move"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/events/send_mouse_relative"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/events/send_mouse_wheel"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/events/send_shortcut"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "GET"
+path = "/hid/keymaps"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/print"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/reset"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/set_connected"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "hid"
+method = "POST"
+path = "/hid/set_params"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "info"
+method = "GET"
+path = "/info"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "init"
+method = "POST"
+path = "/init/change_password"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "init"
+method = "GET"
+path = "/init/init"
+auth_required = false
+allow_usc = true
+
+[[http_endpoints]]
+module = "init"
+method = "GET"
+path = "/init/is_inited"
+auth_required = false
+allow_usc = true
+
+[[http_endpoints]]
+module = "log"
+method = "GET"
+path = "/log"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "modem"
+method = "POST"
+path = "/modem/at"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "modem"
+method = "POST"
+path = "/modem/enable"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "modem"
+method = "GET"
+path = "/modem/get_status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "modem"
+method = "POST"
+path = "/modem/input_pin_code"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "modem"
+method = "GET"
+path = "/modem/sim_setting"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "modem"
+method = "POST"
+path = "/modem/sim_setting"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "GET"
+path = "/msd"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "GET"
+path = "/msd/partition_connect"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "GET"
+path = "/msd/partition_disconnect"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "GET"
+path = "/msd/partition_format"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "GET"
+path = "/msd/partition_show"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "GET"
+path = "/msd/read"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "POST"
+path = "/msd/remove"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "POST"
+path = "/msd/reset"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "POST"
+path = "/msd/set_connected"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "POST"
+path = "/msd/set_params"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "POST"
+path = "/msd/write"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "msd"
+method = "POST"
+path = "/msd/write_remote"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "redfish"
+method = "GET"
+path = "/redfish/v1"
+auth_required = false
+allow_usc = true
+
+[[http_endpoints]]
+module = "redfish"
+method = "GET"
+path = "/redfish/v1/Systems"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "redfish"
+method = "GET"
+path = "/redfish/v1/Systems/0"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "redfish"
+method = "PATCH"
+path = "/redfish/v1/Systems/0"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "redfish"
+method = "POST"
+path = "/redfish/v1/Systems/0/Actions/ComputerSystem.Reset"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "repeater"
+method = "POST"
+path = "/repeater/connect"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "repeater"
+method = "POST"
+path = "/repeater/disconnect"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "repeater"
+method = "GET"
+path = "/repeater/get_saved_ap_list"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "repeater"
+method = "GET"
+path = "/repeater/get_status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "repeater"
+method = "POST"
+path = "/repeater/remove_saved_ap"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "repeater"
+method = "GET"
+path = "/repeater/scan"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "rndis"
+method = "POST"
+path = "/rndis/start"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "rndis"
+method = "GET"
+path = "/rndis/status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "rndis"
+method = "POST"
+path = "/rndis/stop"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "streamer"
+method = "GET"
+path = "/streamer"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "streamer"
+method = "GET"
+path = "/streamer/ocr"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "streamer"
+method = "DELETE"
+path = "/streamer/snapshot"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "streamer"
+method = "GET"
+path = "/streamer/snapshot"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "GET"
+path = "/switch"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/atx/click"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/atx/power"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/edids/change"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/edids/create"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/edids/remove"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/reset"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/set_active"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/set_active_next"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/set_active_prev"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/set_beacon"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/set_colors"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "switch"
+method = "POST"
+path = "/switch/set_port_params"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/get_config"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/get_hostname"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/get_network_config"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/get_param"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/set_config"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/set_hostname"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/set_network_config"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/set_param"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/ssh_key"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/ssh_key"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/ssl_cert"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/ssl_cert"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "GET"
+path = "/system/time"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "system"
+method = "POST"
+path = "/system/time"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "GET"
+path = "/tailscale/config"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "POST"
+path = "/tailscale/config"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "GET"
+path = "/tailscale/login_status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "GET"
+path = "/tailscale/login_url"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "POST"
+path = "/tailscale/logout"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "POST"
+path = "/tailscale/start"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "GET"
+path = "/tailscale/status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "tailscale"
+method = "POST"
+path = "/tailscale/stop"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "turn"
+method = "GET"
+path = "/turn/get_turn"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/compare"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/download"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/download_cancel"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/download_info"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "POST"
+path = "/upgrade/edid"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/get_edid"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/log"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/reboot"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/reset_default"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "POST"
+path = "/upgrade/start"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "POST"
+path = "/upgrade/upload"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "upgrade"
+method = "GET"
+path = "/upgrade/version"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "wol"
+method = "POST"
+path = "/wol/add"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "wol"
+method = "GET"
+path = "/wol/list"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "wol"
+method = "POST"
+path = "/wol/remove"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "wol"
+method = "GET"
+path = "/wol/scan"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "wol"
+method = "POST"
+path = "/wol/wake"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "zerotier"
+method = "POST"
+path = "/zerotier/set_token"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "zerotier"
+method = "POST"
+path = "/zerotier/start"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "zerotier"
+method = "GET"
+path = "/zerotier/status"
+auth_required = true
+allow_usc = true
+
+[[http_endpoints]]
+module = "zerotier"
+method = "POST"
+path = "/zerotier/stop"
+auth_required = true
+allow_usc = true
+
+[[ws_events]]
+module = "hid"
+event_type = "key"
+
+[[ws_events]]
+module = "hid"
+event_type = "mouse_button"
+
+[[ws_events]]
+module = "hid"
+event_type = "mouse_move"
+
+[[ws_events]]
+module = "hid"
+event_type = "mouse_relative"
+
+[[ws_events]]
+module = "hid"
+event_type = "mouse_wheel"
