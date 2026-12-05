@@ -103,6 +103,43 @@ def run_strings(firmware: Path) -> str:
 # extract_gzip_at_offset and extract_strings_from_data are now imported from lib.extraction
 
 
+def _populate_from_gzip_strings(
+    analysis: UBootAnalysis,
+    uboot_strings: list[str],
+    offset_hex: str,
+) -> None:
+    """Populate version, build date, and extraction metadata from decompressed U-Boot strings."""
+    if not analysis.version:
+        for string in uboot_strings:
+            if re.search(r"U-Boot [0-9]+\.[0-9]+", string):
+                analysis.version = string.strip()
+                analysis.add_metadata(
+                    "version",
+                    "gzip_extraction",
+                    f"gunzip data at offset {offset_hex} | strings",
+                )
+                break
+
+    for string in uboot_strings:
+        if re.match(r"^\((?:[A-Za-z]+\s+)?[A-Za-z]+\s+[0-9]+", string):
+            analysis.build_date = string.strip()
+            analysis.add_metadata(
+                "build_date",
+                "gzip_extraction",
+                f"gunzip data at offset {offset_hex} | strings | grep build date pattern",
+            )
+            break
+
+    analysis.extraction_method = "gzip_decompression"
+    analysis.extraction_offset = offset_hex
+    analysis.add_metadata(
+        "extraction_method",
+        "binwalk",
+        f"gzip decompression at offset {offset_hex}",
+    )
+    analysis.add_metadata("extraction_offset", "binwalk", "UBOOT_GZ_OFFSET")
+
+
 def _extract_uboot_version(
     analysis: UBootAnalysis,
     firmware: Path,
@@ -126,47 +163,16 @@ def _extract_uboot_version(
             )
             break
 
-    # Method 2: Try extracting from gzip-compressed U-Boot binary
+    # Method 2: Extract from gzip-compressed U-Boot binary whenever offset is known
     uboot_strings: list[str] = []
     offset_dec = offset_manager.get_dec("UBOOT_GZ")
-    if not analysis.version and offset_dec is not None:
+    if offset_dec is not None:
         offset_hex = offset_manager.get_hex("UBOOT_GZ") or hex(offset_dec)
-
         info(f"Attempting to extract U-Boot from gzip at offset {offset_hex}")
-
         decompressed_data = extract_gzip_at_offset(firmware, offset_dec, UBOOT_EXTRACT_SIZE)
-
         if decompressed_data:
             uboot_strings = extract_strings(decompressed_data)
-
-            for string in uboot_strings:
-                if re.search(r"U-Boot [0-9]+\.[0-9]+", string):
-                    analysis.version = string.strip()
-                    analysis.add_metadata(
-                        "version",
-                        "gzip_extraction",
-                        f"gunzip data at offset {offset_hex} | strings",
-                    )
-                    break
-
-            for string in uboot_strings:
-                if re.match(r"^\([A-Za-z]+ [A-Za-z]+ [0-9]+", string):
-                    analysis.build_date = string.strip()
-                    analysis.add_metadata(
-                        "build_date",
-                        "gzip_extraction",
-                        f"gunzip data at offset {offset_hex} | strings | grep build date pattern",
-                    )
-                    break
-
-            analysis.extraction_method = "gzip_decompression"
-            analysis.extraction_offset = offset_hex
-            analysis.add_metadata(
-                "extraction_method",
-                "binwalk",
-                f"gzip decompression at offset {offset_hex}",
-            )
-            analysis.add_metadata("extraction_offset", "binwalk", "UBOOT_GZ_OFFSET")
+            _populate_from_gzip_strings(analysis, uboot_strings, offset_hex)
 
     # Extract git commit hash from version string (e.g., "2017.09-gfd8bfa2acd-dirty")
     if analysis.version:
@@ -180,9 +186,11 @@ def _extract_uboot_version(
             )
 
     # Parse build date to cleaner format from "(Mon DD YYYY - HH:MM:SS +ZZZZ)"
+    # or "(Day Mon DD YYYY - HH:MM:SS +ZZZZ)"
     if analysis.build_date:
         date_match = re.match(
-            r"\((\w+\s+\d+\s+\d{4} - \d{2}:\d{2}:\d{2} [+-]\d{4})\)", analysis.build_date
+            r"\(((?:[A-Za-z]+\s+)?\w+\s+\d+\s+\d{4}\s*-\s*\d{2}:\d{2}:\d{2}\s*[+-]\d{4})\)",
+            analysis.build_date,
         )
         if date_match:
             analysis.uboot_build_date = date_match.group(1)

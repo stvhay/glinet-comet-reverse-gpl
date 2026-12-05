@@ -82,8 +82,8 @@ def git(*args: str, cwd: Path | None = None) -> str:
 
 
 def clone_shallow(url: str, dest: Path) -> None:
-    """Shallow clone without checkout (downloads tree objects only)."""
-    git("clone", "--depth=1", "--no-checkout", "--filter=blob:none", url, str(dest))
+    """Shallow clone (depth=2) without checkout so commit_count distinguishes 1 vs >1 commits."""
+    git("clone", "--depth=2", "--no-checkout", "--filter=blob:none", url, str(dest))
 
 
 def get_commit_info(repo: Path) -> dict[str, str]:
@@ -170,7 +170,7 @@ def add_repo_section(
 
     doc.add(tomlkit.comment("Source: GitHub repository"))
     doc.add(tomlkit.comment("Method: constant"))
-    doc[f"{prefix}_repo_url"] = url.replace(".git", "")
+    doc[f"{prefix}_repo_url"] = url.removesuffix(".git")
     doc[f"{prefix}_issue_url"] = issue_url
 
     doc.add(tomlkit.nl())
@@ -215,7 +215,7 @@ def build_toml() -> str:
     doc.add(tomlkit.comment(f"Generated: {datetime.now(UTC).isoformat()}"))
     doc.add(
         tomlkit.comment(
-            "Method: git clone --depth=1 --no-checkout --filter=blob:none, git ls-tree -r HEAD"
+            "Method: git clone --depth=2 --no-checkout --filter=blob:none, git ls-tree -r HEAD"
         )
     )
     doc.add(tomlkit.nl())

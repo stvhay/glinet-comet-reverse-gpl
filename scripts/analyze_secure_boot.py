@@ -96,14 +96,15 @@ def find_dtb_file(extract_dir: Path, offset_hex: str) -> Path | None:
     offset_int = int(offset_hex, 16)
     offset_upper = f"{offset_int:X}"
 
-    dtb_path = extract_dir / offset_upper / "system.dtb"
-    if dtb_path.exists():
-        return dtb_path
+    for dir_name in (offset_upper, offset_hex.upper()):
+        direct_path = extract_dir / dir_name / "system.dtb"
+        if direct_path.exists():
+            return direct_path
 
-    # Also try with 0x prefix
-    dtb_path_alt = extract_dir / offset_hex.upper() / "system.dtb"
-    if dtb_path_alt.exists():
-        return dtb_path_alt
+        # Binwalk -e -C nests extracted files under _<firmware>.extracted/<OFFSET>/
+        nested_matches = sorted(extract_dir.rglob(f"{dir_name}/system.dtb"))
+        if nested_matches:
+            return nested_matches[0]
 
     return None
 
@@ -117,7 +118,7 @@ def find_largest_dtb(extract_dir: Path) -> Path | None:
     Returns:
         Path to largest system.dtb or None if not found
     """
-    dtb_files = list(extract_dir.glob("*/system.dtb"))
+    dtb_files = [p for p in extract_dir.rglob("system.dtb") if p.is_file()]
     if not dtb_files:
         return None
 
@@ -203,7 +204,7 @@ def _analyze_uboot_strings(
     if not isinstance(uboot_offset_dec, int):
         return
 
-    uboot_data = extract_gzip_at_offset(firmware, uboot_offset_dec, 500000, use_dd=False)
+    uboot_data = extract_gzip_at_offset(firmware, uboot_offset_dec, 1000000, use_dd=False)
     uboot_strings = extract_strings(uboot_data) if uboot_data else []
 
     verification_patterns = [
@@ -255,7 +256,7 @@ def _analyze_optee_strings(
     if not isinstance(optee_offset_dec, int):
         return
 
-    optee_data = extract_gzip_at_offset(firmware, optee_offset_dec, 300000, use_dd=False)
+    optee_data = extract_gzip_at_offset(firmware, optee_offset_dec, 500000, use_dd=False)
     optee_strings = extract_strings(optee_data) if optee_data else []
 
     secure_boot_patterns = [

@@ -292,7 +292,7 @@ class TestCloneShallow:
 
         mock_git.assert_called_once_with(
             "clone",
-            "--depth=1",
+            "--depth=2",
             "--no-checkout",
             "--filter=blob:none",
             "https://github.com/test/repo.git",
