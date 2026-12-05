@@ -205,13 +205,11 @@ def find_elf_binaries(
                 break
 
             # Check with wildcards in that directory
-            matches = list(dir_path.glob(f"{name}*"))
-            if matches:
-                # Take first match that's a file
-                for match in matches:
-                    if match.is_file():
-                        found_binaries.append(match)
-                        break
+            matches = sorted(dir_path.glob(f"{name}*"))
+            matched_file = next((m for m in matches if m.is_file()), None)
+            if matched_file is not None:
+                found_binaries.append(matched_file)
+                break
 
     return found_binaries
 
@@ -254,7 +252,8 @@ def find_libraries(
                 continue
 
             # Find all .so files matching pattern in this directory and subdirs
-            for lib_file in dir_path.rglob(f"{pattern}*.so*"):
+            clean_pattern = pattern.rstrip("*")
+            for lib_file in dir_path.rglob(f"{clean_pattern}*.so*"):
                 if lib_file.is_file() and ".so" in lib_file.name:
                     found_libs.add(lib_file)
 

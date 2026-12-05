@@ -40,13 +40,17 @@ def get_firmware_path(
     if not firmware_path.exists():
         info(f"Downloading firmware: {firmware_url}")
         work_dir.mkdir(parents=True, exist_ok=True)
+        tmp_path = work_dir / f".{firmware_file}.tmp"
         try:
             subprocess.run(
-                ["curl", "-L", "-o", str(firmware_path), firmware_url],
+                ["curl", "-f", "-L", "-o", str(tmp_path), firmware_url],
                 check=True,
                 capture_output=True,
             )
+            if tmp_path.exists():
+                tmp_path.replace(firmware_path)
         except subprocess.CalledProcessError as e:
+            tmp_path.unlink(missing_ok=True)
             error(f"Failed to download firmware: {e}")
             sys.exit(1)
 
@@ -192,13 +196,14 @@ def extract_device_tree_node(dtb_path: Path, node_path: str) -> str:
         dts_content = result.stdout
         lines = dts_content.split("\n")
 
-        # Find the node
+        # Find the node (dtc outputs node names without leading slash, e.g. "chosen {")
+        target_node = node_path.lstrip("/")
         node_start = None
         brace_count = 0
         node_lines = []
 
         for i, line in enumerate(lines):
-            if node_path in line and "{" in line:
+            if (node_path in line or (target_node and target_node in line)) and "{" in line:
                 node_start = i
                 brace_count = 1
                 node_lines.append(line)

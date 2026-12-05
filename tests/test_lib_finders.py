@@ -258,6 +258,16 @@ class TestFindElfBinaries:
         # Should only find one (first match)
         assert len(results) == 1
 
+    def test_find_elf_binaries_wildcard_stops_after_first_match(self, tmp_path: Path) -> None:
+        """Test wildcard match also stops searching remaining directories."""
+        for directory in ["bin", "usr/bin"]:
+            dir_path = tmp_path / directory
+            dir_path.mkdir(parents=True)
+            (dir_path / "python3.11").touch()
+
+        results = find_elf_binaries(tmp_path, ["python"])
+        assert len(results) == 1
+
 
 class TestFindLibraries:
     """Test find_libraries function."""

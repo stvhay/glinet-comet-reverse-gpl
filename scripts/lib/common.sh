@@ -72,7 +72,14 @@ get_firmware() {
 
     if [[ ! -f "$dest" ]]; then
         info "Downloading firmware: $source"
-        curl -L -o "$dest" "$source"
+        local tmp_dest="${dest}.tmp"
+        if curl -fL -o "$tmp_dest" "$source"; then
+            mv "$tmp_dest" "$dest"
+        else
+            rm -f "$tmp_dest"
+            error "Failed to download firmware: $source"
+            return 1
+        fi
     fi
 
     echo "$dest"

@@ -9,6 +9,7 @@ on failure.
 import gzip
 import re
 import subprocess
+import zlib
 from pathlib import Path
 
 from .logging import warn
@@ -95,7 +96,7 @@ def _extract_gzip_with_dd(firmware: Path, offset: int, size: int) -> bytes | Non
 
 
 def _extract_gzip_with_python(firmware: Path, offset: int, size: int) -> bytes | None:
-    """Extract gzip data using Python gzip module."""
+    """Extract gzip data using Python zlib/gzip (tolerates trailing data after stream)."""
     try:
         # Read compressed data
         with firmware.open("rb") as f:
@@ -106,11 +107,13 @@ def _extract_gzip_with_python(firmware: Path, offset: int, size: int) -> bytes |
         if not compressed_data:
             return None
 
-        # Decompress
-        decompressed = gzip.decompress(compressed_data)
+        # Use zlib with gzip header flag (16 + MAX_WBITS) so trailing non-gzip
+        # bytes in embedded firmware streams are cleanly ignored.
+        decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        decompressed = decompressor.decompress(compressed_data) + decompressor.flush()
         return decompressed if decompressed else None
 
-    except (OSError, gzip.BadGzipFile, EOFError):
+    except (OSError, gzip.BadGzipFile, zlib.error, EOFError):
         return None
 
 
@@ -132,25 +135,11 @@ def extract_strings(
         >>> extract_strings(data)
         ['Hello', 'World']
     """
-    if not data:
+    if not data or min_length < 1:
         return []
 
-    strings = []
-    current = []
-
-    for byte in data:
-        if ASCII_PRINTABLE_MIN <= byte <= ASCII_PRINTABLE_MAX:
-            current.append(chr(byte))
-        else:
-            if len(current) >= min_length:
-                strings.append("".join(current))
-            current = []
-
-    # Don't forget the last string
-    if len(current) >= min_length:
-        strings.append("".join(current))
-
-    return strings
+    pattern = re.compile(rb"[\x20-\x7e]{" + str(min_length).encode("ascii") + rb",}")
+    return [m.decode("ascii") for m in pattern.findall(data)]
 
 
 def filter_strings(
@@ -289,21 +278,23 @@ def extract_strings_from_file(
     try:
         # Build command
         if pattern:
-            # strings <file> | grep <pattern>
+            # strings <file> | grep -- <pattern>
             strings_proc = subprocess.Popen(
                 ["strings", f"-n{min_length}", str(file_path)],
                 stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
             )
             grep_proc = subprocess.Popen(
-                ["grep", pattern],
+                ["grep", "--", pattern],
                 stdin=strings_proc.stdout,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
             )
-            strings_proc.stdout.close()  # type: ignore
+            if strings_proc.stdout:
+                strings_proc.stdout.close()
             output, _ = grep_proc.communicate()
+            strings_proc.wait()
         else:
             # strings <file>
             result = subprocess.run(
