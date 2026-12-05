@@ -1,0 +1,717 @@
+# Shipped RM1 vmlinux kallsyms and unpublished driver reverse engineering
+# Generated: 2026-12-05T08:27:34.805065+00:00
+
+# Source: filesystem
+# Method: shipped kernel zImage path
+# Reproducibility: software
+kernel_bin = "output/kernel/boot-kernel.bin"
+
+# Source: lz4_decompression
+# Method: len(decompress_lz4_zimage(zImage))
+# Reproducibility: software
+vmlinux_size = 16123884
+
+# Source: kallsyms
+# Method: auto-discovered kallsyms_relative_base in vmlinux
+# Reproducibility: software
+kallsyms_relative_base = "0xb0008000"
+
+# Source: kallsyms
+# Method: decoded kallsyms_num_syms from vmlinux
+# Reproducibility: software
+kallsyms_symbol_count = 41315
+
+# Source: kallsyms
+# Method: count of functions in gl_hw_info object slice
+# Reproducibility: software
+gl_hw_info_function_count = 12
+
+# Source: kallsyms
+# Method: sum of function sizes in gl_hw_info object slice
+# Reproducibility: software
+gl_hw_info_total_bytes = 2456
+
+# Source: arm32_decode
+# Method: MOVW/MOVT string keys referenced in make_factory_data
+# Reproducibility: software
+gl_hw_info_proc_entries = ["country_code", "custom_token", "dev_token", "device_cert", "device_ddns", "device_key", "device_mac", "device_sn", "device_sn_bak", "device_submodel", "device_token", "device_token2", "firmware_type", "test_token"]
+
+# Source: kallsyms
+# Method: count of functions in GL.iNet custom lt6911c object slice
+# Reproducibility: software
+lt6911c_custom_function_count = 29
+
+# Source: kallsyms
+# Method: sum of function sizes in GL.iNet custom lt6911c object slice
+# Reproducibility: software
+lt6911c_custom_total_bytes = 7536
+
+# Source: kallsyms
+# Method: show_*/set_* sysfs callbacks in GL.iNet custom lt6911c driver
+# Reproducibility: software
+lt6911c_custom_sysfs_handlers = ["set_reset_status", "set_conversion_gain_status", "show_firmware_version", "show_audio_sampling_rate", "show_audio_mute", "show_resolution_info", "show_hotplug_status", "show_audio_present"]
+
+# Source: kallsyms
+# Method: count of functions in compiled-in lt6911uxc object slice
+# Reproducibility: software
+lt6911uxc_function_count = 30
+
+# Source: kallsyms
+# Method: sum of function sizes in compiled-in lt6911uxc object slice
+# Reproducibility: software
+lt6911uxc_total_bytes = 7496
+
+# Source: arm32_decode
+# Method: kallsyms + ARM32 BL/MOVW/MOVT decode for gl_hw_info
+# Reproducibility: software
+# Gl Hw Info Functions
+
+[[gl_hw_info_functions]]
+name = "proc_open"
+sym_type = "t"
+vaddr = "0xb07e2f18"
+file_offset = "0x7daf18"
+size = 36
+callees = ["PDE_DATA"]
+strings = []
+
+[[gl_hw_info_functions]]
+name = "proc_show"
+sym_type = "t"
+vaddr = "0xb07e2f3c"
+file_offset = "0x7daf3c"
+size = 28
+callees = ["seq_printf"]
+strings = ["%s\n"]
+
+[[gl_hw_info_functions]]
+name = "create_proc_node"
+sym_type = "T"
+vaddr = "0xb07e2f58"
+file_offset = "0x7daf58"
+size = 48
+callees = ["proc_create_data"]
+strings = []
+
+[[gl_hw_info_functions]]
+name = "proc_init_gl_hw_info"
+sym_type = "T"
+vaddr = "0xb07e2f88"
+file_offset = "0x7daf88"
+size = 52
+callees = ["proc_mkdir"]
+strings = ["gl-hw-info"]
+
+[[gl_hw_info_functions]]
+name = "proc_remove_gl_hw_info"
+sym_type = "T"
+vaddr = "0xb07e2fbc"
+file_offset = "0x7dafbc"
+size = 28
+callees = ["proc_remove"]
+strings = []
+
+[[gl_hw_info_functions]]
+name = "parse_value"
+sym_type = "t"
+vaddr = "0xb07e2fd8"
+file_offset = "0x7dafd8"
+size = 580
+callees = ["of_property_read_string_helper", "simple_strtoul", "strncmp", "get_mtd_device_nm", "mtd_read", "put_mtd_device", "blkdev_get_by_path", "read_cache_page", "page_address", "mmiocpy", "__put_page", "name_to_dev_t", "blkdev_get_by_dev", "blkdev_put", "__stack_chk_fail"]
+strings = ["/dev/mmc"]
+
+[[gl_hw_info_functions]]
+name = "__make_device_token"
+sym_type = "t"
+vaddr = "0xb07e321c"
+file_offset = "0x7db21c"
+size = 148
+callees = ["parse_value", "strlen", "mmioset"]
+strings = []
+
+[[gl_hw_info_functions]]
+name = "make_factory_data"
+sym_type = "T"
+vaddr = "0xb07e32b0"
+file_offset = "0x7db2b0"
+size = 964
+callees = ["parse_value", "__make_device_token", "strstr", "strlen", "memmove", "create_proc_node", "strncpy", "snprintf", "lookup_country", "__stack_chk_fail"]
+strings = ["device_mac", "device_ddns", "device_sn", "device_sn_bak", "device_token", "dev_token", "test_token", "device_token2", "custom_token", "device_cert", "-----BEGIN PRIVATE KEY-----", "device_key", "country_code", "device_submodel", "firmware_type", "2c", "%pM"]
+
+[[gl_hw_info_functions]]
+name = "lookup_country"
+sym_type = "T"
+vaddr = "0xb07e3674"
+file_offset = "0x7db674"
+size = 76
+callees = []
+strings = ["0000"]
+
+[[gl_hw_info_functions]]
+name = "gl_hw_info_remove"
+sym_type = "t"
+vaddr = "0xb07e36c0"
+file_offset = "0x7db6c0"
+size = 24
+callees = ["printk"]
+strings = ["remove gl_hw_info\n"]
+
+[[gl_hw_info_functions]]
+name = "gl_hw_info_probe"
+sym_type = "t"
+vaddr = "0xb07e36d8"
+file_offset = "0x7db6d8"
+size = 420
+callees = ["of_find_node_by_name", "make_factory_data", "of_property_read_variable_u32_array", "sprintf", "create_proc_node", "strcmp", "strnlen", "printk", "__stack_chk_fail"]
+strings = ["factory_data", "flash_size", "%d MiB", "name", "compatible", "#address-cells", "#size-cells", "True", "install gl_hw_info\n"]
+
+[[gl_hw_info_functions]]
+name = "gl_hw_info_init"
+sym_type = "t"
+vaddr = "0xb0e241e4"
+file_offset = "0xe1c1e4"
+size = 52
+callees = ["proc_init_gl_hw_info", "__platform_driver_register", "proc_remove_gl_hw_info"]
+strings = []
+
+# Source: arm32_decode
+# Method: kallsyms + ARM32 BL/MOVW/MOVT decode for GL.iNet custom lt6911c
+# Reproducibility: software
+# Lt6911C Custom Functions
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_enum_mbus_code"
+sym_type = "t"
+vaddr = "0xb06eaf80"
+file_offset = "0x6e2f80"
+size = 32
+callees = []
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_enum_frame_sizes"
+sym_type = "t"
+vaddr = "0xb06eafa0"
+file_offset = "0x6e2fa0"
+size = 92
+callees = []
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_g_mbus_config"
+sym_type = "t"
+vaddr = "0xb06eaffc"
+file_offset = "0x6e2ffc"
+size = 52
+callees = []
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_enum_frame_interval"
+sym_type = "t"
+vaddr = "0xb06eb030"
+file_offset = "0x6e3030"
+size = 108
+callees = []
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "__lt6911c_power_off"
+sym_type = "t"
+vaddr = "0xb06eb09c"
+file_offset = "0x6e309c"
+size = 148
+callees = ["gpiod_set_value_cansleep", "pinctrl_select_state"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_remove"
+sym_type = "t"
+vaddr = "0xb06eb130"
+file_offset = "0x6e3130"
+size = 96
+callees = ["v4l2_async_unregister_subdev", "v4l2_ctrl_handler_free", "cancel_delayed_work_sync", "__pm_runtime_disable", "__lt6911c_power_off", "__pm_runtime_set_status"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_res_change_irq_handler"
+sym_type = "t"
+vaddr = "0xb06eb190"
+file_offset = "0x6e3190"
+size = 40
+callees = ["queue_delayed_work_on"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_g_frame_interval"
+sym_type = "t"
+vaddr = "0xb06eb1b8"
+file_offset = "0x6e31b8"
+size = 52
+callees = ["mutex_lock", "mutex_unlock"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_open"
+sym_type = "t"
+vaddr = "0xb06eb1ec"
+file_offset = "0x6e31ec"
+size = 96
+callees = ["mutex_lock", "mutex_unlock", "warn_slowpath_null"]
+strings = ["./include/media/v4l2-subdev.h"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_get_fmt"
+sym_type = "t"
+vaddr = "0xb06eb24c"
+file_offset = "0x6e324c"
+size = 232
+callees = ["mutex_lock", "mutex_unlock", "warn_slowpath_null"]
+strings = ["./include/media/v4l2-subdev.h"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911_ioctl"
+sym_type = "t"
+vaddr = "0xb06eb334"
+file_offset = "0x6e3334"
+size = 68
+callees = ["mutex_lock", "__v4l2_ctrl_s_ctrl", "mutex_unlock"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_set_fmt"
+sym_type = "t"
+vaddr = "0xb06eb378"
+file_offset = "0x6e3378"
+size = 472
+callees = ["mutex_lock", "printk", "__v4l2_ctrl_s_ctrl_int64", "__v4l2_ctrl_s_ctrl", "mutex_unlock", "warn_slowpath_null"]
+strings = ["linus lt6911c_set_fmt\n", "./include/media/v4l2-subdev.h"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_s_power"
+sym_type = "t"
+vaddr = "0xb06eb550"
+file_offset = "0x6e3550"
+size = 192
+callees = ["mutex_lock", "__pm_runtime_resume", "mutex_unlock", "__pm_runtime_idle"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_s_stream"
+sym_type = "t"
+vaddr = "0xb06eb610"
+file_offset = "0x6e3610"
+size = 252
+callees = ["mutex_lock", "__pm_runtime_idle", "mutex_unlock", "__pm_runtime_resume", "__v4l2_ctrl_handler_setup", "printk"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_reset"
+sym_type = "t"
+vaddr = "0xb06eb70c"
+file_offset = "0x6e370c"
+size = 144
+callees = ["gpiod_set_value_cansleep", "msleep", "usleep_range"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "set_reset_status"
+sym_type = "t"
+vaddr = "0xb06eb79c"
+file_offset = "0x6e379c"
+size = 120
+callees = ["kstrtoint", "lt6911c_reset", "__stack_chk_fail"]
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "set_conversion_gain_status"
+sym_type = "t"
+vaddr = "0xb06eb814"
+file_offset = "0x6e3814"
+size = 124
+callees = ["kstrtoint", "_dev_err", "__stack_chk_fail"]
+strings = ["input 0 for LCG, 1 for HCG, cur %d\n"]
+
+[[lt6911c_custom_functions]]
+name = "show_firmware_version"
+sym_type = "t"
+vaddr = "0xb06eb890"
+file_offset = "0x6e3890"
+size = 68
+callees = ["sprintf"]
+strings = ["%x.%x.%x.%x.%x\n"]
+
+[[lt6911c_custom_functions]]
+name = "show_audio_sampling_rate"
+sym_type = "t"
+vaddr = "0xb06eb8d4"
+file_offset = "0x6e38d4"
+size = 24
+callees = []
+strings = ["%d\n"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_ioctl"
+sym_type = "t"
+vaddr = "0xb06eb8ec"
+file_offset = "0x6e38ec"
+size = 440
+callees = ["_dev_info", "mmioset", "strlcpy", "printk", "_dev_err"]
+strings = ["sensor mode: %d\n", "lt6911c", "RKMODULE_GET_HDR_CFG\n", "not find hdr mode:%d %dx%d config\n"]
+
+[[lt6911c_custom_functions]]
+name = "show_audio_mute"
+sym_type = "t"
+vaddr = "0xb06ebaa4"
+file_offset = "0x6e3aa4"
+size = 52
+callees = []
+strings = ["SwapTotal:      ", "0\n"]
+
+[[lt6911c_custom_functions]]
+name = "show_resolution_info"
+sym_type = "t"
+vaddr = "0xb06ebad8"
+file_offset = "0x6e3ad8"
+size = 124
+callees = ["sprintf"]
+strings = ["no signal\n", "%dx%d@%d\n"]
+
+[[lt6911c_custom_functions]]
+name = "show_hotplug_status"
+sym_type = "t"
+vaddr = "0xb06ebb54"
+file_offset = "0x6e3b54"
+size = 92
+callees = ["gpiod_get_value"]
+strings = ["%d\n", "error\n"]
+
+[[lt6911c_custom_functions]]
+name = "i2c_wr.constprop.5"
+sym_type = "t"
+vaddr = "0xb06ebbb0"
+file_offset = "0x6e3bb0"
+size = 256
+callees = ["i2c_transfer", "printk", "__stack_chk_fail"]
+strings = ["i2c_wr"]
+
+[[lt6911c_custom_functions]]
+name = "i2c_rd.constprop.6"
+sym_type = "t"
+vaddr = "0xb06ebcb0"
+file_offset = "0x6e3cb0"
+size = 276
+callees = ["i2c_transfer", "printk", "__stack_chk_fail"]
+strings = ["i2c_rd"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_probe"
+sym_type = "t"
+vaddr = "0xb06ebdc4"
+file_offset = "0x6e3dc4"
+size = 2260
+callees = ["_dev_info", "devm_kmalloc", "of_property_read_variable_u32_array", "of_property_read_string", "devm_clk_get", "devm_gpiod_get", "devm_pinctrl_get", "pinctrl_lookup_state", "devm_regulator_bulk_get", "lt6911c_reset", "usleep_range", "i2c_wr.constprop.5", "i2c_rd.constprop.6", "__mutex_init", "v4l2_i2c_subdev_init", "v4l2_ctrl_handler_init_class", "v4l2_ctrl_new_int_menu", "v4l2_ctrl_new_std", "mutex_lock", "__v4l2_ctrl_s_ctrl", "mutex_unlock", "media_entity_pads_init", "strcmp", "snprintf", "v4l2_async_register_subdev_sensor_common", "_dev_err", "__lt6911c_power_off", "v4l2_ctrl_handler_free", "_dev_warn", "printk", "__pm_runtime_set_status", "pm_runtime_enable", "__pm_runtime_idle", "device_create_file", "init_timer_key", "gpiod_to_irq", "devm_request_threaded_irq", "__stack_chk_fail", "device_remove_file"]
+strings = ["v1.0.1", "version: %s", "driver version: %02x.%02x.%02x", "rockchip,camera-module-index", "rockchip,camera-module-facing", "rockchip,camera-module-name", "rockchip,camera-module-lens-name", "rockchip,camera-hdr-mode", "xvclk", "reset", "pwdn", "resolution", "hotplug", "rockchip,camera_default", "rockchip,camera_sleep", "avdd", "dovdd", "dvdd", "check chipid ok, id:%#x", "Firmware Version: %x.%x.%x.%x.%x\n", "&lt6911c->mutex", "back", "lt6911c", "m%02d_%s_%s %s", "v4l2 async register subdev failed\n", " Get hdr mode failed! no hdr default\n", "Failed to get power regulators\n", "Failed to get xvclk\n", "Failed to get pwdn-gpios\n", "no pinctrl\n", "Failed to get reset-gpios\n", "Failed to get resolution-gpios\n", "Failed to get hotplug-gpios\n", "chipid err, read:%#x, expect:%#x\n", "could not get default pinstate\n", "could not get sleep pinstate\n", "Failed to init controls(%d)\n", "could not get module information!\n", "lt6911c_res_change", "Failed to request resolution change IRQ\n", "Failed to get resolution change IRQ\n", "add_sysfs_interfaces", "%s: failed to create sysfs interface\n"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_get_timing"
+sym_type = "t"
+vaddr = "0xb06ec698"
+file_offset = "0x6e4698"
+size = 1560
+callees = ["i2c_wr.constprop.5", "i2c_rd.constprop.6", "_dev_info", "__aeabi_idivmod", "_dev_err", "printk", "__udivsi3", "__stack_chk_fail"]
+strings = ["Resolution: %dx%d@%d fps (htotal=%d, vtotal=%d) audio: %d realaudio: %d\n", "%s: unsupported resolution %dx%d@%d\n", "lt6911c_rcv_supported_res", "0xD211 is %x\n", "%s: width and height must be divisible by 4\n", "lt6911c_get_timing"]
+
+[[lt6911c_custom_functions]]
+name = "lt6911c_resolution_work_handler"
+sym_type = "t"
+vaddr = "0xb06eccb0"
+file_offset = "0x6e4cb0"
+size = 8
+callees = []
+strings = []
+
+[[lt6911c_custom_functions]]
+name = "show_audio_present"
+sym_type = "t"
+vaddr = "0xb06eccb8"
+file_offset = "0x6e4cb8"
+size = 56
+callees = []
+strings = ["SwapTotal:      ", "0\n"]
+
+# Source: arm32_decode
+# Method: kallsyms + ARM32 BL/MOVW/MOVT decode for lt6911uxc
+# Reproducibility: software
+# Lt6911Uxc Functions
+
+[[lt6911uxc_functions]]
+name = "lt6911c_work_i2c_poll"
+sym_type = "t"
+vaddr = "0xb06eccf0"
+file_offset = "0x6e4cf0"
+size = 4
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_g_dv_timings"
+sym_type = "t"
+vaddr = "0xb06eccf4"
+file_offset = "0x6e4cf4"
+size = 32
+callees = ["mmiocpy"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_dv_timings_cap"
+sym_type = "t"
+vaddr = "0xb06ecd14"
+file_offset = "0x6e4d14"
+size = 104
+callees = ["mmioset"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_enum_mbus_code"
+sym_type = "t"
+vaddr = "0xb06ecd7c"
+file_offset = "0x6e4d7c"
+size = 24
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_enum_frame_sizes"
+sym_type = "t"
+vaddr = "0xb06ecd94"
+file_offset = "0x6e4d94"
+size = 84
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_enum_frame_interval"
+sym_type = "t"
+vaddr = "0xb06ecde8"
+file_offset = "0x6e4de8"
+size = 108
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_remove"
+sym_type = "t"
+vaddr = "0xb06ece54"
+file_offset = "0x6e4e54"
+size = 108
+callees = ["del_timer_sync", "flush_work", "cancel_delayed_work_sync", "v4l2_async_unregister_subdev", "v4l2_device_unregister_subdev", "v4l2_ctrl_handler_free", "clk_disable", "clk_unprepare"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_g_input_status"
+sym_type = "t"
+vaddr = "0xb06ecec0"
+file_offset = "0x6e4ec0"
+size = 148
+callees = ["printk"]
+strings = ["no_signal", "lt6911c_g_input_status"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_isr"
+sym_type = "t"
+vaddr = "0xb06ecf54"
+file_offset = "0x6e4f54"
+size = 52
+callees = ["queue_delayed_work_on"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_res_change_irq_handler"
+sym_type = "t"
+vaddr = "0xb06ecf88"
+file_offset = "0x6e4f88"
+size = 40
+callees = ["queue_delayed_work_on"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_irq_poll_timer"
+sym_type = "t"
+vaddr = "0xb06ecfb0"
+file_offset = "0x6e4fb0"
+size = 60
+callees = ["queue_work_on"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_s_ctrl_detect_tx_5v"
+sym_type = "t"
+vaddr = "0xb06ecfec"
+file_offset = "0x6e4fec"
+size = 164
+callees = ["mutex_lock", "__v4l2_ctrl_s_ctrl", "mutex_unlock", "gpiod_get_value", "usleep_range", "printk"]
+strings = ["tx_5v_power_present"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_delayed_work_enable_hotplug"
+sym_type = "t"
+vaddr = "0xb06ed090"
+file_offset = "0x6e5090"
+size = 8
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_g_frame_interval"
+sym_type = "t"
+vaddr = "0xb06ed098"
+file_offset = "0x6e5098"
+size = 52
+callees = ["mutex_lock", "mutex_unlock"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_enum_dv_timings"
+sym_type = "t"
+vaddr = "0xb06ed0cc"
+file_offset = "0x6e50cc"
+size = 40
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_subscribe_event"
+sym_type = "t"
+vaddr = "0xb06ed0f4"
+file_offset = "0x6e50f4"
+size = 36
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_ioctl"
+sym_type = "t"
+vaddr = "0xb06ed118"
+file_offset = "0x6e5118"
+size = 324
+callees = ["printk", "mmioset", "strscpy"]
+strings = ["LT6911C"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_reset"
+sym_type = "t"
+vaddr = "0xb06ed25c"
+file_offset = "0x6e525c"
+size = 100
+callees = ["gpiod_set_value", "usleep_range"]
+strings = []
+
+[[lt6911uxc_functions]]
+name = "plugin_detect_irq_handler"
+sym_type = "t"
+vaddr = "0xb06ed2c0"
+file_offset = "0x6e52c0"
+size = 140
+callees = ["queue_delayed_work_on", "gpiod_get_value", "usleep_range", "printk"]
+strings = ["tx_5v_power_present"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_s_stream"
+sym_type = "t"
+vaddr = "0xb06ed34c"
+file_offset = "0x6e534c"
+size = 96
+callees = ["printk"]
+strings = ["en", "dis", "enable_stream"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_s_dv_timings"
+sym_type = "t"
+vaddr = "0xb06ed3ac"
+file_offset = "0x6e53ac"
+size = 300
+callees = ["v4l2_match_dv_timings", "v4l2_print_dv_timings", "v4l2_valid_dv_timings", "mmiocpy", "printk"]
+strings = ["s_dv_timings: ", "dis", "enable_stream", "lt6911c_s_dv_timings"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_query_dv_timings"
+sym_type = "t"
+vaddr = "0xb06ed4d8"
+file_offset = "0x6e54d8"
+size = 168
+callees = ["mmiocpy", "v4l2_valid_dv_timings", "v4l2_print_dv_timings", "printk"]
+strings = ["query_dv_timings: ", "lt6911c_query_dv_timings"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_get_fmt"
+sym_type = "t"
+vaddr = "0xb06ed580"
+file_offset = "0x6e5580"
+size = 172
+callees = ["mutex_lock", "mutex_unlock", "printk"]
+strings = ["lt6911c_get_fmt"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_set_fmt"
+sym_type = "t"
+vaddr = "0xb06ed62c"
+file_offset = "0x6e562c"
+size = 272
+callees = ["lt6911c_get_fmt", "printk"]
+strings = ["dis", "enable_stream"]
+
+[[lt6911uxc_functions]]
+name = "i2c_wr.constprop.7"
+sym_type = "t"
+vaddr = "0xb06ed73c"
+file_offset = "0x6e573c"
+size = 256
+callees = ["i2c_transfer", "printk", "__stack_chk_fail"]
+strings = ["i2c_wr"]
+
+[[lt6911uxc_functions]]
+name = "i2c_rd.constprop.8"
+sym_type = "t"
+vaddr = "0xb06ed83c"
+file_offset = "0x6e583c"
+size = 276
+callees = ["i2c_transfer", "printk", "__stack_chk_fail"]
+strings = ["i2c_rd"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_probe"
+sym_type = "t"
+vaddr = "0xb06ed950"
+file_offset = "0x6e5950"
+size = 2700
+callees = ["_dev_info", "devm_kmalloc", "of_property_read_variable_u32_array", "of_property_read_string", "devm_gpiod_get_optional", "of_graph_get_next_endpoint", "v4l2_fwnode_endpoint_alloc_parse", "_dev_err", "v4l2_fwnode_endpoint_free", "i2c_wr.constprop.7", "i2c_rd.constprop.8", "lt6911c_reset", "__mutex_init", "v4l2_ctrl_handler_init_class", "v4l2_ctrl_handler_free", "devm_clk_get", "clk_prepare", "v4l2_ctrl_new_int_menu", "v4l2_ctrl_new_std", "v4l2_ctrl_new_custom", "__v4l2_ctrl_s_ctrl", "__v4l2_ctrl_s_ctrl_int64", "lt6911c_s_ctrl_detect_tx_5v", "mutex_lock", "mutex_unlock", "v4l2_i2c_subdev_init", "media_entity_pads_init", "strcmp", "snprintf", "v4l2_async_register_subdev_sensor_common", "init_timer_key", "add_timer", "gpiod_to_irq", "devm_request_threaded_irq", "v4l2_ctrl_handler_setup", "printk", "cancel_delayed_work", "flush_work", "clk_enable", "gpiod_set_value", "clk_unprepare", "__stack_chk_fail", "gpiod_get_value", "usleep_range"]
+strings = ["driver version: %02x.%02x.%02x", "rockchip,camera-module-index", "rockchip,camera-module-facing", "rockchip,camera-module-name", "rockchip,camera-module-lens-name", "power", "reset", "plugin-det", "endpoint->bus_type: %d\n", "endpoint->bus.mipi_csi2.num_data_lanes: %d\n", "missing CSI-2 properties in endpoint\n", "check chipid ok, id:%#x", "&lt6911c->confctl_mutex", "xvclk", "Failed! to enable xvclk\n", "back", "LT6911C", "m%02d_%s_%s %s", "lt6911c", "lt6911c_config_hpd", "chipid err, read:%#x, expect:%#x\n", "failed to get power gpio\n", "failed to register plugin det irq (%d), maybe no use\n", "failed to get reset gpio\n", "failed to get plugin det gpio\n", "failed to parse endpoint\n", "failed to get plugin det irq, maybe no use\n", "could not get module information!\n", "failed to get xvclk\n", "missing endpoint node\n", "tx_5v_power_present"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_format_change"
+sym_type = "t"
+vaddr = "0xb06ee3dc"
+file_offset = "0x6e63dc"
+size = 1604
+callees = ["mmioset", "i2c_wr.constprop.7", "i2c_rd.constprop.8", "printk", "__udivsi3", "v4l2_match_dv_timings", "lt6911c_s_dv_timings", "v4l2_print_dv_timings", "v4l2_subdev_notify_event", "__stack_chk_fail"]
+strings = ["lt6911c_get_detected_timings", "Format_change: New format: ", "lt6911c_rcv_supported_res", "dis", "enable_stream", "lt6911c_format_change"]
+
+[[lt6911uxc_functions]]
+name = "lt6911c_delayed_work_res_change"
+sym_type = "t"
+vaddr = "0xb06eea20"
+file_offset = "0x6e6a20"
+size = 8
+callees = []
+strings = []
+
+[[lt6911uxc_functions]]
+name = "lt6911c_driver_init"
+sym_type = "t"
+vaddr = "0xb0e1de94"
+file_offset = "0xe15e94"
+size = 16
+callees = []
+strings = []
+
