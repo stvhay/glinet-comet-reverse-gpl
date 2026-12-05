@@ -64,6 +64,10 @@ main() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --cache-dir)
+                if [[ $# -lt 2 ]]; then
+                    echo "[ERROR] --cache-dir requires a directory argument"
+                    usage
+                fi
                 cache_dir="$2"
                 shift 2
                 ;;

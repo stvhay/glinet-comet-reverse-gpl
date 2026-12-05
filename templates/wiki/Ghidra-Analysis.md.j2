@@ -1,6 +1,6 @@
 {# Ghidra Binary Analysis Wiki Page #}
-{# Consumes: results/ghidra_analysis.toml, results/cross_reference.toml #}
-{% set g = analyze('ghidra_analysis') %}
+{# Consumes: results/ghidra.toml, results/cross_reference.toml #}
+{% set g = analyze('ghidra') %}
 {% set xref = analyze('cross_reference') %}
 
 # Ghidra Binary Analysis
@@ -67,3 +67,7 @@ Headless Ghidra analysis of firmware binaries extracted from the GL.iNet Comet (
 {% else %}
 *Cross-reference analysis not yet available. Run `scripts/cross_reference.py`.*
 {% endif %}
+
+---
+
+{{ render_footnotes() }}

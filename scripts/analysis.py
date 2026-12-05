@@ -86,7 +86,8 @@ def analyze(analysis_type: str) -> dict[str, Any]:
 
     # Check if cache is valid
     if is_cache_valid(analysis_type, manifest_file):
-        result = dict(tomlkit.load(results_file.open()))
+        with results_file.open() as f:
+            result = dict(tomlkit.load(f))
         return convert_to_tracked_values(result, analysis_type)
 
     # Run analysis
@@ -164,7 +165,8 @@ def is_cache_valid(analysis_type: str, manifest_file: Path) -> bool:
     if not results_file.exists() or not manifest_file.exists():
         return False
 
-    manifest = tomlkit.load(manifest_file.open())
+    with manifest_file.open() as f:
+        manifest = tomlkit.load(f)
     if analysis_type not in manifest:
         return False
 
@@ -182,7 +184,8 @@ def is_cache_valid(analysis_type: str, manifest_file: Path) -> bool:
 def update_manifest(analysis_type: str, manifest_file: Path) -> None:
     """Update manifest with current hashes."""
     if manifest_file.exists():
-        manifest = tomlkit.load(manifest_file.open())
+        with manifest_file.open() as f:
+            manifest = tomlkit.load(f)
     else:
         manifest = tomlkit.document()
         manifest.add(tomlkit.comment("Analysis results manifest"))
@@ -213,21 +216,24 @@ def run_analysis(analysis_type: str) -> dict[str, Any]:
         result: dict[str, Any] = json.loads(output)
         return result
 
-    # Try Python version
-    py_script = Path(f"scripts/analyze_{analysis_type}.py")
-    if py_script.exists():
-        # Import and call Python function
-        spec = importlib.util.spec_from_file_location(analysis_type, py_script)
-        if spec is None or spec.loader is None:
-            raise ImportError(f"Cannot load spec for {py_script}")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        py_result: dict[str, Any] = module.analyze()
-        return py_result
+    # Try Python version (analyze_<type>.py or <type>.py)
+    for py_script in (
+        Path(f"scripts/analyze_{analysis_type}.py"),
+        Path(f"scripts/{analysis_type}.py"),
+    ):
+        if py_script.exists():
+            # Import and call Python function
+            spec = importlib.util.spec_from_file_location(analysis_type, py_script)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Cannot load spec for {py_script}")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            py_result: dict[str, Any] = module.analyze()
+            return py_result
 
     raise FileNotFoundError(
         f"No analysis script found for '{analysis_type}'. "
-        f"Expected: scripts/analyze_{analysis_type}.sh or .py"
+        f"Expected: scripts/analyze_{analysis_type}.sh, .py, or scripts/{analysis_type}.py"
     )
 
 
@@ -248,8 +254,12 @@ def hash_firmware() -> str:
 
 def hash_analysis_script(analysis_type: str) -> str:
     """Calculate hash of analysis script (bash or python)."""
-    for ext in [".sh", ".py"]:
-        script = Path(f"scripts/analyze_{analysis_type}{ext}")
+    candidates = (
+        Path(f"scripts/analyze_{analysis_type}.sh"),
+        Path(f"scripts/analyze_{analysis_type}.py"),
+        Path(f"scripts/{analysis_type}.py"),
+    )
+    for script in candidates:
         if script.exists():
             return hash_file(script)
     return "unknown"
