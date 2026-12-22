@@ -6,7 +6,6 @@ This project uses reproducible black-box reverse engineering to audit GPL/LGPL c
 
 1. Clone the repo and enter `nix develop` (or run `direnv allow`; requires [Nix](https://nixos.org/download.html))
 2. Run `./scripts/quality-check.sh` to verify tests, linting, formatting, `shellcheck`, `mypy`, and strict traceability
-3. *(Optional for Claude Code users)* Install plugins from `github:stvhay/my-claude-plugins` (see [CLAUDE.md](CLAUDE.md#optional-plugins))
 
 ## Workflow
 
@@ -39,25 +38,6 @@ Create a feature branch off `main` (e.g., `git checkout -b feat/my-change`). Nev
 ### 4. Open a pull request
 
 Use the PR template, link the issue (`Closes #...`), use atomic conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`), wait for CI (`check`, `test`, `analyze`, `traceability`), and rebase-merge.
-
----
-
-## Plugin Reference
-
-Workflow skills are provided by plugins from `github:stvhay/my-claude-plugins`. See [CLAUDE.md](CLAUDE.md#plugins) for the full list. Key skills used in the workflow above:
-
-| Skill | Plugin | When to use |
-|---|---|---|
-| `brainstorming` | `dev-workflow-toolkit` | Before creative work — features, components, behavior changes |
-| `writing-plans` | `dev-workflow-toolkit` | When you have requirements and need an implementation plan |
-| `executing-plans` | `dev-workflow-toolkit` | To execute a written plan with checkpoints |
-| `verification-before-completion` | `dev-workflow-toolkit` | Before any success or completion claim (auto-triggered) |
-| `code-simplification` | `dev-workflow-toolkit` | After verification passes, as a pipeline step (auto-triggered) |
-| `finishing-a-development-branch` | `dev-workflow-toolkit` | When implementation is complete and tests pass (auto-triggered) |
-| `requesting-code-review` | `dev-workflow-toolkit` | Before submitting a PR, to self-review |
-| `systematic-debugging` | `dev-workflow-toolkit` | When encountering bugs or test failures |
-| `test-driven-development` | `dev-workflow-toolkit` | Before writing implementation code |
-| `using-git-worktrees` | `dev-workflow-toolkit` | To create an isolated worktree for feature work |
 | `writing-clearly-and-concisely` | `writing-toolkit` | Final editing pass on prose (docs, commit messages) |
 | `skill-creator` | `skill-creator` | When creating or modifying skills |
 
